@@ -696,6 +696,15 @@
   .fl-tab.fl-add{border-style:dashed;color:var(--brand-dk)}
   .fl-head{grid-column:1/-1;font-size:11px;font-weight:800;color:var(--ink-3);text-transform:uppercase;letter-spacing:.06em;margin:8px 0 2px}
   .fl-row{display:flex;align-items:center;gap:8px}
+  .floor-move-settings,.floor-move-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px}
+  .floor-move h2{font-size:18px;margin:0 0 8px}
+  .floor-move p{font-size:13px;line-height:1.55;color:var(--ink-2);margin:0 0 14px}
+  .floor-move-table{overflow:auto;max-height:44vh;margin-bottom:14px;border:1px solid var(--line);border-radius:9px}
+  .floor-move-table table{width:100%;border-collapse:collapse;font-size:12px;text-align:left}
+  .floor-move-table th,.floor-move-table td{padding:8px 10px;border-bottom:1px solid var(--line)}
+  .floor-move-table th{position:sticky;top:0;background:var(--card);white-space:nowrap}
+  .floor-move-actions{justify-content:flex-end}
+  .floor-move-actions [disabled]{opacity:.65;cursor:wait}
   .fl-name{flex:1;min-width:0}
   .fl-seats{width:70px;min-width:unset;text-align:center}
   .fl-unit{font-size:11.5px;color:var(--ink-3);font-weight:600}
@@ -2319,7 +2328,7 @@
 <script src="revenue-report.js"></script>
 <script>
 var MASTER_SHEET_ID='1U1T-OS6xx3xRRn2O7KoTw8NE6C-IwrQs6r88sACpejo';
-var EXPECTED_SCRIPT_VERSION=8;  // bump when the Apps Script needs redeploying
+var EXPECTED_SCRIPT_VERSION=10;  // bump when the Apps Script needs redeploying
 var SHEET_ID='',SCRIPT_URL='',SLUG='',DASH_TOKEN='';
 var config={},members=[],plans=[];
 var currentTab='Seats';
@@ -2366,13 +2375,19 @@ function resolveSlug(){
   return '';
 }
 
+var _dashboardQueryId=0;
 function gviz(sheetId,sheetName,cb){
-  if(!window.google)window.google={};
-  if(!window.google.visualization)window.google.visualization={};
-  if(!window.google.visualization.Query)window.google.visualization.Query={};
-  window.google.visualization.Query.setResponse=function(r){cb(r)};
-  var url='https://docs.google.com/spreadsheets/d/'+sheetId+'/gviz/tq?tqx=out:json&sheet='+encodeURIComponent(sheetName)+'&headers=1&_t='+Date.now();
-  var sc=document.createElement('script');sc.src=url;sc.onerror=function(){cb(null)};document.body.appendChild(sc);
+  var handler='storeProDashboardSheet'+(++_dashboardQueryId);
+  var script=document.createElement('script'),done=false;
+  function finish(response){
+    if(done)return;
+    done=true;clearTimeout(timer);delete window[handler];script.remove();cb(response);
+  }
+  var timer=setTimeout(function(){finish(null)},8000);
+  window[handler]=finish;
+  script.src='https://docs.google.com/spreadsheets/d/'+sheetId+'/gviz/tq?tqx='+encodeURIComponent('out:json;responseHandler:'+handler)+'&sheet='+encodeURIComponent(sheetName)+'&headers=1&_t='+Date.now();
+  script.onerror=function(){finish(null)};
+  document.body.appendChild(script);
 }
 
 function lookupTenant(slug,cb){
@@ -2562,16 +2577,20 @@ function tryAutoUnlock(){
   });
 }
 
-function sendCmd(params,cb){
+function sendCmd(params,cb,requireResponse){
   var body=Object.assign({token:DASH_TOKEN},params);
   fetch(SCRIPT_URL,{method:'POST',redirect:'follow',body:JSON.stringify(body),headers:{'Content-Type':'text/plain;charset=utf-8'}})
-    .then(function(r){return r.text().then(function(t){try{return JSON.parse(t)}catch(e){return t}})})
-    .then(function(res){if(cb)cb(res)})
-    .catch(function(err){
+    .then(function(r){
+      if(requireResponse&&!r.ok)throw new Error('HTTP '+r.status);
+      return r.text().then(function(t){try{return JSON.parse(t)}catch(e){return t}});
+    })
+    .then(null,function(){
+      if(requireResponse)return {error:'The server response could not be confirmed. Please retry.'};
       var qs=Object.keys(body).map(function(k){return encodeURIComponent(k)+'='+encodeURIComponent(body[k]||'')}).join('&');
       new Image().src=SCRIPT_URL+'?'+qs;
-      setTimeout(function(){if(cb)cb('ok')},1500);
-    });
+      return new Promise(function(resolve){setTimeout(function(){resolve('ok')},1500)});
+    })
+    .then(function(res){if(cb)cb(res)});
 }
 
 function splashStep(n,msg){
@@ -2580,6 +2599,15 @@ function splashStep(n,msg){
     var el=$('sStep'+i);if(!el)return;
     el.className='splash-step'+(i<n?' done':i===n?' active':'');
   });
+}
+function dashboardConfig_(response){
+  var settings={};
+  parseRows(response).forEach(function(row){
+    var keys=Object.keys(row);
+    var key=row.key||row.config||row[keys[0]]||'',value=row.value||row[keys[1]]||'';
+    if(key)settings[key.toLowerCase().replace(/\s+/g,'')]=value;
+  });
+  return settings;
 }
 function loadAll(){
   updateFestivalSplash_(SLUG);
@@ -2591,7 +2619,7 @@ function loadAll(){
     .then(function(d){
       var v=d&&d.version||0;
       if(v<EXPECTED_SCRIPT_VERSION){
-        toast('⚠ Apps Script is outdated (v'+v+'). Please redeploy library-apps-script.js — until then, new enrollments may skip approval.','err');
+        toast('Update Apps Script v'+v+' for the current floor settings and seat moves.','err');
         setTimeout(function(){toast('⚠ Apps Script is outdated (v'+v+'). Redeploy required.','err')},5000);
       }else{
         console.log('[dash] script version ok',v);
@@ -2599,14 +2627,10 @@ function loadAll(){
     })
     .catch(function(){console.warn('[dash] could not check script version')});
 
-  // Sequential — gviz shares one global callback.
   config={};plans=[];members=[];
   splashStep(1,'Loading config…');
   gviz(SHEET_ID,'Config',function(r){
-    parseRows(r).forEach(function(row){
-      var k=row.key||row.config||Object.keys(row)[0]||'',v=row.value||row[Object.keys(row)[1]||'']||'';
-      if(k)config[k.toLowerCase().replace(/\s+/g,'')]=v;
-    });
+    config=dashboardConfig_(r);
     updateFestivalSplash_(SLUG,cfg('festivaltheme','auto'),cfg('festivalenddate',''));
     console.log('[dash] config:',Object.keys(config).length,'keys');
     splashStep(2,'Loading members…');
@@ -2726,21 +2750,31 @@ function silentRefresh(){
   if(document.hidden)return;
   watchCycleRollover_();
   if($('sheet').classList.contains('show'))return; // don't disturb an open sheet
-  gviz(SHEET_ID,'Members',function(rm){
-    if(!rm)return;
-    var fresh=parseRows(rm);
-    var sig=JSON.stringify(fresh);
-    if(sig===_memberSig)return;
-    _memberSig=sig;
-    var pendBefore=members.filter(function(m){return (m.status||'').toLowerCase()==='pending'}).length;
-    members=fresh;
-    var pendAfter=pendingMembers().length;
-    if(pendAfter>pendBefore){chime();flashSticky()}
-    var _sy=window.scrollY;
-    renderOccupancy();renderSeats();renderPending();renderSticky();renderDesktopSidebars();
-    if(currentTab==='Active')renderActive();
-    if(currentTab==='Insights')renderInsights();
-    window.scrollTo({top:_sy,behavior:'instant'});
+  gviz(SHEET_ID,'Config',function(r){
+    var floorSettingsChanged=false;
+    if(r&&r.table){
+      var freshSettings=dashboardConfig_(r);
+      ['floors','floor1locked','floor1lockmessage','floor1name','defaultfloorseats','seatcapacity','seatprefix','blockedseats','halfshiftseats'].forEach(function(key){
+        if((config[key]||'')!==(freshSettings[key]||'')){
+          config[key]=freshSettings[key]||'';
+          floorSettingsChanged=true;
+        }
+      });
+    }
+    gviz(SHEET_ID,'Members',function(rm){
+      var fresh=rm&&rm.table?parseRows(rm):members;
+      var sig=JSON.stringify(fresh);
+      if(sig===_memberSig&&!floorSettingsChanged)return;
+      var pendBefore=pendingMembers().length;
+      _memberSig=sig;members=fresh;
+      if(pendingMembers().length>pendBefore){chime();flashSticky()}
+      var _sy=window.scrollY;
+      if(floorSettingsChanged)refreshFloorViews_();
+      else{renderOccupancy();renderSeats();if(currentTab==='Insights')renderInsights();}
+      renderPending();renderSticky();renderDesktopSidebars();
+      if(currentTab==='Active')renderActive();
+      window.scrollTo({top:_sy,behavior:'instant'});
+    });
   });
 }
 function flashSticky(){}
@@ -2844,11 +2878,12 @@ function render(){
   $('splash').classList.add('hide');setTimeout(function(){$('splash').style.display='none';showCycleRevenuePrompt_(false);},250);
 }
 
-function activeMembers(){return members.filter(function(m){return (m.status||'').toLowerCase()==='active'})}
-function pendingMembers(){return members.filter(function(m){return (m.status||'').toLowerCase()==='pending'})}
-function holdingMembers(){return members.filter(function(m){var s=(m.status||'').toLowerCase();return s==='active'||s==='pending'})}
+function activeMembers(){return members.filter(function(m){return (m.status||'').trim().toLowerCase()==='active'})}
+function pendingMembers(){return members.filter(function(m){return (m.status||'').trim().toLowerCase()==='pending'})}
+function holdingMembers(){return members.filter(function(m){return /^(active|pending)$/i.test((m.status||'').trim())})}
 function floorList_(){
-  var list=[{n:1,name:cfg('floor1name','Floor 1'),count:Math.max(0,parseInt(cfg('seatcapacity','40'),10)||40)}];
+  var list=[{n:1,name:cfg('floor1name','Floor 1'),count:Math.max(0,parseInt(cfg('seatcapacity','40'),10)||40),
+    locked:cfg('floor1locked')==='1',message:cfg('floor1lockmessage','Closed')}];
   var def=Math.max(1,parseInt(cfg('defaultfloorseats','60'),10)||60);
   String(cfg('floors','')).split('|').forEach(function(p){
     var a=p.split('~');var n=parseInt(a[0],10);
@@ -2860,20 +2895,31 @@ function floorList_(){
   return list;
 }
 function openFloors_(){return floorList_().filter(function(f){return !f.locked})}
+function isLastOpenFloor_(floors,floor){return !floor.locked&&!floors.some(function(other){return other.n!==floor.n&&!other.locked})}
 function totalSeats_(){return openFloors_().reduce(function(s,f){return s+f.count},0)}
 function floorSeatId_(f,i){return f.n===1?cfg('seatprefix','S')+i:'F'+f.n+'_'+i}
 function allSeatIds_(){var a=[];openFloors_().forEach(function(f){for(var i=1;i<=f.count;i++)a.push(floorSeatId_(f,i))});return a}
-function floorOfSeat_(id){var m=String(id||'').match(/^F(\d+)_\d+$/i);return m?parseInt(m[1],10):1}
+function floorOfSeat_(id){var m=String(id||'').trim().match(/^F(\d+)_\d+$/i);return m?parseInt(m[1],10):1}
+function floorNameForSeat_(id){
+  if(!String(id||'').trim())return '';
+  var number=floorOfSeat_(id),floor=floorList_().find(function(f){return f.n===number});
+  return floor?floor.name:'Floor '+number;
+}
 function seatNumOf_(id){var m=String(id||'').match(/(\d+)\D*$/);return m?parseInt(m[1],10):0}
 function floorsToCfg_(list){return list.filter(function(f){return f.n>=2}).map(function(f){return f.n+'~'+String(f.name).replace(/[|~]/g,' ')+'~'+f.count+'~'+(f.locked?'1':'0')+'~'+String(f.message||'').replace(/[|~]/g,' ')}).join('|')}
-function persistFloors_(list){
-  saveCfg('Floors',floorsToCfg_(list),true);
-  refreshFloorViews_();
+function persistFloors_(list,message){
+  var value=floorsToCfg_(list);
+  sendCmd({action:'updateConfig',key:'Floors',value:value},function(res){
+    if(res==='updated'||res==='inserted'){config.floors=value;if(message)toast(message,'ok');}
+    else toast(floorCommandError_(res),'err');
+    refreshFloorViews_();
+  },true);
 }
 function refreshFloorViews_(){
   try{renderOccupancy()}catch(e){}
   try{renderSeats()}catch(e){}
   try{renderSeatsHero()}catch(e){}
+  if(currentTab==='Insights')renderInsights();
   var el=$('setShifts');if(el)el.innerHTML=buildShiftsCard_();
 }
 var seatFloor=parseInt(localStorage.getItem('dash_seat_floor')||'1',10)||1;
@@ -2884,7 +2930,7 @@ function floorOccupied_(f){
   return Object.keys(seen).length;
 }
 function buildFloorTabs_(){
-  var cur=currentFloor_().n;
+  var current=currentFloor_(),cur=current&&current.n;
   var tabs=floorList_().map(function(f){
     if(f.locked)return '<button type="button" class="fl-tab" style="cursor:not-allowed" disabled>'+ico_('lock',15)+E(f.name)+'<span class="fl-cnt">'+E(f.message)+'</span></button>';
     return '<button class="fl-tab'+(f.n===cur?' act':'')+'" onclick="setSeatFloor_('+f.n+')" aria-pressed="'+(f.n===cur)+'">'+ico_('floor',15)+E(f.name)+'<span class="fl-cnt">'+floorOccupied_(f)+'/'+f.count+'</span></button>';
@@ -2904,13 +2950,12 @@ function addFloor_(){
   if(!(cnt>0)){toast('Enter a valid seat count','err');return}
   l.push({n:nextN,name:name,count:cnt});
   seatFloor=nextN;try{localStorage.setItem('dash_seat_floor',nextN)}catch(e){}
-  persistFloors_(l);
-  toast(name+' added · '+cnt+' seats','ok');
+  persistFloors_(l,name+' added · '+cnt+' seats');
 }
 function renameFloor_(n,val){
   val=String(val||'').replace(/[|~]/g,' ').trim();if(!val)return;
   if(n===1){saveCfg('Floor1Name',val);refreshFloorViews_();return}
-  var l=floorList_();l.forEach(function(f){if(f.n===n)f.name=val});persistFloors_(l);toast('Saved ✓','ok');
+  var l=floorList_();l.forEach(function(f){if(f.n===n)f.name=val});persistFloors_(l,'Saved ✓');
 }
 function resizeFloor_(n,val){
   var c=parseInt(val,10);
@@ -2920,41 +2965,104 @@ function resizeFloor_(n,val){
   holdingMembers().forEach(function(m){if(m.seat&&floorOfSeat_(m.seat)===n){var k=seatNumOf_(m.seat);if(k>maxHeld)maxHeld=k}});
   if(c<maxHeld){toast('Seat '+maxHeld+' on '+f.name+' is in use — free it first','err');refreshFloorViews_();return}
   if(n===1){saveCfg('SeatCapacity',String(c));refreshFloorViews_();return}
-  f.count=c;persistFloors_(l);toast('Saved ✓','ok');
+  f.count=c;persistFloors_(l,'Saved ✓');
 }
 function removeFloor_(n){
   var l=floorList_();var f=l.filter(function(x){return x.n===n})[0];if(!f||n===1)return;
+  if(isLastOpenFloor_(l,f)){toast('Open another floor before removing '+f.name+'.','err');return;}
   if(floorOccupied_(f)>0){toast(f.name+' still has members seated — move them first','err');return}
   if(!confirm('Remove "'+f.name+'" ('+f.count+' seats)?'))return;
   if(seatFloor===n){seatFloor=1;try{localStorage.setItem('dash_seat_floor','1')}catch(e){}}
-  persistFloors_(l.filter(function(x){return x.n!==n}));
-  toast('Floor removed','ok');
+  persistFloors_(l.filter(function(x){return x.n!==n}),'Floor removed');
 }
-function setFloorLock_(n,locked){
+function setFloorLock_(n,locked,control){
   var list=floorList_(),f=list.find(function(x){return x.n===n});
+  if(!f)return;
+  if(locked&&isLastOpenFloor_(list,f)){toast('Open another floor before locking '+f.name+'.','err');refreshFloorViews_();return;}
+  if(n===1){
+    if(control)control.disabled=true;
+    sendCmd({action:'setFloor1Lock',locked:locked?'1':'0'},function(res){
+      if(res&&res.ok){config.floor1locked=locked?'1':'0';toast(f.name+(locked?' locked':' opened'),'ok');}
+      else toast(floorCommandError_(res),'err');
+      refreshFloorViews_();
+    },true);
+    return;
+  }
   if(locked&&floorOccupied_(f)){toast('Move seated members before locking this floor','err');refreshFloorViews_();return}
   f.locked=locked;persistFloors_(list);
 }
 function setFloorMessage_(n,value){
+  if(n===1){saveCfg('Floor1LockMessage',value.trim()||'Closed');refreshFloorViews_();return;}
   var list=floorList_(),f=list.find(function(x){return x.n===n});
   f.message=value.trim()||'Coming soon';persistFloors_(list);
 }
 function buildFloorsCard_(){
-  var rows=floorList_().map(function(f){
+  var floors=floorList_();
+  var rows=floors.map(function(f){
+    var lastOpen=isLastOpenFloor_(floors,f);
     return '<div class="fl-row"><input type="text" class="ss-inline-input fl-name" value="'+E(f.name)+'" onchange="renameFloor_('+f.n+',this.value)">'+
       '<input type="number" min="1" class="ss-inline-input fl-seats" value="'+f.count+'" onchange="resizeFloor_('+f.n+',this.value)"><span class="fl-unit">seats</span>'+
-      (f.n===1?'<span class="fl-rm-sp"></span>':'<button class="fl-rm" onclick="removeFloor_('+f.n+')" title="Remove floor">✕</button>')+'</div>'+
-      (f.n===1?'':'<div class="fl-row" style="flex-wrap:wrap"><label><input type="checkbox" '+(f.locked?'checked':'')+' onchange="setFloorLock_('+f.n+',this.checked)"> Locked</label><input type="text" class="ss-inline-input" aria-label="Locked floor message" value="'+E(f.message)+'" onchange="setFloorMessage_('+f.n+',this.value)"></div>');
+      (f.n===1?'<span class="fl-rm-sp"></span>':'<button type="button" class="fl-rm"'+(lastOpen?' disabled':'')+' onclick="removeFloor_('+f.n+')" title="Remove '+E(f.name)+'">✕</button>')+'</div>'+
+      '<div class="fl-row" style="flex-wrap:wrap"><label><input type="checkbox"'+(f.locked?' checked':'')+(lastOpen?' disabled':'')+' onchange="setFloorLock_('+f.n+',this.checked,this)"> Lock '+E(f.name)+'</label><input type="text" class="ss-inline-input" aria-label="'+E(f.name)+' lock message" value="'+E(f.message)+'" onchange="setFloorMessage_('+f.n+',this.value)"></div>';
   }).join('');
+  var second=floors.find(function(f){return f.n===2});
+  var canMove=second&&(!floors[0].locked||second.locked||floorOccupied_(floors[0]));
   return '<div class="ss-row-setting" style="flex-direction:column;align-items:stretch;gap:10px">'+
-    '<div class="ss-row-desc"><div class="ss-row-lab">Floors</div><div class="ss-row-hint">Each floor has its own seat map. Floor 1 keeps the seat IDs you already use; other floors use F2_1, F2_2, …</div></div>'+
+    '<div class="ss-row-desc"><div class="ss-row-lab">Floors</div><div class="ss-row-hint">Multiple floors can be open for booking. Keep at least one floor open.</div></div>'+
     rows+
     '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">'+
       '<button class="fl-tab fl-add" onclick="addFloor_()">'+ico_('plus',15)+'Add floor</button>'+
       '<span class="fl-unit">New floors default to</span>'+
       '<input type="number" min="1" class="ss-inline-input fl-seats" value="'+E(cfg('defaultfloorseats','60'))+'" onchange="saveCfg(\'DefaultFloorSeats\',this.value)"><span class="fl-unit">seats</span>'+
     '</div>'+
+    (canMove?'<div class="floor-move-settings"><button type="button" class="fl-tab" onclick="previewFloorMove_()">'+ico_('floor',15)+'Move to '+E(second.name)+'</button><span class="ss-row-hint">Preview where current members will sit before opening '+E(second.name)+' and locking '+E(floors[0].name)+'.</span></div>':'')+
   '</div>';
+}
+
+function floorCommandError_(res){
+  if(res&&res.error==='forbidden')return 'Sign in again with your dashboard PIN.';
+  return res&&res.error||(/^Error:/i.test(String(res))?String(res):'Update the library Apps Script to use this floor control.');
+}
+
+function previewFloorMove_(){
+  $('sheetBody').innerHTML='<section id="floorMoveContent" class="floor-move"><h2>Preview floor move</h2><p role="status">Checking assignments and available seats…</p></section>';
+  var panel=$('floorMoveContent');
+  openSheet();
+  sendCmd({action:'previewFloorMove'},function(res){
+    if(panel!==$('floorMoveContent'))return;
+    if(!res||!res.ok){
+      panel.innerHTML='<h2>Preview floor move</h2><p role="alert">'+E(floorCommandError_(res))+'</p><button type="button" class="fl-tab" onclick="closeSheet()">Close</button>';
+      return;
+    }
+    var rows=res.moves.map(function(move){
+      var shift=/^S[1-4]$/i.test(move.shift)?cfg('shift'+move.shift.slice(1)+'label',move.shift):move.shift.toUpperCase()==='FULL'?cfg('fulldaylabel','Full Day'):move.shift;
+      return '<tr><td>'+E(move.name||move.memberId)+'</td><td>'+E(move.from)+'</td><td>'+E(move.to)+'</td><td>'+E(shift||'—')+'</td><td>'+E(move.status)+'</td></tr>';
+    }).join('');
+    panel.innerHTML='<h2>'+E(res.source)+' to '+E(res.destination)+'</h2><p>'+res.moves.length+' seat '+(res.moves.length===1?'assignment will':'assignments will')+' move. '+E(res.destination)+' will open and '+E(res.source)+' will lock.</p>'+
+      (rows?'<div class="floor-move-table" tabindex="0" aria-label="Proposed seat assignments"><table><thead><tr><th scope="col">Member</th><th scope="col">From</th><th scope="col">To</th><th scope="col">Shift</th><th scope="col">Status</th></tr></thead><tbody>'+rows+'</tbody></table></div>':'')+
+      '<p>Membership dates and payments stay with each member. This move records the old and new seats in the floor migration log.</p><p id="floorMoveStatus" role="status" hidden></p>'+
+      '<div class="floor-move-actions"><button type="button" class="fl-tab" onclick="closeSheet()">Cancel</button><button type="button" class="fl-tab" id="floorMoveRefresh" hidden>Refresh preview</button><button type="button" class="fl-tab act" id="floorMoveConfirm">Confirm move and lock</button></div>';
+    $('floorMoveRefresh').onclick=previewFloorMove_;
+    $('floorMoveConfirm').onclick=function(){applyFloorMove_(panel,res.planId)};
+  },true);
+}
+
+function applyFloorMove_(panel,planId){
+  var button=$('floorMoveConfirm'),status=$('floorMoveStatus');
+  button.disabled=true;status.hidden=false;status.textContent='Moving seat assignments…';
+  sendCmd({action:'applyFloorMove',planId:planId},function(res){
+    if(res&&res.ok){
+      if(panel===$('floorMoveContent')&&$('sheet').classList.contains('show'))closeSheet();
+      seatFloor=2;
+      try{localStorage.setItem('dash_seat_floor','2')}catch(e){}
+      toast(res.moved+' '+(res.moved===1?'assignment moved':'assignments moved')+' · Floor 1 locked','ok');
+      reloadAll();
+    }else if(panel===$('floorMoveContent')){
+      status.textContent=floorCommandError_(res);
+      button.disabled=false;
+      $('floorMoveRefresh').hidden=false;
+    }
+  },true);
 }
 function deletedMembers(){return members.filter(function(m){return ['deleted','expired','paused','rejected'].indexOf((m.status||'').toLowerCase())>=0})}
 
@@ -3271,6 +3379,7 @@ function renderSeatsModern(){
   var occ=Object.keys(seenSeats).length;
   if($('seatsTitle'))$('seatsTitle').textContent='Seat map';
   if($('seatsUtil'))$('seatsUtil').innerHTML=ico_('seat',15)+'<span>'+occ+' / '+cap+' occupied</span>';
+  if(!curFloor){$('seatGrid').innerHTML=floorBar+'<div class="empty">All floors are locked.</div>';return;}
   var blocked=blockedSeats();
   var lbl1=cfg('shift1label','Morning'),lbl2=cfg('shift2label','Evening'),lblFd=cfg('fulldaylabel','Full Day');
   var bySeat={};
@@ -4849,7 +4958,9 @@ function renderMorningBrief(){
 
   // ── Always-visible stats row ──
   var totalSeats=totalSeats_();
-  var occPct=Math.round(act.length/totalSeats*100);
+  var openSeatIds = new Set(allSeatIds_().map(function(seat){return seat.toUpperCase();}));
+  var occupied = new Set(holdingMembers().map(function(m){return String(m.seat||'').trim().toUpperCase();}).filter(function(seat){return openSeatIds.has(seat);}));
+  var occPct=totalSeats?Math.round(occupied.size/totalSeats*100):0;
   var paidCount=act.filter(function(m){return (parseFloat(m.totalpaid||0)||0)+(parseFloat(m.discount||0)||0)>0;}).length;
   var paidPct=act.length?Math.round(paidCount/act.length*100):0;
 
@@ -4913,10 +5024,10 @@ function reportPayments_(){
 function downloadPaymentsCsv_(){
   var r=reportPayments_();
   var q=function(v){return '"'+String(v==null?'':v).replace(/"/g,'""')+'"';};
-  var rows=[['Name','Phone','Seat','Shift','Plan','Payment Date','Cash Paid','Discount','Total Settled','Balance Due']];
+  var rows=[['Name','Phone','Seat','Shift','Plan','Payment Date','Cash Paid','Discount','Total Settled','Balance Due','Current floor']];
   r.list.forEach(function(m){
     var pi=payInfo(m),d=cashDate_(m);
-    rows.push([m.name,m.phone,m.seat,m.shift,m.plan,d?d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2):'',pi.paid,pi.disc,pi.settled,pi.due]);
+    rows.push([m.name,m.phone,m.seat,m.shift,m.plan,d?d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2):'',pi.paid,pi.disc,pi.settled,pi.due,floorNameForSeat_(m.seat)]);
   });
   var csv=rows.map(function(row){return row.map(q).join(',');}).join('\r\n');
   var blob=new Blob(['﻿'+csv],{type:'text/csv;charset=utf-8'});
@@ -4958,35 +5069,42 @@ function operationsReportSheets_(includeOperations){
   function date(value){return value?revenueReportDate_(value):'';}
   function paymentRow(m){
     var p=payInfo(m);
-    return [m.name||'',String(m.phone||''),m.seat||'',m.shift||'',m.plan||'',date(cashDate_(m)),p.paid,p.disc,p.settled,p.due,currency];
+    return [m.name||'',String(m.phone||''),m.seat||'',m.shift||'',m.plan||'',date(cashDate_(m)),p.paid,p.disc,p.settled,p.due,currency,floorNameForSeat_(m.seat)];
   }
-  var payments=[['Member','Phone','Seat','Shift','Plan','Payment date','Received','Discount','Settled','Balance due','Currency']].concat(period.list.map(paymentRow));
+  var paymentHeaders=['Member','Phone','Seat','Shift','Plan','Payment date','Received','Discount','Settled','Balance due','Currency','Current floor'];
+  var payments=[paymentHeaders].concat(period.list.map(paymentRow));
   var sheets=[['Payments',payments]];
   if(!includeOperations)return sheets;
   var active=activeMembers();
   var holding=holdingMembers();
-  var dues=[['Member','Phone','Seat','Shift','Plan','Payment date','Received','Discount','Settled','Balance due','Currency']].concat(
+  var dues=[paymentHeaders.slice()].concat(
     active.filter(function(m){return payInfo(m).isDue;}).map(paymentRow).sort(function(a,b){return b[9]-a[9];}));
-  var renewals=[['Member','Seat','Plan','Shift','Expires','Days left','Status','Estimated renewal fee','Currency']];
+  var renewals=[['Member','Seat','Plan','Shift','Expires','Days left','Status','Estimated renewal fee','Currency','Current floor']];
   active.map(function(m){return {member:m,days:daysToExpiry(m)};}).filter(function(row){return row.days!=null&&row.days<=7;})
     .sort(function(a,b){return a.days-b.days;}).forEach(function(row){
       var m=row.member,days=row.days;
-      renewals.push([m.name||'',m.seat||'',m.plan||'',m.shift||'',date(parseMD_(m.expirydate)),days,days<0?'Expired':'Expiring within 7 days',planPrice_(m.plan,(m.shift||'').toUpperCase()),currency]);
+      renewals.push([m.name||'',m.seat||'',m.plan||'',m.shift||'',date(parseMD_(m.expirydate)),days,days<0?'Expired':'Expiring within 7 days',planPrice_(m.plan,(m.shift||'').toUpperCase()),currency,floorNameForSeat_(m.seat)]);
     });
-  var roster=[['Member','Seat','Shift','Plan','Membership status','Starts','Expires','Fee status']].concat(holding.map(function(m){
+  var roster=[['Member','Seat','Shift','Plan','Membership status','Starts','Expires','Fee status','Current floor']].concat(holding.map(function(m){
     var p=payInfo(m);
-    return [m.name||'',m.seat||'',m.shift||'',m.plan||'',m.status||'',date(parseMD_(m.startdate)),date(parseMD_(m.expirydate)),p.settled===0?'Unpaid':p.isDue?'Partial':'Paid'];
+    return [m.name||'',m.seat||'',m.shift||'',m.plan||'',m.status||'',date(parseMD_(m.startdate)),date(parseMD_(m.expirydate)),p.settled===0?'Unpaid':p.isDue?'Partial':'Paid',floorNameForSeat_(m.seat)];
   }));
-  var occupied=new Set(holding.map(function(m){return String(m.seat||'').toUpperCase();}).filter(Boolean));
-  var floors=[['Floor','Status','Configured seats','Bookable floor capacity','Occupied','Unoccupied on open floors']].concat(floorList_().map(function(f){
+  var occupied=new Set(holding.map(function(m){return String(m.seat||'').trim().toUpperCase();}).filter(Boolean));
+  var floorList=floorList_();
+  var floors=[['Floor','Status','Configured seats','Bookable floor capacity','Occupied','Unoccupied on open floors']].concat(floorList.map(function(f){
     var count=0;
     for(var i=1;i<=f.count;i++)if(occupied.has(floorSeatId_(f,i).toUpperCase()))count++;
     return [f.name,f.locked?'Locked':'Open',f.count,f.locked?0:f.count,count,f.locked?0:f.count-count];
   }));
-  var shifts=[['Shift','Active members','Open floor capacity']];
+  var shifts=[['Shift','Active members','Open floor capacity','Floor','Pending members']];
   var shiftCount=Math.min(4,Math.max(1,parseInt(cfg('shiftcount','2'),10)||2));
   function shiftRow(key,label){
-    shifts.push([label,active.filter(function(m){return (m.shift||'').toUpperCase()===key;}).length,totalSeats_()]);
+    var assigned=holding.filter(function(m){return String(m.seat||'').trim()&&(m.shift||'').trim().toUpperCase()===key;});
+    floorList.forEach(function(f){
+      var onFloor=assigned.filter(function(m){return floorOfSeat_(m.seat)===f.n;});
+      var activeCount=onFloor.filter(function(m){return (m.status||'').trim().toLowerCase()==='active';}).length;
+      shifts.push([label,activeCount,f.locked?0:f.count,f.name,onFloor.length-activeCount]);
+    });
   }
   if(isYes('enableshifts','yes'))for(var i=1;i<=shiftCount;i++)shiftRow('S'+i,cfg('shift'+i+'label','Shift '+i));
   if(isYes('enablefullday'))shiftRow('FULL',cfg('fulldaylabel','Full Day'));
@@ -5002,7 +5120,8 @@ function operationsReportSheets_(includeOperations){
     ['Payments in period',period.list.length],['Members with dues',dues.length-1],
     ['Outstanding balance',dues.slice(1).reduce(function(total,row){return total+row[9];},0)],['Currency',currency],
     ['Renewal scope','Expired active members and active members expiring within 7 days'],
-    ['Occupancy scope','Active and pending seat assignments. Locked floors contribute zero open capacity.']];
+    ['Occupancy scope','Active and pending seat assignments. Locked floors contribute zero open capacity.'],
+    ['Seat and floor scope','Current assignments at the time of export. The Floor_Migrations tab in the source spreadsheet records floor moves.']];
   return [['Overview',summary],['Payments',payments],['Outstanding dues',dues],['Renewals',renewals],['Member roster',roster],['Floor occupancy',floors],['Shift utilization',shifts],['Plan performance',planRows]];
 }
 
@@ -6338,7 +6457,7 @@ function saveEditMember(memberId){
   };
   var editPayDate=params.paymentDate||'';
   sendCmd(params,function(res){
-    if(res&&res.error){toast(res.hint||'Save failed','err');if(btn){btn.disabled=false;btn.textContent='Save changes'}return}
+    if(res!=='updated'){toast(res&&res.hint||res&&res.error||'Save could not be confirmed.','err');if(btn){btn.disabled=false;btn.textContent='Save changes'}return}
     toast('Saved ✓','ok');
     gviz(SHEET_ID,'Members',function(rm){
       if(rm)members=parseRows(rm);
@@ -6346,7 +6465,7 @@ function saveEditMember(memberId){
       openMemberSheet(memberId);
     });
     autoUpdateCycleRevenue_(editPayDate);
-  });
+  },true);
 }
 
 function efUpdateTotal(){
@@ -6656,14 +6775,14 @@ function saveRenewMember(memberId){
   params.discount=($('rnwDisc').value||'0');
   params.paymentDate=($('rnwPayDate').value||'');
   sendCmd(params,function(res){
-    if(res&&res.error){toast(res.hint||'Save failed','err');return}
+    if(res!=='updated'){toast(res&&res.hint||res&&res.error||'Renewal could not be confirmed.','err');return}
     toast('Renewed ✓','ok');
     gviz(SHEET_ID,'Members',function(rm){
       if(rm)members=parseRows(rm);
       renderActive();renderPending();renderOccupancy();renderSeats();
       openMemberSheet(memberId);
     });
-  });
+  },true);
 }
 
 function togglePlanLock(i){
@@ -6836,7 +6955,7 @@ function confirmReassign(){
   if(!_rsShift){toast('Pick a shift','err');return}
   toast('Saving…');
   sendCmd({action:'reassignSeat',memberId:String(_rsMemberId),seat:String(_rsSeat||''),shift:String(_rsShift)},function(res){
-    if(res&&res.error){toast(res.error,'err');return}
+    if(res!=='reassigned'){toast(res&&res.hint||res&&res.error||'Reassignment could not be confirmed.','err');return}
     toast('Reassigned ✓','ok');
     var mid=_rsMemberId;_rsMemberId='';_rsSeat='';_rsShift='';
     closeSheet();
@@ -6845,7 +6964,7 @@ function confirmReassign(){
     var m=members.filter(function(x){return x.memberid===mid})[0];
     if(m){m.seat=arguments[0]&&arguments[0].seat||m.seat;}
     reloadAll();
-  });
+  },true);
 }
 // ─── Digital Membership Card ───
 function closeMemberCard_(){var o=document.getElementById('mcOverlay');if(o)o.remove();document.removeEventListener('keydown',mcKey_)}
@@ -7040,7 +7159,12 @@ function deleteMember(){
     }
   });
 }
-function restoreMember(){sendCmd({action:'restoreMember',memberId:String(openMemberId)},function(){toast('Restored ✓','ok');closeSheet();reloadAll()})}
+function restoreMember(){
+  sendCmd({action:'restoreMember',memberId:String(openMemberId)},function(res){
+    if(res!=='updated'){toast(res&&res.hint||res&&res.error||'Restore could not be confirmed.','err');return}
+    toast('Restored ✓','ok');closeSheet();reloadAll();
+  },true);
+}
 
 // ─── Enroll new member from dashboard ──────────────────────────
 var _efShift='',_efSeat='',_efPlan='',_efAadharURL='';
@@ -7276,11 +7400,11 @@ function submitEnroll(){
 
   toast('Saving…');
   sendCmd(params,function(res){
-    if(res&&res.error){toast('Error: '+res.error,'err');return}
+    if(res!==memberId&&res!=='duplicate-id-skipped'){toast(res&&res.hint||res&&res.error||'Enrollment could not be confirmed.','err');return}
     toast('Member added ✓','ok');
     closeSheet();_efShift='';_efSeat='';_efPlan='';_efAadharURL='';
     reloadAll();
-  });
+  },true);
 }
 
 function testSms(){
@@ -7340,7 +7464,10 @@ function sendRenewalEmail(memberId){sendMemberEmail_('sendRenewalEmail',memberId
 function archiveOld(){
   if(!confirm('Move deleted/expired members older than '+cfg('archiveafterdays','365')+' days to the Archive sheet?'))return;
   toast('Archiving…');
-  sendCmd({action:'archiveOld'},function(res){toast('Archived: '+(res&&res.archived||0),'ok');reloadAll()});
+  sendCmd({action:'archiveOld'},function(res){
+    if(!res||typeof res.archived!=='number'){toast(res&&res.error||'Archive could not be confirmed.','err');return}
+    toast('Archived: '+res.archived,'ok');reloadAll();
+  },true);
 }
 function backfillRevenue_(){
   toast('Backfilling revenue history…');

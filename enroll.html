@@ -650,6 +650,7 @@
 <div class="toast" id="toast"></div>
 
 <script src="festival-theme.js"></script>
+<script src="assets/library/enrollment-seats.js"></script>
 <script>
 (function(){
   window.addEventListener('error',function(ev){
@@ -838,14 +839,7 @@ function loadAll(){
     console.log('[enroll] Config raw rows:',configRows.length,'· first row keys:',configRows[0]?Object.keys(configRows[0]):'none','· sample:',configRows[0]);
     // Also log raw gviz cols for debugging
     if(r.table&&r.table.cols)console.log('[enroll] Config gviz cols:',r.table.cols.map(function(c){return c.label||'(empty)'}));
-    configRows.forEach(function(row){
-      var keys=Object.keys(row);
-      // Handle blank first-column header (A1 cell empty) — value lives under '' key
-      var k=row['key']||row['config']||row['name']||row['setting']||row['']||(keys[0]?row[keys[0]]:'');
-      var v=row['value']||row['val']||(keys[1]?row[keys[1]]:'');
-      k=String(k||'').trim();v=String(v||'').trim();
-      if(k)config[k.toLowerCase().replace(/\s+/g,'')]=v;
-    });
+    readEnrollmentConfig_(r);
     updateFestivalSplash_(SLUG,cfg('festivaltheme','auto'),cfg('festivalenddate',''));
     console.log('[enroll] config loaded:',Object.keys(config).length,'keys →',Object.keys(config).slice(0,8));
     if(!Object.keys(config).length)console.warn('[enroll] Config still empty — raw first row was:',JSON.stringify(configRows[0]));
@@ -1190,10 +1184,11 @@ function activeMembers(){
 // Active and Pending — so two students can't reserve the same seat while one is
 // still awaiting approval.
 function holdingMembers(){
-  return members.filter(function(m){var s=(m.status||'').toLowerCase();return s==='active'||s==='pending'});
+  return members.filter(function(m){return /^(active|pending)$/i.test((m.status||'').trim())});
 }
 function floorList_(){
-  var list=[{n:1,name:cfg('floor1name','Floor 1'),count:Math.max(0,parseInt(cfg('seatcapacity','40'),10)||40)}];
+  var list=[{n:1,name:cfg('floor1name','Floor 1'),count:Math.max(0,parseInt(cfg('seatcapacity','40'),10)||40),
+    locked:cfg('floor1locked')==='1',message:cfg('floor1lockmessage','Closed')}];
   var def=Math.max(1,parseInt(cfg('defaultfloorseats','60'),10)||60);
   String(cfg('floors','')).split('|').forEach(function(p){
     var a=p.split('~');var n=parseInt(a[0],10);
@@ -1400,12 +1395,12 @@ function isHalfShiftSeat(seatId){
   return halfShiftSeats().indexOf((seatId||'').toUpperCase())>=0;
 }
 function isHighOccupancy(){
-  var cap=totalSeats_();
-  var reserved=Object.keys(blockedSeats()).length;
-  var effective=Math.max(1,cap-reserved);
+  var open=new Set(allSeatIds_().map(function(seat){return seat.toUpperCase()}));
+  var reserved=Object.keys(blockedSeats()).filter(function(seat){return open.has(seat)}).length;
+  var effective=Math.max(1,open.size-reserved);
   var hold=holdingMembers();
-  var seen={};hold.forEach(function(m){if(m.seat)seen[m.seat]=true});
-  var occ=Object.keys(seen).length+hold.filter(function(m){return !m.seat}).length;
+  var seen=new Set(hold.map(function(m){return String(m.seat||'').trim().toUpperCase()}).filter(function(seat){return open.has(seat)}));
+  var occ=seen.size+hold.filter(function(m){return !m.seat}).length;
   return (occ/effective)>0.5;
 }
 function freeShiftsForSeat(seatId){
@@ -1493,21 +1488,28 @@ function renderSeatMap(){
     }
     floorFree[f.n]=ff;
   });
-  if(!floors.some(function(f){return !f.locked&&f.n===selectedFloor}))selectedFloor=1;
+  var open=floors.filter(function(f){return !f.locked});
+  if(!open.some(function(f){return f.n===selectedFloor}))selectedFloor=open[0]?open[0].n:null;
   if(!floorTouched&&floorFree[selectedFloor]===0){
-    var alt=floors.filter(function(f){return floorFree[f.n]>0})[0];
+    var alt=open.find(function(f){return floorFree[f.n]>0});
     if(alt)selectedFloor=alt.n;
   }
-  var curFloor=floors.filter(function(f){return f.n===selectedFloor})[0]||floors[0];
+  var curFloor=open.find(function(f){return f.n===selectedFloor});
   var ft=$('floorTabs');
   if(ft){
-    if(floors.length>1){
+    if(floors.length>1||!curFloor){
       ft.style.display='';
       ft.innerHTML=floors.map(function(f){
         if(f.locked)return '<button type="button" class="fl-tab" style="cursor:not-allowed" disabled>&#128274; '+E(f.name)+'<span class="fl-cnt">'+E(f.message)+'</span></button>';
         return '<button type="button" class="fl-tab'+(f.n===curFloor.n?' act':'')+'" onclick="pickFloor('+f.n+')">'+E(f.name)+'<span class="fl-cnt">'+floorFree[f.n]+' free</span></button>';
       }).join('');
     }else{ft.style.display='none';ft.innerHTML=''}
+  }
+  if(!curFloor){
+    $('seatMap').innerHTML='<p style="grid-column:1/-1">All floors are closed for booking.</p>';
+    if($('seatAvail'))$('seatAvail').innerHTML='';
+    if($('comingSoonBanner'))$('comingSoonBanner').style.display='none';
+    return;
   }
   // count states for availability pills
   var cFree=0,cPartial=0,cOccupied=0;
@@ -1794,10 +1796,10 @@ function validate(){
   return ok;
 }
 
-var _submitting=false;
-function submitForm(){
+var _submitting=false,_pendingEnrollment=null;
+async function submitForm(){
   if(_submitting)return;
-  if(!validate())return;
+  if(!_pendingEnrollment&&!validate())return;
   var btn=$('btnSubmit');
   _submitting=true;
   btn.disabled=true;btn.innerHTML='<span style="width:14px;height:14px;border:2px solid #fff5;border-top-color:#fff;border-radius:50%;display:inline-block;animation:spin .8s linear infinite;margin-right:6px;vertical-align:-2px"></span>Submitting…';
@@ -1817,7 +1819,7 @@ function submitForm(){
   var days=planDays_(selectedPlan.duration,selectedPlan.name);
   var exp=new Date(ist.getTime()+days*24*60*60*1000);
   var expiryDate=exp.getFullYear()+'-'+String(exp.getMonth()+1).padStart(2,'0')+'-'+String(exp.getDate()).padStart(2,'0')+' 23:59:59';
-  var memberId='MEM-'+Date.now().toString(36).toUpperCase();
+  var memberId='MEM-'+Date.now().toString(36).toUpperCase()+'-'+Math.random().toString(36).slice(2,8).toUpperCase();
 
   var wantedStatus=isYes('requireapproval','yes')?'Pending':'Active';
 
@@ -1842,11 +1844,24 @@ function submitForm(){
     notes:String($('iNotes').value.trim()+(selectedLibraryPass?' ['+cfg('librarypasslabel','Library Pass')+' opted]':''))
   };
 
-  var qs=Object.keys(params).map(function(k){return encodeURIComponent(k)+'='+encodeURIComponent(params[k])}).join('&');
-  new Image().src=SCRIPT_URL+'?'+qs;
-  showDone(memberId);
+  if(!_pendingEnrollment)_pendingEnrollment={params:params,plan:selectedPlan,libraryPass:selectedLibraryPass};
+  var attempt=_pendingEnrollment;
+  var result=await postEnrollment_(attempt.params);
+  _pendingEnrollment=null;
+  if(result.error){
+    toast(result.error,'err');
+    btn.disabled=false;btn.textContent='Submit enrollment';
+    _submitting=false;
+    if(/floor is locked|seat is already held/i.test(result.error))refreshEnrollmentSeats_();
+    return;
+  }
+  selectedSeat=attempt.params.seat;
+  selectedShift=attempt.params.shift;
+  selectedPlan=attempt.plan;
+  selectedLibraryPass=attempt.libraryPass;
+  showDone(attempt.params.memberId);
   }catch(e){
-    toast('Error: '+e.message,'err');
+    toast('Could not confirm enrollment. Tap Submit again to check the same request.','err');
     btn.disabled=false;btn.textContent='Submit enrollment';
     _submitting=false;
   }
