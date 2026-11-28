@@ -15,7 +15,7 @@
 // this via the `version` action and warns the shopkeeper if it's older than
 // expected (so they know to redeploy after pulling new code).
 // ═══════════════════════════════════════════════════════════════════
-var SCRIPT_VERSION = 8;  // 8: Enforce locked floors for seat assignments.
+var SCRIPT_VERSION = 10;  // 10: Keep at least one floor open.
 
 var MEMBERS_HEADERS = [
   'MemberID', 'EnrolledAt', 'Name', 'FatherName', 'Phone', 'DOB',
@@ -33,7 +33,10 @@ function doGet(e) {
   var a = p.action || '';
 
   if (a === 'version')  return jsonOut_({ version: SCRIPT_VERSION });
-  if (a === 'newMember') { return ok(saveMember_(p)); }
+  if (a === 'newMember') {
+    var saved = withLibraryWriteLock_(function() { return saveMember_(p); });
+    return typeof saved === 'object' ? jsonOut_(saved) : ok(saved);
+  }
   if (a === 'newComplaint') { saveComplaint_(p); return ok('Complaint saved'); }
   if (a === 'updateComplaintStatus') return ok(updateComplaintStatus_(p.complaintId || '', p.status || ''));
   if (a === 'verifyPin') {
@@ -43,21 +46,28 @@ function doGet(e) {
   if (a === 'verifyToken') {
     var stored = PropertiesService.getScriptProperties().getProperty('DASHBOARD_TOKEN') || '';
     if (!stored) return jsonOut_({ ok: true, legacy: true });
-    return jsonOut_({ ok: constantTimeEq_(p.token || '', stored) });
+    return jsonOut_({ ok: verifyDashboardToken_(p.token, true) });
+  }
+
+  if (['previewFloorMove', 'applyFloorMove', 'setFloor1Lock'].indexOf(a) >= 0) {
+    if (!verifyDashboardToken_(p.token, true)) return forbidden_();
+    if (a === 'previewFloorMove') return jsonOut_(floorMove_(p, false));
+    if (!e.postData) return forbidden_();
+    if (a === 'setFloor1Lock' && p.locked !== '1' && p.locked !== '0') return jsonOut_({ error: 'Choose whether to lock or open Floor 1.' });
+    return jsonOut_(withLibraryWriteLock_(function() {
+      return a === 'applyFloorMove' ? floorMove_(p, true) : setFloor1Lock_(p.locked === '1');
+    }));
   }
 
   if (!verifyDashboardToken_(p.token)) return forbidden_();
 
-  if (a === 'updateMember')       return ok(updateMember_(p));
-  if (a === 'updateMemberStatus') return ok(updateMemberStatus_(p.memberId, p.newStatus || ''));
-  if (a === 'deleteMember')       return ok(updateMemberStatus_(p.memberId, 'Deleted'));
-  if (a === 'restoreMember')      return ok(updateMemberStatus_(p.memberId, 'Active'));
-  if (a === 'approveMember')      return ok(updateMemberStatus_(p.memberId, 'Active'));
-  if (a === 'rejectMember')       return ok(deleteMemberRow_(p.memberId));
+  if (['updateMember', 'updateMemberStatus', 'deleteMember', 'restoreMember', 'approveMember',
+       'rejectMember', 'reassignSeat', 'updateConfig', 'archiveOld', 'renewMember', 'archiveSnapshot'].indexOf(a) >= 0) {
+    var result = withLibraryWriteLock_(function() { return libraryWrite_(a, p); });
+    return typeof result === 'object' ? jsonOut_(result) : ok(result);
+  }
+
   if (a === 'extendMember')       return ok(extendMember_(p.memberId, parseInt(p.days, 10) || 0));
-  if (a === 'reassignSeat')       return ok(reassignSeat_(p.memberId, p.seat || '', p.shift || ''));
-  if (a === 'updateConfig')       return ok(updateConfig_(p.key, p.value || ''));
-  if (a === 'archiveOld')         return jsonOut_(archiveOldMembers_());
   if (a === 'runRemindersNow')    return jsonOut_(dailyExpiryReminders());
   if (a === 'sendTestSms')        return jsonOut_(sendTestSms_(p.phone || '', p.message || ''));
   if (a === 'sendTestEmail')      return jsonOut_(sendTestEmail_(p.email || '', p.message || ''));
@@ -71,25 +81,50 @@ function doGet(e) {
   if (a === 'resnapshotCycleForDate') return jsonOut_(resnapshotCycleForDate_(p.date || ''));
   if (a === 'backfillRevenue')      return jsonOut_(backfillRevenue_());
   if (a === 'getRevenueSummary')    return jsonOut_(getRevenueSummary_());
-  if (a === 'renewMember') {
-    archiveMemberSnapshot_(p.memberId, 'Renewed');
-    return ok(updateMember_({memberId:p.memberId, startDate:p.startDate, expiryDate:p.expiryDate, plan:p.plan||'', status:'Active'}));
-  }
-  if (a === 'archiveSnapshot') {
-    var result = archiveMemberSnapshot_(p.memberId, p.reason || 'Manual');
-    return jsonOut_({ ok: result === 'archived', result: result });
-  }
-
   return ok('Library v2 API active.');
+}
+
+function withLibraryWriteLock_(write) {
+  var lock = LockService.getScriptLock();
+  if (!lock.tryLock(20000)) return { error: 'Library records are busy. Please try again.' };
+  try {
+    var result = write();
+    SpreadsheetApp.flush();
+    return result;
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function libraryWrite_(action, p) {
+  if (action === 'updateMember') return updateMember_(p);
+  if (action === 'updateMemberStatus') return updateMemberStatus_(p.memberId, p.newStatus || '');
+  if (action === 'deleteMember') return updateMemberStatus_(p.memberId, 'Deleted');
+  if (action === 'restoreMember' || action === 'approveMember') return updateMemberStatus_(p.memberId, 'Active');
+  if (action === 'rejectMember') return deleteMemberRow_(p.memberId);
+  if (action === 'reassignSeat') return reassignSeat_(p.memberId, p.seat || '', p.shift || '');
+  if (action === 'updateConfig') return updateConfig_(p.key, p.value || '');
+  if (action === 'archiveOld') return archiveOldMembers_();
+  if (action === 'renewMember') {
+    var member = getMemberRow_(p.memberId);
+    if (!member) return 'not-found';
+    var error = reactivationSeatError_(member.row, member.idx, 'Active');
+    if (error) return { error: error };
+    archiveMemberSnapshot_(p.memberId, 'Renewed');
+    var paidNow = parseFloat(String(p.totalPaid || '').replace(/[^\d.]/g, '')) || 0;
+    return updateMember_({memberId:p.memberId, startDate:p.startDate, expiryDate:p.expiryDate, plan:p.plan||'', status:'Active', totalPaid:String(paidNow), discount:String(parseFloat(String(p.discount || '').replace(/[^\d.]/g, '')) || 0), paymentDate:paidNow > 0 ? (p.paymentDate || '') : ''});
+  }
+  if (action === 'archiveSnapshot') {
+    var result = archiveMemberSnapshot_(p.memberId, p.reason || 'Manual');
+    return { ok: result === 'archived', result: result };
+  }
 }
 
 function doPost(e) {
   try {
     if (!e || !e.postData) return ok('No data received');
     var d = JSON.parse(e.postData.contents);
-    // Reuse doGet by faking a parameter map — every action above is idempotent
-    // on input shape, so the same handlers serve both transports.
-    return doGet({ parameter: d });
+    return doGet({ parameter: d, postData: e.postData });
   } catch (err) {
     return ok('Error: ' + err);
   }
@@ -195,16 +230,14 @@ function decideInitialStatus_(clientHint, isAuthenticated) {
 }
 
 function isLockedFloorSeat_(seat) {
-  var match = String(seat || '').match(/^F(\d+)_\d+$/i);
-  if (!match) return false;
-  var floor = Number(match[1]);
-  var entry = getCfg_('Floors', '').split('|').map(function(row) { return row.split('~'); }).find(function(row) { return Number(row[0]) === floor; });
-  if (entry && entry[3]) return entry[3] === '1';
-  return floor === 2 && /^study-point(?:-library)?$/i.test(getCfg_('Slug', ''));
+  if (!String(seat == null ? '' : seat).trim()) return false;
+  var floor = seatFloorNumber_(seat);
+  if (floor === 1) return getCfg_('Floor1Locked', '') === '1';
+  var entry = configuredFloorEntries_(getCfg_('Floors', '')).find(function(row) { return parseInt(row[0], 10) === floor; });
+  return floorEntryLocked_(floor, entry, getCfg_('Slug', ''));
 }
 
 function saveMember_(p) {
-  if (isLockedFloorSeat_(p.seat)) return 'Error: Floor is locked';
   var sh = getMembersSheet_();
   var memberId = (p.memberId || '').toString().trim() ||
                  ('MEM-' + new Date().getTime().toString(36).toUpperCase());
@@ -217,6 +250,9 @@ function saveMember_(p) {
   // Use actual sheet headers so existing sheets without a Discount column
   // don't get values shifted into wrong columns.
   var info = membersIndex_(sh);
+  if (info.rows.some(function(row) { return String(row[info.idx.MemberID] || '').trim() === memberId; })) return 'duplicate-id-skipped';
+  var error = seatAssignmentError_(p.seat, p.shift, info);
+  if (error) return { error: error };
   var actualHeaders = info.headers.length ? info.headers : MEMBERS_HEADERS;
   var row = actualHeaders.map(function(h){
     switch (h) {
@@ -343,6 +379,8 @@ function updateMemberStatus_(memberId, newStatus) {
   var idCol = info.idx['MemberID'], statusCol = info.idx['Status'];
   for (var i = 0; i < info.rows.length; i++) {
     if (String(info.rows[i][idCol] || '').trim() === memberId) {
+      var error = reactivationSeatError_(info.rows[i], info.idx, newStatus, info);
+      if (error) return { error: error };
       sh.getRange(i + 2, statusCol + 1).setValue(newStatus);
       return 'updated';
     }
@@ -356,8 +394,18 @@ function updateMember_(p) {
   var info = membersIndex_(sh);
   var idCol = info.idx['MemberID'];
   for (var i = 0; i < info.rows.length; i++) {
-    if (String(info.rows[i][idCol] || '').trim() !== p.memberId) continue;
-    if (p.seat != null && String(p.seat) !== String(info.rows[i][info.idx['Seat']]) && isLockedFloorSeat_(p.seat)) return 'Error: Floor is locked';
+    var current = info.rows[i];
+    if (String(current[idCol] || '').trim() !== p.memberId) continue;
+    var currentSeat = current[info.idx.Seat];
+    var currentShift = current[info.idx.Shift];
+    var seat = p.seat != null ? p.seat : currentSeat;
+    var shift = p.shift || currentShift;
+    var status = current[info.idx.Status];
+    var changed = seatKey_(seat) !== seatKey_(currentSeat) || seatShiftKey_(shift) !== seatShiftKey_(currentShift);
+    if (changed || (holdsSeat_(p.status) && !holdsSeat_(status))) {
+      var error = seatAssignmentError_(seat, shift, info, p.memberId, !holdsSeat_(p.status || status));
+      if (error) return { error: error };
+    }
     var row = i + 2;
     var set = function(key, val) {
       var col = info.idx[key];
@@ -435,13 +483,15 @@ function extendMember_(memberId, days) {
 }
 
 function reassignSeat_(memberId, seat, shift) {
-  if (isLockedFloorSeat_(seat)) return 'Error: Floor is locked';
   if (!memberId) return 'missing-args';
   var sh = getMembersSheet_();
   var info = membersIndex_(sh);
   var idCol = info.idx['MemberID'];
   for (var i = 0; i < info.rows.length; i++) {
     if (String(info.rows[i][idCol] || '').trim() === memberId) {
+      var current = info.rows[i];
+      var error = seatAssignmentError_(seat || current[info.idx.Seat], shift || current[info.idx.Shift], info, memberId, !holdsSeat_(current[info.idx.Status]));
+      if (error) return { error: error };
       if (seat)  sh.getRange(i + 2, info.idx['Seat'] + 1).setValue(seat);
       if (shift) sh.getRange(i + 2, info.idx['Shift'] + 1).setValue(shift);
       return 'reassigned';
@@ -475,7 +525,7 @@ function lockPlan_(planName, locked) {
   return 'plan-not-found';
 }
 
-function updateConfig_(key, value) {
+function updateConfig_(key, value, allowFloor1Lock) {
   if (!key) return 'missing-key';
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   var sh = ss.getSheetByName('Config');
@@ -487,6 +537,25 @@ function updateConfig_(key, value) {
   var vals = sh.getDataRange().getValues();
   var norm = function(s){ return String(s||'').toLowerCase().replace(/\s+/g,''); };
   var target = norm(key);
+  if (target === 'floor1locked' && !allowFloor1Lock) return { error: 'Use the Floor 1 lock control in Settings.' };
+  var configRows = vals.slice(1);
+  function settingAfterChange(name) {
+    if (target === name) return String(value);
+    var row = configRows.find(function(row) { return norm(row[0]) === name; });
+    return row ? String(row[1] || '') : '';
+  }
+  if (['floor1locked', 'floors', 'slug'].indexOf(target) >= 0 && settingAfterChange('floor1locked') === '1') {
+    var slug = settingAfterChange('slug');
+    var anotherOpen = configuredFloorEntries_(settingAfterChange('floors')).some(function(entry) {
+      return !floorEntryLocked_(parseInt(entry[0], 10), entry, slug);
+    });
+    if (!anotherOpen) return { error: 'Keep at least one floor open for booking. Open another floor first.' };
+  }
+  if (target === 'floors') {
+    var oldFloors = configRows.find(function(row) { return norm(row[0]) === 'floors'; });
+    var floorError = validateFloorConfigChange_(oldFloors ? oldFloors[1] : '', value);
+    if (floorError) return { error: floorError };
+  }
   for (var i = 1; i < vals.length; i++) {
     if (norm(vals[i][0]) === target) {
       sh.getRange(i + 1, 2).setValue(value);
@@ -495,6 +564,262 @@ function updateConfig_(key, value) {
   }
   sh.appendRow([key, value]);
   return 'inserted';
+}
+
+// ─── Floor moves ───────────────────────────────────────────────
+
+var FLOOR_MOVE_LOG = 'Floor_Migrations';
+var FLOOR_MOVE_HEADERS = ['Migration ID', 'Moved at', 'Member ID', 'Previous seat', 'New seat', 'Shift', 'Membership status'];
+
+function seatKey_(value) { return String(value == null ? '' : value).trim().toUpperCase(); }
+function seatShiftKey_(value) { return /^S[1-4]$/.test(seatKey_(value)) ? seatKey_(value) : 'FULL'; }
+function seatFloorNumber_(seat) {
+  var match = seatKey_(seat).match(/^F(\d+)_\d+$/);
+  return match ? Number(match[1]) : 1;
+}
+function holdsSeat_(status) { return /^(ACTIVE|PENDING)$/.test(seatKey_(status)); }
+function configuredFloorEntries_(value) {
+  var seen = new Set();
+  return String(value || '').split('|').map(function(row) { return row.split('~'); }).filter(function(entry) {
+    var floor = parseInt(entry[0], 10);
+    if (!(floor >= 2) || seen.has(floor)) return false;
+    seen.add(floor);
+    return true;
+  });
+}
+function floorEntryLocked_(floor, entry, slug) {
+  return entry && entry[3] ? entry[3] === '1' : floor === 2 && /^study-point(?:-library)?$/i.test(String(slug).trim());
+}
+
+function seatAssignmentError_(seat, shift, info, excludeId, inactive) {
+  var key = seatKey_(seat);
+  if (!key) return '';
+  if (isLockedFloorSeat_(key)) return 'This floor is locked. Choose a seat on an open floor.';
+  if (inactive) return '';
+  var targetShift = seatShiftKey_(shift);
+  var idx = info.idx;
+  var taken = info.rows.some(function(row) {
+    return String(row[idx.MemberID] || '').trim() !== excludeId && holdsSeat_(row[idx.Status]) &&
+      seatKey_(row[idx.Seat]) === key &&
+      (targetShift === 'FULL' || seatShiftKey_(row[idx.Shift]) === 'FULL' || seatShiftKey_(row[idx.Shift]) === targetShift);
+  });
+  return taken ? 'This seat is already held for that shift. Choose another seat.' : '';
+}
+
+function reactivationSeatError_(row, idx, status, info) {
+  if (!holdsSeat_(status) || holdsSeat_(row[idx.Status])) return '';
+  return seatAssignmentError_(row[idx.Seat], row[idx.Shift], info || membersIndex_(getMembersSheet_()), String(row[idx.MemberID] || '').trim());
+}
+
+function validateFloorConfigChange_(previous, next) {
+  var before = configuredFloorEntries_(previous);
+  var after = configuredFloorEntries_(next);
+  var slug = getCfg_('Slug', '');
+  var defaultSeats = Math.max(1, parseInt(getCfg_('DefaultFloorSeats', '60'), 10) || 60);
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('Members');
+  if (!sheet) return '';
+  var info = membersIndex_(sheet), idx = info.idx;
+  var affected = info.rows.some(function(row) {
+    if (!holdsSeat_(row[idx.Status])) return false;
+    var seat = seatKey_(row[idx.Seat]), floor = seatFloorNumber_(seat);
+    if (floor < 2) return false;
+    var oldEntry = before.find(function(entry) { return parseInt(entry[0], 10) === floor; });
+    var newEntry = after.find(function(entry) { return parseInt(entry[0], 10) === floor; });
+    if (!newEntry) return !!oldEntry;
+    if (floorEntryLocked_(floor, newEntry, slug) && !floorEntryLocked_(floor, oldEntry, slug)) return true;
+    var ordinal = Number(seat.split('_')[1]);
+    var newCapacity = parseInt(newEntry[2], 10) || defaultSeats;
+    var oldCapacity = oldEntry ? parseInt(oldEntry[2], 10) || defaultSeats : 0;
+    return ordinal > newCapacity && newCapacity < oldCapacity;
+  });
+  return affected ? 'A floor change would affect seats currently held by members. Review the floor settings.' : '';
+}
+
+function setFloor1Lock_(locked) {
+  var sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('Members');
+  if (locked && sh) {
+    var info = membersIndex_(sh);
+    if (info.idx.Seat == null || info.idx.Status == null) return { error: 'The Members sheet needs Seat and Status columns.' };
+    var occupied = info.rows.some(function(row) {
+      var seat = row[info.idx.Seat];
+      return holdsSeat_(row[info.idx.Status]) && seatKey_(seat) && seatFloorNumber_(seat) === 1;
+    });
+    if (occupied) return { error: 'Floor 1 still has seat assignments. Use Move to Floor 2 to move them and lock the floor.' };
+  }
+  var result = updateConfig_('Floor1Locked', locked ? '1' : '0', true);
+  return result.error ? result : { ok: true };
+}
+
+function buildFloorMovePlan_(info, capacity, blocked) {
+  var idx = info.idx;
+  if (['MemberID', 'Seat', 'Shift', 'Status'].some(function(key) { return idx[key] == null; })) {
+    return { error: 'The Members sheet needs MemberID, Seat, Shift and Status columns.' };
+  }
+  var held = new Map(), blocks = new Map(), source = [], memberCounts = new Map();
+  String(blocked || '').split(',').forEach(function(part) {
+    var match = seatKey_(part.split(':')[0]).match(/^(F2_\d+)(?:-(S[1-4]|FULL))?$/);
+    if (!match) return;
+    var shifts = blocks.get(match[1]) || new Set();
+    shifts.add(match[2] || 'ALL');
+    blocks.set(match[1], shifts);
+  });
+  info.rows.forEach(function(row, i) {
+    var memberId = String(row[idx.MemberID] || '').trim();
+    memberCounts.set(memberId, (memberCounts.get(memberId) || 0) + 1);
+    var status = String(row[idx.Status] || '').trim();
+    var seat = seatKey_(row[idx.Seat]);
+    if (!holdsSeat_(status) || !seat) return;
+    var shift = String(row[idx.Shift] || '');
+    var slot = seatShiftKey_(shift);
+    var floor = seatFloorNumber_(seat);
+    if (floor === 1) {
+      var ordinal = seat.match(/(\d+)$/);
+      source.push({ rowIndex: i + 1, memberId: memberId, name: String(row[idx.Name] || ''), from: String(row[idx.Seat]),
+        preferred: ordinal ? 'F2_' + Number(ordinal[1]) : '', shift: shift, slot: slot, status: status });
+    } else if (floor === 2) {
+      var slots = held.get(seat) || new Set();
+      slots.add(slot);
+      held.set(seat, slots);
+    }
+  });
+  if (source.some(function(move) { return !move.memberId || memberCounts.get(move.memberId) !== 1; })) {
+    return { error: 'Each Floor 1 assignment needs a unique Member ID. Check the Members sheet before moving.' };
+  }
+  function canUse(seat, slot) {
+    var occupied = held.get(seat), unavailable = blocks.get(seat);
+    if (slot === 'FULL') return !occupied && !unavailable;
+    return !(occupied && (occupied.has('FULL') || occupied.has(slot))) &&
+      !(unavailable && (unavailable.has('ALL') || unavailable.has(slot)));
+  }
+  var seats = Array.from({ length: capacity }, function(_, i) { return 'F2_' + (i + 1); });
+  var configured = new Set(seats);
+  var timedPreferences = new Map();
+  source.forEach(function(move) {
+    if (move.slot !== 'FULL' && configured.has(move.preferred) && canUse(move.preferred, move.slot)) {
+      timedPreferences.set(move.preferred, (timedPreferences.get(move.preferred) || 0) + 1);
+    }
+  });
+  var fullDayFallbacks = seats.slice().sort(function(a, b) { return (timedPreferences.get(a) || 0) - (timedPreferences.get(b) || 0); });
+  function assign(move, seat) {
+    move.to = seat;
+    var slots = held.get(seat) || new Set();
+    slots.add(move.slot);
+    held.set(seat, slots);
+  }
+  // Every seat eligible for a full-day move is initially available to every timed shift.
+  // Place full-day assignments first, then match timed shifts independently.
+  [true, false].forEach(function(fullDay) {
+    var group = source.filter(function(move) { return (move.slot === 'FULL') === fullDay; });
+    group.forEach(function(move) {
+      if (configured.has(move.preferred) && canUse(move.preferred, move.slot)) assign(move, move.preferred);
+    });
+    group.forEach(function(move) {
+      if (move.to) return;
+      var seat = (fullDay ? fullDayFallbacks : seats).find(function(candidate) { return canUse(candidate, move.slot); });
+      if (seat) assign(move, seat);
+    });
+  });
+  var missing = source.filter(function(move) { return !move.to; }).length;
+  if (missing) return { error: 'Floor 2 needs compatible seats for ' + missing + ' more ' + (missing === 1 ? 'assignment.' : 'assignments.') + ' Review its capacity, reservations and shifts.' };
+  return { moves: source };
+}
+
+function floorMove_(p, apply) {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var audit = ss.getSheetByName(FLOOR_MOVE_LOG);
+  if (apply && !/^[a-f0-9]{32}\.[a-f0-9]{64}$/.test(p.planId || '')) return { error: 'Preview the move before confirming it.' };
+  if (apply && audit && audit.getLastRow() > 1) {
+    var logged = audit.getRange(2, 1, audit.getLastRow() - 1, FLOOR_MOVE_HEADERS.length).getValues().filter(function(row) { return row[0] === p.planId; });
+    if (logged.length) return { ok: true, moved: logged.filter(function(row) { return !!row[2]; }).length };
+  }
+
+  var settings = ss.getSheetByName('Config');
+  if (!settings) return { error: 'The library needs a Config sheet.' };
+  var settingRows = settings.getDataRange().getValues();
+  var positions = Object.create(null);
+  var duplicates = new Set();
+  settingRows.slice(1).forEach(function(row, i) {
+    var key = String(row[0] || '').toLowerCase().replace(/\s+/g, '');
+    if (key in positions) duplicates.add(key);
+    else positions[key] = i + 1;
+  });
+  if (duplicates.has('floors') || duplicates.has('floor1locked')) return { error: 'Remove duplicate Floors or Floor1Locked keys from Config before moving members.' };
+  function setting(key) { return String(positions[key] == null ? '' : settingRows[positions[key]][1] || ''); }
+  var floors = setting('floors');
+  var entries = floors.split('|');
+  var second = entries.map(function(row, i) { return parseInt(row.split('~')[0], 10) === 2 ? i : -1; }).filter(function(i) { return i >= 0; });
+  if (second.length !== 1) return { error: 'Configure exactly one Floor 2 in Settings before moving members.' };
+  var entry = entries[second[0]].split('~');
+  var configuredCapacity = parseInt(entry[2], 10);
+  var capacity = configuredCapacity > 0 ? configuredCapacity : Math.max(1, parseInt(setting('defaultfloorseats'), 10) || 60);
+  var sourceName = setting('floor1name') || 'Floor 1';
+  var destinationName = (entry[1] || '').trim() || 'Floor 2';
+  var members = ss.getSheetByName('Members');
+  var info = members ? membersIndex_(members) : { idx: { MemberID: 0, Seat: 1, Shift: 2, Status: 3 }, rows: [] };
+  var plan = buildFloorMovePlan_(info, capacity, setting('blockedseats'));
+  if (plan.error) return plan;
+  var locked = setting('floor1locked') === '1';
+  if (locked && !plan.moves.length && !floorEntryLocked_(2, entry, setting('slug'))) {
+    return { error: 'Floor 1 is already locked and Floor 2 is open.' };
+  }
+  var nonce = apply ? p.planId.split('.')[0] : Utilities.getUuid().replace(/-/g, '');
+  var planId = nonce + '.' + sha256Hex_(JSON.stringify([nonce, floors, positions.floor1locked, setting('floor1locked'), capacity, sourceName, setting('blockedseats'), plan.moves]));
+  if (!apply) return { ok: true, planId: planId, source: sourceName, destination: destinationName, moves: plan.moves };
+  if (p.planId !== planId) return { error: 'The floor assignments or settings have changed. Preview the move again.' };
+  if (typeof Sheets === 'undefined') return { error: 'Enable the Google Sheets advanced service in Apps Script before moving members.' };
+
+  var moves = plan.moves;
+  if (moves.length) {
+    var formulas = members.getRange(2, info.idx.Seat + 1, info.rows.length, 1).getFormulas();
+    if (moves.some(function(move) { return !!formulas[move.rowIndex - 1][0]; })) {
+      return { error: 'Some Floor 1 seat assignments are formulas. Review those seat cells before moving.' };
+    }
+  }
+  var configId = settings.getSheetId();
+  var floorRow = positions.floors, lockRow = positions.floor1locked;
+  if (settings.getRange(floorRow + 1, 2).getFormula() || (lockRow != null && settings.getRange(lockRow + 1, 2).getFormula())) {
+    return { error: 'A floor setting is a formula. Review it in the Config sheet before moving.' };
+  }
+  var auditId = audit ? audit.getSheetId() : 1;
+  var requests = [];
+  if (audit) {
+    var headers = audit.getRange(1, 1, 1, FLOOR_MOVE_HEADERS.length).getValues()[0];
+    if (headers.join('\t') !== FLOOR_MOVE_HEADERS.join('\t')) return { error: 'The Floor_Migrations sheet has unexpected headers.' };
+  } else {
+    var ids = new Set(ss.getSheets().map(function(sheet) { return sheet.getSheetId(); }));
+    while (ids.has(auditId)) auditId++;
+    requests.push({ addSheet: { properties: { sheetId: auditId, title: FLOOR_MOVE_LOG, gridProperties: { frozenRowCount: 1 } } } });
+  }
+  var movedAt = new Date().toISOString();
+  var logRows = moves.map(function(move) { return [planId, movedAt, move.memberId, move.from, move.to, move.shift, move.status]; });
+  if (!logRows.length) logRows.push([planId, movedAt, '', '', '', '', '']);
+  if (!audit) logRows.unshift(FLOOR_MOVE_HEADERS);
+  requests.push(appendFloorRows_(auditId, logRows));
+  moves.forEach(function(move) {
+    requests.push(writeFloorCell_(members.getSheetId(), move.rowIndex, info.idx.Seat, move.to));
+  });
+  entry[3] = '0';
+  entries[second[0]] = entry.map(function(value) { return value == null ? '' : value; }).join('~');
+  requests.push(writeFloorCell_(configId, floorRow, 1, entries.join('|')));
+  requests.push(lockRow == null ? appendFloorRows_(configId, [['Floor1Locked', '1']]) : writeFloorCell_(configId, lockRow, 1, '1'));
+
+  try {
+    Sheets.Spreadsheets.batchUpdate({ requests: requests }, ss.getId());
+  } catch (error) {
+    console.error('Floor migration batch failed', error);
+    return { error: 'Could not confirm the move. Check that the Google Sheets service is enabled, then retry this preview to verify the result.' };
+  }
+  return { ok: true, moved: moves.length };
+}
+
+function floorCellRow_(values) {
+  return { values: values.map(function(value) { return { userEnteredValue: { stringValue: value } }; }) };
+}
+function appendFloorRows_(sheetId, rows) {
+  return { appendCells: { sheetId: sheetId, rows: rows.map(floorCellRow_), fields: 'userEnteredValue' } };
+}
+function writeFloorCell_(sheetId, row, column, value) {
+  return { updateCells: { start: { sheetId: sheetId, rowIndex: row, columnIndex: column }, rows: [floorCellRow_([value])], fields: 'userEnteredValue' } };
 }
 
 // ─── Archive ───────────────────────────────────────────────────
@@ -1054,6 +1379,7 @@ function changePin_(oldPin, newPin) {
 
 function getDashboardToken_() {
   var props = PropertiesService.getScriptProperties();
+  syncDashboardTokenVersion_(props);
   var t = props.getProperty('DASHBOARD_TOKEN') || '';
   if (!t) {
     t = (Utilities.getUuid() + Utilities.getUuid()).replace(/-/g, '');
@@ -1062,8 +1388,7 @@ function getDashboardToken_() {
   return t;
 }
 
-function verifyDashboardToken_(token) {
-  var props = PropertiesService.getScriptProperties();
+function syncDashboardTokenVersion_(props) {
   // If script version changed since last token issue, force re-login once.
   var lastVer = props.getProperty('TOKEN_SCRIPT_VERSION') || '';
   if (lastVer !== String(SCRIPT_VERSION)) {
@@ -1071,8 +1396,14 @@ function verifyDashboardToken_(token) {
     props.setProperty('TOKEN_SCRIPT_VERSION', String(SCRIPT_VERSION));
     return false;
   }
+  return true;
+}
+
+function verifyDashboardToken_(token, required) {
+  var props = PropertiesService.getScriptProperties();
+  if (!syncDashboardTokenVersion_(props)) return false;
   var stored = props.getProperty('DASHBOARD_TOKEN') || '';
-  if (!stored) return true;
+  if (!stored) return !required;
   return constantTimeEq_(token, stored);
 }
 
