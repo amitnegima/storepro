@@ -1,0 +1,501 @@
+.fastfood {
+  --canvas: #f7f6f0;
+  --ink: #17241c;
+  --ink2: #34443a;
+  --ink3: #546358;
+  --ink4: #637266;
+  --line: #dedfd3;
+  --line2: #d1d6cb;
+  --bg: #f2f4eb;
+  --mw: 1220px;
+  --gutter: clamp(14px, 3.2vw, 42px);
+  --header-height: 73px;
+  background: var(--canvas);
+}
+
+.fastfood::before { content: none; }
+.fastfood [hidden] { display: none !important; }
+.fastfood .sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.fastfood .top {
+  display: block;
+  max-width: none;
+  padding: 0;
+  background: #fffefa;
+  box-shadow: none;
+}
+
+.fastfood .top-inner,
+.fastfood .storefront-main {
+  width: min(calc(100% - var(--gutter) * 2), var(--mw));
+  margin-inline: auto;
+}
+
+.fastfood .top-inner {
+  min-height: calc(var(--header-height) - 1px);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.fastfood .top-name { font-size: clamp(14px, 2.2vw, 19px); line-height: 1.2; }
+.fastfood .top-meta { margin-top: 4px; }
+.fastfood .top-status { white-space: nowrap; }
+.fastfood .top-nav { display: flex; align-items: center; gap: 10px; }
+.fastfood .top-link {
+  padding: 10px 8px;
+  color: var(--ink2);
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.fastfood .top-link:hover { color: var(--brand-dk); }
+.fastfood .top-back,
+.fastfood .top-cart-icon,
+.fastfood #langBtn {
+  width: auto;
+  min-width: 42px;
+  height: 42px;
+  padding-inline: 11px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+  color: var(--ink);
+  font: 750 13px var(--f);
+  cursor: pointer;
+}
+
+.fastfood .top-back { flex: 0 0 auto; font-size: 18px; }
+.fastfood .top-cart-icon { gap: 7px; }
+.fastfood .top-cart-icon > [aria-hidden] { font-size: 16px; }
+.fastfood .top-cart-icon.primary {
+  background: var(--brand-dk);
+  border-color: var(--brand-dk);
+  color: #fff;
+}
+
+.fastfood .top-cart-icon:hover,
+.fastfood #langBtn:hover { background: var(--bg); }
+.fastfood .top-cart-icon.primary:hover { background: var(--brand); }
+.fastfood .top-cart-badge { background: #f3d985; color: #242215; }
+
+.fastfood .hero {
+  isolation: isolate;
+  width: 100%;
+  min-height: 0;
+  margin: clamp(14px, 2.6vw, 32px) 0 0;
+  border-radius: clamp(19px, 2.4vw, 30px);
+  background: linear-gradient(115deg, #14281e, #284735);
+  box-shadow: none;
+}
+
+.fastfood #loadingHero {
+  background: #e6ebe1;
+  display: grid;
+  align-items: center;
+  min-height: clamp(150px, 28vw, 320px) !important;
+}
+
+.fastfood .load-error { padding: 28px; text-align: center; }
+.fastfood .load-error button { display: block; margin: 12px auto 0; padding: 8px 16px; cursor: pointer; }
+.fastfood .hero-bg-img { inset: 0 0 0 47%; opacity: 1; mix-blend-mode: normal; }
+.fastfood .hero.has-bg::after,
+.balaji-store #heroBox::after {
+  background: linear-gradient(90deg, #172d22 0%, #172d22 47%, #172d2200 68%);
+}
+
+.balaji-store #heroBgImg { background-image: url("./balaji-street-food.webp"); background-position: 50% 57%; }
+.fastfood .hero-content {
+  align-items: flex-start;
+  justify-content: center;
+  min-height: clamp(310px, 29vw, 375px);
+  margin: 0;
+  padding: clamp(27px, 3vw, 43px) clamp(28px, 4.7vw, 65px);
+  gap: 12px;
+}
+
+.fastfood .hero.has-bg .hero-content,
+.balaji-store #heroBox .hero-content { width: 59%; }
+.fastfood .hero-blessing {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: #f6daa0;
+  backdrop-filter: none;
+  text-shadow: none;
+  font-size: 12px;
+  font-weight: 750;
+  letter-spacing: .025em;
+}
+
+.fastfood .hero-title {
+  max-width: 16ch;
+  color: #fff9e8;
+  font: 750 clamp(38px, 5vw, 69px)/.99 var(--f);
+  letter-spacing: -.055em;
+  text-shadow: none;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+.fastfood .hero-tagline {
+  color: #f1e5ca;
+  font: 550 clamp(15px, 1.65vw, 21px)/1.4 var(--f);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.fastfood .hero-tagline:empty,
+.fastfood .hero-info:not(:has(span:not([hidden], :empty))) { display: none; }
+.fastfood .hero-info { gap: 7px; margin-top: 1px; }
+.fastfood .hero-info span {
+  padding: 5px 9px;
+  background: #ffffff12;
+  border: 1px solid #ffffff36;
+  color: #fff9e8;
+  backdrop-filter: none;
+}
+
+.fastfood .hero-info i { margin: 0 2px 0 0; --green: #a6e7ac; }
+.fastfood .hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 8px; }
+.fastfood .hero-cta,
+.fastfood .hero-call {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 0 15px;
+  border-radius: 11px;
+  font: 750 13px var(--f);
+  text-decoration: none;
+  text-transform: none;
+}
+
+.fastfood .hero-cta { background: #fae5aa; color: #232b19; }
+.fastfood .hero-cta:hover { background: #fff3ca; }
+.fastfood .hero-call { color: #fff9e8; border: 1px solid #ffffff5e; }
+.fastfood .hero-call:hover { background: #ffffff18; }
+.fastfood .hero-actions a:focus-visible { outline-color: #fae5aa; }
+.fastfood .hero-whatsapp { display: none; }
+
+.fastfood .daily-special { padding: 0; margin: 16px 0 0; }
+.fastfood .todays-menu { padding-inline: 0; }
+.fastfood .daily-special-card {
+  display: flex;
+  align-items: center;
+  min-height: 108px;
+  background: #f5ebd4;
+  color: var(--ink);
+  border: 1px solid #eadcbe;
+  border-radius: 16px;
+  box-shadow: none;
+}
+
+.fastfood .daily-special-card:hover { transform: none; box-shadow: none; }
+.fastfood .daily-special-img-el { position: static; flex: 0 0 132px; width: 132px; height: 110px; align-self: stretch; }
+.fastfood .daily-special-content { flex: 1; align-items: center; min-width: 0; min-height: 0; padding: 13px 18px; gap: 12px; }
+.fastfood .daily-special-label { color: #66471a; font-size: 11px; letter-spacing: .035em; text-shadow: none; }
+.fastfood .daily-special-name { font-size: clamp(17px, 2.1vw, 23px); text-shadow: none; }
+.fastfood .daily-special-name-hi,
+.fastfood .daily-special-desc { color: #5c503e; text-shadow: none; opacity: 1; }
+.fastfood .daily-special-cta {
+  min-height: 42px;
+  margin: 0;
+  align-self: center;
+  padding: 7px 12px;
+  font-size: 12px;
+  text-transform: none;
+  letter-spacing: 0;
+  box-shadow: none;
+  color: var(--brand-dk);
+}
+
+.fastfood .daily-special-cta:hover { transform: none; box-shadow: none; background: #fffdf7; }
+.fastfood .daily-special-price {
+  padding: 0;
+  align-self: center;
+  font-size: 16px;
+  color: var(--ink);
+  background: none;
+  box-shadow: none;
+}
+
+.fastfood .free-del-banner {
+  margin: 12px 0 0;
+  justify-content: flex-start;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  color: var(--brand-dk);
+  font-size: 12px;
+}
+
+.fastfood #menuStart,
+.fastfood #storeInfoSection { scroll-margin-top: calc(var(--header-height) + 16px); }
+.fastfood .menu-area { padding-top: clamp(24px, 4.4vw, 44px); }
+.fastfood .menu-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 13px;
+}
+
+.fastfood #menuTitle,
+.fastfood .store-info-hdr { font: 800 clamp(23px, 3.5vw, 37px)/1.08 var(--f); letter-spacing: -.045em; }
+.fastfood .order-modes { display: inline-flex; gap: 3px; padding: 3px; border: 1px solid var(--line); border-radius: 12px; background: #edeee5; }
+.fastfood .order-mode {
+  min-height: 36px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ink3);
+  padding: 0 13px;
+  border-radius: 9px;
+  font: 750 12px var(--f);
+  cursor: pointer;
+}
+
+.fastfood .order-mode[aria-pressed="true"] { background: #fff; border-color: var(--line); color: var(--brand-dk); }
+.fastfood .menu-controls { position: sticky; top: var(--header-height); z-index: 45; padding: 4px 0; background: var(--canvas); }
+.fastfood .filters {
+  position: static;
+  display: flex;
+  gap: 10px;
+  padding: 2px 0 9px;
+  margin: 0;
+  border: 0;
+  background: none;
+  overflow: visible;
+}
+
+.fastfood .search-wrap { min-width: 0; }
+.fastfood .search-icon { left: 14px; width: 17px; height: 17px; }
+.fastfood .search-input { height: 46px; padding-left: 40px; border-radius: 11px; background: #fffefa; font-size: 14px; }
+.fastfood .search-clear { width: 35px; height: 35px; right: 6px; background: transparent; }
+.fastfood .filter-options { display: flex; align-items: center; gap: 6px; }
+.fastfood .menu-filter,
+.fastfood .menu-sort {
+  min-height: 42px;
+  padding: 0 11px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fffefa;
+  color: var(--ink2);
+  font: 700 12px var(--f);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.fastfood .menu-filter { display: inline-flex; align-items: center; gap: 6px; }
+.fastfood .menu-filter[aria-pressed="true"] { background: var(--brand-bg); border-color: var(--brand); color: var(--brand-dk); }
+.fastfood .menu-filter .dish-tag { margin: 0; }
+.fastfood .cat-nav-wrap,
+.fastfood .cat-nav { position: static; background: none; }
+.fastfood .cat-nav-wrap::after,
+.fastfood .cat-nav::after { content: none; }
+.fastfood .cat-nav {
+  gap: 7px;
+  margin: 0;
+  padding: 3px 0 8px;
+  border: 0;
+  overflow: auto hidden;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line2) transparent;
+}
+
+.fastfood .cat-nav::-webkit-scrollbar { display: block; height: 5px; }
+.fastfood .cat-nav-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 41px;
+  padding: 6px 13px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fffefa;
+  color: var(--ink2);
+  font-size: 12px;
+}
+
+.fastfood .cat-nav-btn:focus-visible { outline-offset: -3px; }
+.fastfood .cat-nav-btn.active { background: var(--brand-dk); border-color: var(--brand-dk); color: #fff; }
+.fastfood .cat-nav-btn.active:focus-visible { outline-color: #fff; }
+.fastfood .category-count { font-size: 11px; font-variant-numeric: tabular-nums; opacity: .82; }
+
+.fastfood .menu { padding: 0 0 32px; min-height: 170px; }
+.fastfood .menu-section {
+  width: auto;
+  margin: 12px 0 24px;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.fastfood .menu-section-title { margin: 0 0 10px; font-size: clamp(17px, 2.1vw, 24px); }
+.fastfood .menu-section-title::after { content: none; }
+.fastfood .menu-section-count { color: var(--ink3); background: #eaece1; }
+.fastfood .dish-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.fastfood .dish {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 100px;
+  align-items: start;
+  gap: 10px;
+  min-height: 158px;
+  margin: 0;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  background: #fffefa;
+  box-shadow: none;
+  animation: none;
+  scroll-margin-top: calc(var(--header-height) + 114px);
+}
+
+.fastfood .dish:hover,
+.fastfood .dish.oos:hover { background: #fffefa; }
+.fastfood .dish:hover { border-color: var(--line2); }
+.fastfood .dish.oos { opacity: .77; }
+.fastfood .dish-labels { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; min-height: 18px; margin-bottom: 5px; }
+.fastfood .dish-labels .dish-tag,
+.fastfood .dish-labels .dish-bestseller,
+.fastfood .dish-labels .combo-badge { margin: 0; }
+.fastfood .dish-bestseller { background: #f8edcf; color: #714b0d; font-size: 10px; }
+.fastfood .dish-name { font-size: 15px; letter-spacing: -.02em; }
+.fastfood .dish-price { font-size: 15px; }
+.fastfood .dish-price-row,.fastfood .dish-meta { flex-wrap: wrap; }
+.fastfood .dish-unit { color: var(--ink3); font-size: 11px; }
+.fastfood .dish-desc { color: var(--ink3); }
+.fastfood .dish-img-area { display: flex; flex-direction: column; width: 100%; height: auto; gap: 5px; }
+.fastfood .dish-img,.fastfood .dish-img-ph { width: 100%; height: 76px; border-radius: 10px; box-shadow: none; }
+.fastfood .dish-img-ph { background: #eeefe3; border: 0; opacity: 1; font-size: 31px; }
+.fastfood .dish:hover .dish-img,.fastfood .dish:hover .dish-img-ph { transform: none; box-shadow: none; }
+.fastfood .dish-customize { display: none; }
+.fastfood .dish-action { display: grid; }
+.fastfood .dish-add-btn,
+.fastfood .dish-stepper,
+.fastfood .dish:hover .dish-add-btn {
+  position: static;
+  min-width: 0;
+  width: 100%;
+  height: 39px;
+  padding: 0 4px;
+  border-radius: 9px;
+  box-shadow: none;
+  transform: none;
+  letter-spacing: 0;
+}
+
+.fastfood .dish-add-btn { background: var(--brand-bg); color: var(--brand-dk); border-color: transparent; }
+.fastfood .dish-add-btn:hover { background: var(--brand-dk); color: #fff; }
+.fastfood .dish-stepper { padding: 0; justify-content: space-between; }
+.fastfood .dish-oos-tag { margin: 0; padding: 6px 3px; text-align: center; }
+.fastfood .qty-quick { grid-column: 1 / -1; margin-top: 0 !important; }
+.fastfood .empty-state {
+  padding: 34px 15px;
+  background: #fffefa;
+  border: 1px dashed var(--line2);
+  border-radius: 14px;
+}
+
+.fastfood .empty-state p { margin: 6px 0 14px; color: var(--ink3); }
+.fastfood .store-info-section { margin: 0 0 28px; padding: 20px; background: #fffefa; border: 1px solid var(--line); border-radius: 16px; }
+.fastfood .store-map:has(.store-map-link) { height: 44px; width: min(100%, 185px); }
+.fastfood .store-map-link { color: var(--brand-dk); font-size: 13px; }
+.fastfood .call-banner { justify-content: flex-start; flex-wrap: wrap; gap: 8px; margin: 10px 0 0; padding: 0; border: 0; background: none; }
+.fastfood .call-now-btn { min-height: 42px; border: 1px solid var(--line); background: #fff; color: var(--ink2); }
+.fastfood .store-footer { max-width: none; padding-bottom: 105px; }
+.fastfood .wa-float { bottom: calc(16px + env(safe-area-inset-bottom, 0px)); width: 46px; height: 46px; }
+.fastfood .wa-float.with-cart { bottom: calc(91px + env(safe-area-inset-bottom, 0px)); }
+.fastfood .cart-bar { left: auto; right: max(16px, calc((100% - var(--mw)) / 2)); bottom: 14px; width: min(380px, calc(100% - 32px)); border-radius: 16px; }
+.fastfood .cart-bar:not(.show) { visibility: hidden; }
+.fastfood .cart-bar-in { padding: 0 12px; }
+.fastfood .cart-bar-card { min-height: 57px; padding-block: 9px; box-shadow: none; }
+.fastfood .cust-box,.fastfood .confirm-box { max-width: 540px; max-height: 90dvh; }
+.fastfood .confirm-box { overflow-y: auto; }
+.fastfood .cd-ft { max-height: 55%; overflow: auto; }
+.fastfood .co-body { max-width: 730px; }
+.fastfood .co-mode-btn,.fastfood .co-pay-btn,.fastfood .cust-opt { color: var(--ink); background: #fff; font-family: var(--f); }
+.fastfood .co-mode-btn > span,.fastfood .co-pay-btn > span { display: block; }
+.fastfood .co-mode-btn.active,.fastfood .co-pay-btn.active,.fastfood .cust-opt.selected { background: var(--brand-bg); }
+.fastfood .co-field { display: grid; gap: 5px; font-size: 13px; font-weight: 650; }
+.fastfood .co-footer { max-width: 730px; padding-bottom: max(12px, env(safe-area-inset-bottom, 0px)); }
+.fastfood .edit-link { border: 0; background: none; font-family: inherit; }
+.fastfood .cd-empty { display: grid; justify-items: center; gap: 14px; }
+.fastfood .success-box,.fastfood .track-box { max-height: 91dvh; overflow-y: auto; }
+
+@media (min-width: 701px) {
+  .fastfood .cust-bg,.fastfood .confirm-bg { align-items: center; padding: 18px; }
+  .fastfood .cust-box,.fastfood .confirm-box { border-radius: 20px; }
+  .fastfood .dish-stepper button { width: 31px; }
+}
+
+@media (max-width: 1080px) {
+  .fastfood .dish-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .fastfood .wa-float { display: none !important; }
+  .fastfood .hero-whatsapp { display: inline-flex; }
+}
+
+@media (max-width: 700px) {
+  .fastfood { --header-height: 62px; }
+  .fastfood .top-inner,.fastfood .top-nav { gap: 6px; }
+  .fastfood .top-link,.fastfood .top-action-label { display: none; }
+  .fastfood .top-back,.fastfood .top-cart-icon,.fastfood #langBtn { min-width: 38px; height: 40px; padding-inline: 8px; }
+  .fastfood .top-inner > .tenant-logo { display: none; }
+  .fastfood .top-meta { gap: 4px; }
+  .fastfood #topTime { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .fastfood .hero.has-bg::after,.balaji-store #heroBox::after { content: none; }
+  .fastfood .hero-bg-img { position: relative; inset: auto; }
+  .fastfood .hero.has-bg .hero-bg-img,.balaji-store #heroBox .hero-bg-img {
+    height: clamp(125px, 35vw, 205px);
+    background-position: 50% 53%;
+  }
+  .fastfood .hero-content,.fastfood .hero.has-bg .hero-content,.balaji-store #heroBox .hero-content {
+    width: 100%;
+    min-height: 0;
+    padding: 18px;
+    gap: 8px;
+  }
+  .fastfood .hero-title { font-size: clamp(31px, 7.6vw, 46px); text-wrap: initial; }
+  .fastfood .hero-actions { gap: 7px; margin-top: 4px; }
+  .fastfood .hero-cta,.fastfood .hero-call { padding-inline: 11px; }
+  .fastfood .daily-special-img-el { flex-basis: 71px; width: 71px; height: auto; max-height: 160px; }
+  .fastfood .daily-special-content { display: grid; grid-template-columns: 1fr auto; gap: 8px; padding: 10px; }
+  .fastfood .daily-special-text { grid-column: 1 / -1; }
+  .fastfood .daily-special-price { justify-self: start; grid-row: 2; }
+  .fastfood .daily-special-cta { justify-self: end; grid-column: 2; grid-row: 2; min-height: 36px; }
+  .fastfood .menu-area { padding-top: 26px; }
+  .fastfood .menu-controls { position: static; }
+  .fastfood .filters { flex-wrap: wrap; gap: 7px; }
+  .fastfood .search-wrap { flex-basis: 100%; }
+  .fastfood .filter-options { flex-wrap: wrap; gap: 5px; }
+  .fastfood .menu-filter,.fastfood .menu-sort { min-height: 40px; padding-inline: 9px; }
+  .fastfood .dish { scroll-margin-top: calc(var(--header-height) + 12px); }
+  .fastfood .cart-bar { right: 10px; bottom: 7px; width: calc(100% - 20px); }
+}
+
+@media (max-width: 560px) {
+  .fastfood .dish-grid { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .fastfood .dish { grid-template-columns: minmax(0, 1fr) 90px; min-height: 140px; padding: 11px; }
+  .fastfood .dish-img,.fastfood .dish-img-ph { height: 69px; }
+  .fastfood .dish-add-btn,.fastfood .dish-stepper { height: 41px; }
+  .fastfood .co-row { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-height: 520px) and (orientation: landscape) {
+  .fastfood .menu-controls { position: static; }
+  .fastfood .dish { scroll-margin-top: calc(var(--header-height) + 12px); }
+}

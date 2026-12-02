@@ -1,0 +1,625 @@
+<!doctype html>
+<html lang="en" data-layout="standard">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<meta name="theme-color" content="#0f766e">
+<link rel="icon" type="image/svg+xml" href="logo-study-point-mark.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-study-point-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-study-point-192.png">
+<link rel="apple-touch-icon" href="icon-study-point-180.png">
+<title>Library Dash</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/library/dashboard.css?v=20261201-9">
+<link rel="stylesheet" href="assets/library/dashboard-standard.css?v=20261201-8">
+<link rel="stylesheet" href="assets/library/festival-theme.css">
+<link rel="stylesheet" href="assets/brand/interface.css">
+<link rel="stylesheet" href="assets/brand/workspace.css">
+<link rel="stylesheet" href="assets/library/attendance.css?v=20261130-5">
+</head>
+<body>
+
+<!-- ─── PIN gate ─── -->
+<div class="pinScreen" id="pinScreen" style="display:none">
+  <section class="pinBox" aria-labelledby="pinEntryTitle">
+    <div class="pin-shop-hero">
+      <div class="pin-logo-row">
+        <div class="pin-logo" id="pinLogo" aria-hidden="true">L</div>
+      </div>
+      <p class="pin-shop-name" id="pinShopName">Library dashboard</p>
+      <p class="pin-shop-tag" id="pinShopTag"></p>
+      <div class="pin-stats-row" id="pinStatsRow" style="display:none">
+        <div class="pin-stat" id="pinStatSeats"><div class="psv" id="pinStatSeatsV">—</div><div class="psl">Seats</div></div>
+        <div class="pin-stat" id="pinStatTiming" style="display:none"><div class="psl">Hours</div><div class="psv" id="pinStatTimingV">—</div></div>
+        <div class="pin-stat" id="pinStatPhone" style="display:none"><div class="psl">Contact</div><div class="psv" id="pinStatPhoneV">—</div></div>
+      </div>
+      <div class="pin-info-chips" id="pinInfoChips" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 10c0 5-7 10-7 10s-7-5-7-10a7 7 0 1 1 14 0Z"/><circle cx="12" cy="10" r="2.25"/></svg>
+        <span id="pinAddress"></span>
+      </div>
+    </div>
+    <div class="pin-entry">
+      <div class="pin-lock-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/></svg>
+      </div>
+      <h1 class="pin-entry-title" id="pinEntryTitle">Staff sign-in</h1>
+      <p class="pin-entry-help" id="pinEntryHelp">Enter your 4-digit dashboard PIN.</p>
+      <div class="pinDigits" role="group" aria-label="Dashboard PIN" aria-describedby="pinEntryHelp">
+        <input type="password" maxlength="1" id="p1" inputmode="numeric" aria-label="PIN digit 1" oninput="pinNext(this,2)">
+        <input type="password" maxlength="1" id="p2" inputmode="numeric" aria-label="PIN digit 2" oninput="pinNext(this,3)">
+        <input type="password" maxlength="1" id="p3" inputmode="numeric" aria-label="PIN digit 3" oninput="pinNext(this,4)">
+        <input type="password" maxlength="1" id="p4" inputmode="numeric" aria-label="PIN digit 4" oninput="pinNext(this,5)">
+      </div>
+      <div class="pin-actions">
+        <div class="pinErr" id="pinErr" role="status"></div>
+        <button type="button" class="pin-bksp" id="pinBackspaceBtn" onclick="pinBackspace()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-6-7 6-7Zm3 4 6 6m0-6-6 6"/></svg>
+          Delete digit
+        </button>
+      </div>
+    </div>
+  </section>
+  <div class="pin-powered">Powered by <a href="https://storepro.in" target="_blank" rel="noopener">StorePro</a></div>
+</div>
+
+<!-- ─── Splash ─── -->
+<div class="splash" id="splash" style="display:none">
+  <div class="splash-logo">
+    <svg viewBox="0 0 200 200" aria-hidden="true">
+      <defs><linearGradient id="spl-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--brand)"/><stop offset="1" stop-color="var(--brand-dk)"/></linearGradient></defs>
+      <rect width="200" height="200" rx="46" fill="url(#spl-bg)"/>
+      <g fill="none" stroke="#fff" stroke-linecap="round" stroke-width="7">
+        <path class="spl-arc spl-a1" d="M85.86 69.86 A20 20 0 0 1 114.14 69.86"/>
+        <path class="spl-arc spl-a2" d="M74.54 58.54 A36 36 0 0 1 125.46 58.54"/>
+        <path class="spl-arc spl-a3" d="M63.23 47.23 A52 52 0 0 1 136.77 47.23"/>
+      </g>
+      <circle class="spl-dot" cx="100" cy="84" r="8" fill="#fff"/>
+      <path d="M100 108 C86 98 60 96 40 102 L40 150 C60 144 86 146 100 158 Z" fill="#fff"/>
+      <path d="M100 108 C114 98 140 96 160 102 L160 150 C140 144 114 146 100 158 Z" fill="#fff" opacity=".9"/>
+      <path d="M100 108 L100 158" stroke="#0f766e" stroke-width="3" stroke-linecap="round"/>
+    </svg>
+  </div>
+  <div id="splashFestival" class="splash-festival" hidden><span aria-hidden="true">&#129684;</span> <strong>Happy Diwali</strong> <small>Festival of Lights</small></div>
+  <div class="splash-dots"><span></span><span></span><span></span></div>
+  <div class="msg" id="splashMsg">Loading dashboard…</div>
+  <div style="position:absolute;bottom:24px;font-size:11px;color:var(--ink-4);letter-spacing:.02em">Powered by <a href="https://storepro.in" target="_blank" style="color:var(--brand);font-weight:600;text-decoration:none">StorePro</a></div>
+</div>
+
+<!-- ─── Pull to refresh ─── -->
+<div class="ptr" id="ptr"><div class="ptr-spin"></div></div>
+
+
+<!-- ─── Header ─── -->
+<header class="hdr" id="hdr" style="display:none">
+  <div class="hdr-row">
+    <div class="hdr-brand">
+      <div class="hdr-logo" id="hdrLogo"><img src="logo-study-point-mark.svg" alt="" style="width:100%;height:100%;object-fit:cover"></div>
+      <div class="hdr-info">
+        <div class="hdr-greeting" id="hdrGreeting">Good morning</div>
+        <div class="hdr-title-row"><h1 class="hdr-name" id="hdrName">Library</h1><svg class="hdr-diwali-diya" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><path fill="#ffb43b" d="M16 2c1 4 6 7 6 12a6 6 0 0 1-12 0c0-4 4-7 6-12Z"/><path fill="#fff1a3" d="M16 10c2 2 3 4 3 6a3 3 0 0 1-6 0c0-2 2-5 3-6Z"/><path fill="#b85229" d="M2 20h28c-1 6-6 9-14 9S3 26 2 20Z"/><path d="M3 20h26" stroke="#ffcf69" stroke-width="2" stroke-linecap="round"/></svg></div>
+        <div class="hdr-context">
+        <span id="festivalGreeting" class="festival-compact" hidden style="color:var(--ink);font-size:12px;font-weight:700"></span>
+        <div class="hdr-meta" id="hdrMeta">—</div>
+        <a class="hdr-phone" id="hdrPhone" style="display:none"></a>
+        <span class="hdr-session" id="hdrSession" hidden title="Activity moves this time.">Auto sign-out at <time id="hdrSignOutTime"></time></span>
+        </div>
+      </div>
+    </div>
+    <div class="hdr-actions">
+      <button type="button" class="hdr-btn" id="hdrPendingBtn" onclick="goTab('Active');scrollToPending()" style="display:none" title="Pending approvals" aria-label="Pending approvals"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/></svg><span class="badge" id="hdrPendingBadge">0</span></button>
+      <button type="button" class="hdr-btn" id="hdrMaintBtn" onclick="toggleMaintenanceMode()" title="Toggle maintenance mode" aria-label="Toggle maintenance mode"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4.5 4.5 0 0 0-5.8 5.8l-5.2 5.2a2 2 0 0 0 2.8 2.8l5.2-5.2a4.5 4.5 0 0 0 5.8-5.8l-2.8 2.8-2.8-2.8z"/></svg></button>
+      <button type="button" class="hdr-btn" id="hdrThemeBtn" onclick="toggleTheme()" title="Toggle dark mode" aria-label="Toggle dark mode" aria-pressed="false">
+        <span class="theme-moon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.9 14.1A8.5 8.5 0 0 1 9.9 3.1a8.6 8.6 0 1 0 11 11z"/></svg></span>
+        <span class="theme-sun"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg></span>
+      </button>
+      <button type="button" class="hdr-btn" onclick="reloadAll()" title="Refresh" aria-label="Refresh dashboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.2 6M20 5v6h-6"/></svg></button>
+      <button type="button" class="fab" id="fab" onclick="openEnrollSheet()" title="Add member" aria-label="Add member" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Add member</span></button>
+    </div>
+  </div>
+  <div class="hdr-controls">
+    <nav class="nav-sb" id="navSb" aria-label="Dashboard navigation" inert>
+      <div class="nav-sb-logo" id="navLogo"><img src="logo-study-point-mark.svg" alt=""></div>
+      <div class="nav-sb-items">
+        <button type="button" class="nav-sb-item act" onclick="jumpToSeatMap_()" id="navSeats" aria-current="page">
+          <div class="nb-badge" id="navSeatsBadge"></div>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 6h16M4 10h16M6 14v4M18 14v4M4 10v4a2 2 0 002 2h12a2 2 0 002-2v-4"/>
+          </svg>
+          Seats
+        </button>
+        <button type="button" class="nav-sb-item" onclick="goTab('Active')" id="navActive">
+          <div class="nb-badge" id="navActiveBadge"></div>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="9" cy="7" r="4"/><path d="M3 21v-2a4 4 0 014-4h4a4 4 0 014 4v2"/>
+            <path d="M16 3.13a4 4 0 010 7.75M21 21v-2a4 4 0 00-3-3.87"/>
+          </svg>
+          Members
+        </button>
+        <button type="button" class="nav-sb-item" onclick="goTab('Insights')" id="navInsights">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>
+            <path d="M6 14l6-6 3 3 5-5"/>
+          </svg>
+          Revenue
+        </button>
+        <button type="button" class="nav-sb-item" onclick="goTab('Analytics')" id="navReports">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 3v18h18"/><path d="M7 16l4-4 4 4 4-5"/>
+          </svg>
+          Reports
+        </button>
+        <button type="button" class="nav-sb-item" onclick="goTab('Complaints')" id="navIssues">
+          <div class="nb-badge" id="navIssuesBadge"></div>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><circle cx="12" cy="16" r="0.5" fill="currentColor"/>
+          </svg>
+          Issues
+        </button>
+        <button type="button" class="nav-sb-item attendance-nav" onclick="goTab('Attendance')" id="navAttendance" hidden>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4m8-4v4m-7 8 2 2 4-4"/></svg>
+          Attendance
+        </button>
+        <button type="button" class="nav-sb-item" onclick="goTab('More')" id="navMore">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="5" r="1" fill="currentColor"/><circle cx="12" cy="12" r="1" fill="currentColor"/><circle cx="12" cy="19" r="1" fill="currentColor"/>
+          </svg>
+          More
+        </button>
+      </div>
+    </nav>
+  </div>
+</header>
+
+<section class="dashboard-snapshot" aria-label="Dashboard overview">
+  <button type="button" class="snapshot-jump" onclick="jumpToSeatMap_()">Go to seat map <span aria-hidden="true">↓</span></button>
+  <div class="hdr-stats" id="hdrStats"></div>
+  <div class="hdr-stats dash-load-stats" aria-hidden="true"><span></span><span></span><span></span></div>
+  <div class="snapshot-shifts">
+    <div class="occ" id="occ" role="group" aria-label="Seat occupancy by shift"></div>
+    <div class="occ dash-load-shifts" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+  </div>
+</section>
+
+<div class="library-workspace">
+    <section class="member-activity" id="memberActivity" aria-label="Member activity">
+      <h3 class="member-activity-heading">Member activity</h3>
+      <button type="button" class="member-activity-toggle" id="memberActivityToggle" aria-expanded="false" aria-controls="memberActivityContent" onclick="setMemberActivityOpen_(this.getAttribute('aria-expanded')!=='true')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="7" r="4"/><path d="M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2m2-6a4 4 0 0 1 4 4v2"/></svg><span>Member activity</span><svg class="member-activity-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+      <div class="member-activity-content" id="memberActivityContent">
+        <aside class="member-activity-group" id="dsLeft" aria-label="Expired members, fees, and approvals" inert>
+          <div class="ds-card dash-load-rail" aria-hidden="true">
+            <div class="ds-card-title">Expired members</div>
+            <div class="dash-load-rows"><span></span><span></span><span></span></div>
+          </div>
+          <div class="ds-card dash-load-rail" aria-hidden="true">
+            <div class="ds-card-title">Fee due</div>
+            <div class="dash-load-rows"><span></span><span></span><span></span></div>
+          </div>
+          <div class="ds-card" id="dsExpiredCard"></div>
+          <div class="ds-card" id="dsFeeDueCard"></div>
+          <div class="ds-card" id="dsPendingCard"></div>
+        </aside>
+        <aside class="member-activity-group" id="dsRight" aria-label="Member search, renewals, and recent enrollment" inert>
+          <div class="ds-card ds-search-card dash-load-rail" aria-hidden="true">
+            <div class="dash-load-lines"><span></span></div>
+          </div>
+          <div class="ds-card dash-load-rail" aria-hidden="true">
+            <div class="ds-card-title">Renewals within 7 days</div>
+            <div class="dash-load-rows"><span></span><span></span><span></span></div>
+          </div>
+          <div class="ds-card dash-load-rail" aria-hidden="true">
+            <div class="ds-card-title">Recent enrollments</div>
+            <div class="dash-load-rows"><span></span><span></span><span></span></div>
+          </div>
+          <div class="ds-card ds-search-card">
+            <div class="ds-search-field">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg>
+              <input class="ds-search" id="dsSearch" type="search" placeholder="Search members…" aria-label="Search members" oninput="dsMemberSearch(this.value)">
+            </div>
+            <div id="dsSearchResults"></div>
+          </div>
+          <div class="ds-card" id="dsExpiringCard"></div>
+          <div class="ds-card" id="dsAlertCard"></div>
+          <div class="ds-card" id="dsRecentCard"></div>
+          <div class="ds-card" id="dsBdayCard"></div>
+        </aside>
+      </div>
+    </section>
+
+  <div class="member-activity member-activity-placeholder" aria-hidden="true">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="7" r="4"/><path d="M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2m2-6a4 4 0 0 1 4 4v2"/></svg><span>Member activity</span>
+  </div>
+<!-- ─── Content ─── -->
+<main id="main" style="display:none" tabindex="-1">
+  <div id="dashLoadStatus" hidden>
+    <div class="premium-hero seat-overview dash-load-overview">
+      <section class="seat-overview-panel">
+        <h2 class="seat-overview-title">Occupancy</h2>
+        <div class="seat-overview-body" aria-hidden="true">
+          <span class="dash-load-ring"></span>
+          <div class="dash-load-lines"><span></span><span></span><span></span></div>
+        </div>
+      </section>
+      <section class="seat-overview-panel">
+        <h2 class="seat-overview-title">Revenue</h2>
+        <div class="dash-load-revenue" aria-hidden="true">
+          <div class="dash-load-lines"><span></span><span></span></div>
+          <div class="dash-load-chart"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+        </div>
+      </section>
+    </div>
+    <section class="card dash-load-seats" aria-labelledby="dashLoadSeatsTitle">
+      <div class="dash-load-seat-head">
+        <div>
+          <h2 id="dashLoadSeatsTitle">Seat map</h2>
+          <p id="dashLoadMessage" role="status"></p>
+        </div>
+        <button type="button" class="btn primary" id="dashLoadRetry" onclick="retryDashboardLoad_()" hidden>Retry</button>
+      </div>
+      <div class="dash-load-toolbar" aria-hidden="true"><span></span><span></span></div>
+      <div class="dash-load-grid" aria-hidden="true">
+        <span></span><span></span><span></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span><span></span><span></span><span></span>
+      </div>
+    </section>
+  </div>
+
+  <div id="pgSeats" class="page act">
+    <div id="seatsHero"></div>
+    <div class="card seats-card">
+      <div class="seats-head">
+        <h2 id="seatsTitle" tabindex="-1">Seat map</h2>
+        <div id="seatsUtil" aria-live="polite"></div>
+      </div>
+      <div class="seat-controls" id="seatControls"></div>
+      <ul class="seat-status-key" aria-label="Seat status key">
+        <li class="assigned"><i aria-hidden="true"></i>Occupied</li>
+        <li class="due"><i aria-hidden="true"></i>Fee due</li>
+        <li class="expired"><i aria-hidden="true"></i>Expired</li>
+        <li class="pending"><i aria-hidden="true"></i>Pending approval</li>
+        <li class="available"><i aria-hidden="true"></i>Fully free</li>
+        <li class="held"><i aria-hidden="true"></i>Reserved</li>
+      </ul>
+      <div class="seat-grid" id="seatGrid"></div>
+    </div>
+  </div>
+
+  <section id="pgActive" class="page" aria-labelledby="membersTitle">
+    <div class="members-heading">
+      <h2 id="membersTitle">Members</h2>
+      <button type="button" class="members-export" onclick="exportMembersCSV_()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4M5 16v4h14v-4"/></svg>Export CSV</button>
+    </div>
+    <div id="memberMetrics" class="members-metrics" role="group" aria-label="Membership overview"></div>
+    <div class="members-layout">
+      <div id="memberActivitySlot" class="members-activity-slot"></div>
+      <section class="members-directory" aria-labelledby="memberDirectoryTitle">
+        <div class="members-list-heading"><h3 id="memberDirectoryTitle" tabindex="-1">Member directory</h3><span id="memberResultCount" role="status"></span></div>
+        <div class="members-toolbar">
+          <div class="search members-search">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 4 4"/></svg>
+            <input type="text" id="actSearch" placeholder="Search name, phone, or seat" aria-label="Search members by name, phone, or seat" oninput="onSearchInput()">
+            <button type="button" class="clear-q" id="clearQ" onclick="clearSearch()" aria-label="Clear search">✕</button>
+          </div>
+          <div class="members-controls">
+            <select id="memberShift" aria-label="Filter by shift" onchange="setFilter(this.value)"></select>
+            <select id="actSort" aria-label="Sort members" onchange="setActiveSort_(this.value)">
+              <option value="seat">Seat order</option>
+              <option value="expiry">Expiry date</option>
+              <option value="name">Name A–Z</option>
+              <option value="amount">Highest amount</option>
+            </select>
+            <button type="button" class="view-toggle" id="viewToggle" onclick="toggleActiveView()" aria-label="Switch to list view"></button>
+          </div>
+        </div>
+        <div class="filter-chips" id="filterChips" role="group" aria-label="Filter by membership status"></div>
+        <div class="shift-legend" id="shiftLegend"></div>
+        <div class="pending-banner" id="pendingBanner">
+          <div class="pending-banner-head">
+            <div class="pending-banner-icon" aria-hidden="true">⏳</div>
+            <div class="pending-banner-title">Awaiting approval<small id="pendingSub"></small></div>
+          </div>
+          <div class="pending-list" id="pendingList"></div>
+        </div>
+        <div class="members-column-guide" aria-hidden="true"><span>Member</span><span>Membership</span><span>Payment</span><span>Actions</span></div>
+        <div id="actList"></div>
+      </section>
+    </div>
+  </section>
+
+  <div id="pgAnalytics" class="page"></div>
+
+  <div id="pgInsights" class="page">
+    <div id="insRevTrend"></div>
+    <section class="rv-card rv-operations" aria-labelledby="currentCycleOperationsHeading">
+      <div class="rv-heading"><h2 id="currentCycleOperationsHeading">Current-cycle operations</h2></div>
+      <div id="insCycle"></div>
+      <dl class="rv-figures" id="insKpis"></dl>
+    </section>
+    <section class="rv-card rv-settlement" id="insCollect" aria-labelledby="cycleSettlementHeading"></section>
+    <section class="rv-card xr-panel" id="insExp" aria-labelledby="cycleExpiryHeading"></section>
+  </div>
+
+  <div id="pgComplaints" class="page">
+    <section class="rv-card issues-overview" aria-labelledby="issuesTitle">
+      <header class="rv-heading">
+        <div><h2 id="issuesTitle">Issues</h2><p>Review and resolve member complaints.</p></div>
+        <a id="cmpFormLink" class="issues-button issues-primary" href="complaint.html" target="_blank" rel="noopener">
+          Open complaint form <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg>
+        </a>
+      </header>
+      <dl class="rv-figures issues-metrics">
+        <div><dt>Total issues</dt><dd id="cmpStTotal">—</dd></div>
+        <div data-tone="open"><dt>Open</dt><dd id="cmpStOpen">—</dd></div>
+        <div data-tone="high"><dt>High priority</dt><dd id="cmpStHigh">—</dd></div>
+        <div data-tone="resolved"><dt>Resolved</dt><dd id="cmpStResolved">—</dd></div>
+      </dl>
+    </section>
+    <section class="rv-card issues-queue" aria-labelledby="issuesQueueTitle">
+      <header class="rv-heading issues-queue-heading">
+        <div><h3 id="issuesQueueTitle">Issue queue</h3><p id="cmpResultCount" role="status"></p></div>
+        <button type="button" id="cmpRefreshBtn" class="issues-button" onclick="refreshComplaints_()">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M20 4v6h-6M4 20v-6h6m10-4a8 8 0 0 0-14-3m-2 7a8 8 0 0 0 14 3"/></svg> Refresh
+        </button>
+      </header>
+      <div class="issues-toolbar">
+        <label class="report-member-search issues-search">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 4 4"/></svg>
+          <input id="cmpSearchInp" type="search" aria-label="Search issues" placeholder="Search name, seat, or issue" aria-controls="cmpList" oninput="renderCmpList_(true)">
+        </label>
+        <div class="rv-modes issues-filters" role="group" aria-label="Filter issues">
+          <button type="button" class="cmp-filter on" data-f="all" aria-pressed="true" onclick="setCmpFilter_(this,'all')">All</button>
+          <button type="button" class="cmp-filter" data-f="open" aria-pressed="false" onclick="setCmpFilter_(this,'open')">Open</button>
+          <button type="button" class="cmp-filter" data-f="in progress" aria-pressed="false" onclick="setCmpFilter_(this,'in progress')">In progress</button>
+          <button type="button" class="cmp-filter" data-f="resolved" aria-pressed="false" onclick="setCmpFilter_(this,'resolved')">Resolved</button>
+          <button type="button" class="cmp-filter" data-f="high" aria-pressed="false" onclick="setCmpFilter_(this,'high')">High priority</button>
+        </div>
+      </div>
+      <div id="cmpLoadFeedback" class="issues-load-feedback" role="status" hidden></div>
+      <div id="cmpList" class="issues-list" role="region" aria-label="Issue results"></div>
+    </section>
+  </div>
+
+  <section id="pgAttendance" class="page" aria-labelledby="attendancePageTitle"></section>
+  <div id="pgMore" class="page">
+    <section class="rv-card settings-overview" aria-labelledby="settingsTitle">
+      <h2 id="settingsTitle">Settings</h2>
+      <p>Manage your library, dashboard preferences, and staff access.</p>
+    </section>
+    <div class="settings-workspace">
+      <nav class="rv-card settings-nav" aria-label="Settings sections">
+        <a href="#settingsOperations">Library operations</a>
+        <a href="#settingsEnrollment">Enrollment &amp; reminders</a>
+        <a href="#settingsAppearance">Appearance</a>
+        <a href="#settingsData">Data &amp; access</a>
+        <a href="#settingsTools">Tests &amp; tools</a>
+      </nav>
+      <div class="settings-content">
+        <section class="rv-card settings-section" id="settingsOperations" tabindex="-1" aria-labelledby="settingsOperationsTitle">
+          <h3 id="settingsOperationsTitle">Library operations</h3>
+          <div id="attendanceSetting"></div>
+          <button type="button" class="attendance-entry settings-action" id="attendanceQuickView" onclick="openAttendanceToday_()">Today’s attendance <span aria-hidden="true">→</span></button>
+          <details class="settings-panel">
+            <summary><span><strong>Shifts &amp; seating</strong><small>Shift schedules, seat availability, and floors</small></span></summary>
+            <div class="settings-panel-body" id="setShifts"></div>
+          </details>
+        </section>
+
+        <section class="rv-card settings-section" id="settingsEnrollment" tabindex="-1" aria-labelledby="settingsEnrollmentTitle">
+          <h3 id="settingsEnrollmentTitle">Enrollment &amp; reminders</h3>
+          <details class="settings-panel"><summary><span><strong>Enrollment fields &amp; approval</strong><small>Required fields, approval, maintenance, and facilities</small></span></summary><div class="settings-panel-body" id="setEnroll"></div></details>
+          <details class="settings-panel"><summary><span><strong>Library Pass</strong><small>Optional add-on shown on the enrollment page</small></span></summary><div class="settings-panel-body" id="setLibraryPass"></div></details>
+          <details class="settings-panel"><summary><span><strong>Expiry reminders</strong><small>Email, SMS, and WhatsApp settings and templates</small></span></summary><div class="settings-panel-body" id="setReminders"></div></details>
+          <details class="settings-panel"><summary><span><strong>Google Reviews</strong><small>Review link and QR code for students</small></span></summary><div class="settings-panel-body" id="setGoogleReviews"></div></details>
+        </section>
+
+        <section class="rv-card settings-section" id="settingsAppearance" tabindex="-1" aria-labelledby="settingsAppearanceTitle">
+          <h3 id="settingsAppearanceTitle">Appearance</h3>
+          <div class="settings-preferences">
+            <div class="setting"><div class="desc"><div class="lab">Dark mode</div><div class="hint">Saved on this device</div></div><button type="button" class="settings-action" id="themeToggleBtn" aria-label="Dark mode" aria-pressed="false" onclick="toggleTheme()">Light</button></div>
+            <div class="setting"><div class="desc"><div class="lab">Colour style</div><div class="hint">Saved on this device</div></div><div class="rv-modes" role="group" aria-label="Colour style"><button type="button" id="styleBtnTeal" onclick="setStyle_('')">Teal</button><button type="button" id="styleBtnBlue" onclick="setStyle_('blue')">Blue &amp; White</button></div></div>
+          </div>
+          <details class="settings-panel">
+            <summary><span><strong>Festival greetings</strong><small>Dashboard and enrollment page</small></span></summary>
+            <div class="festival-settings">
+              <div id="festivalPreview" class="festival-settings-preview" data-theme-option="off">
+                <span id="festivalPreviewIcon" class="festival-preview-icon" aria-hidden="true">&#10024;</span>
+                <div><small>Greeting preview</small><strong id="festivalPreviewTitle">Theme off</strong><span id="festivalPreviewStatus">Pages use their regular appearance.</span></div>
+              </div>
+              <div class="festival-settings-fields">
+                <label for="festivalTheme"><span>Festival theme</span>
+                  <select id="festivalTheme" onchange="saveFestivalSetting_('FestivalTheme',this.value)">
+                    <option value="auto">Automatic</option><option value="off">Off</option><option value="diwali">Diwali</option><option value="newyear">New Year</option>
+                  </select>
+                </label>
+                <label for="festivalEndDate"><span>End date <small>Optional</small></span>
+                  <input id="festivalEndDate" type="date" aria-describedby="festivalEndHint" onchange="saveFestivalSetting_('FestivalEndDate',this.value)">
+                </label>
+                <p id="festivalEndHint">The greeting stays visible through the selected date.</p>
+              </div>
+            </div>
+          </details>
+        </section>
+
+        <section class="rv-card settings-section" id="settingsData" tabindex="-1" aria-labelledby="settingsDataTitle">
+          <h3 id="settingsDataTitle">Data &amp; access</h3>
+          <details class="settings-panel"><summary><span><strong>History &amp; archive</strong><small>Member history and revenue maintenance</small></span></summary><div class="settings-panel-body" id="setHistory"></div></details>
+          <details class="settings-panel"><summary><span><strong>Dashboard PIN</strong><small>Change the PIN that unlocks this dashboard</small></span></summary><div class="settings-panel-body" id="setPinSection"></div></details>
+          <button type="button" class="settings-action settings-critical" onclick="logout()">Sign out</button>
+          <div id="pgHistoryBlock" style="display:none"><h4>Member history</h4><div id="histList"></div></div>
+        </section>
+
+        <section class="rv-card settings-section" id="settingsTools" tabindex="-1" aria-labelledby="settingsToolsTitle">
+          <h3 id="settingsToolsTitle">Tests &amp; tools</h3>
+          <div class="tool-list">
+            <button type="button" class="tool-row" onclick="showCycleRevenuePrompt_(true)"><span class="tool-ic" aria-hidden="true">&#8595;</span><span class="tool-tx"><b>Test revenue download prompt</b><i>Use the current billing cycle only</i></span><span class="tool-go" aria-hidden="true">&#8250;</span></button>
+            <button type="button" class="tool-row" onclick="testEmail()"><span class="tool-ic" aria-hidden="true">✉️</span><span class="tool-tx"><b>Send test email</b><i>Sends a sample reminder to your email</i></span><span class="tool-go" aria-hidden="true">›</span></button>
+            <button type="button" class="tool-row" onclick="testSms()"><span class="tool-ic" aria-hidden="true">💬</span><span class="tool-tx"><b>Send test SMS</b><i>Sends a sample reminder to your phone</i></span><span class="tool-go" aria-hidden="true">›</span></button>
+            <button type="button" class="tool-row" onclick="testWA()"><span class="tool-ic" aria-hidden="true">🟢</span><span class="tool-tx"><b>Open test WhatsApp</b><i>Opens a sample message in WhatsApp</i></span><span class="tool-go" aria-hidden="true">›</span></button>
+            <button type="button" class="tool-row hot" onclick="runRemindersNow()"><span class="tool-ic" aria-hidden="true">🔔</span><span class="tool-tx"><b>Send reminders now</b><i>Sends expiry reminders to eligible members</i></span><span class="tool-go" aria-hidden="true">›</span></button>
+            <button type="button" class="tool-row" onclick="archiveOld()"><span class="tool-ic" aria-hidden="true">🗄️</span><span class="tool-tx"><b>Archive old members</b><i>Expired or deleted for more than <span id="archDays">365</span> days</i></span><span class="tool-go" aria-hidden="true">›</span></button>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+</main>
+</div>
+
+<!-- ─── WhatsApp Preview Sheet ─── -->
+<div id="waPreviewBg" onclick="if(event.target===this)closeWAPreview()">
+  <div id="waPreviewSheet">
+    <div class="handle-zone" onclick="closeWAPreview()"><div class="handle"></div></div>
+    <div class="wap-header">
+      <div class="wap-icon">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="#25d366"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.136.558 4.14 1.535 5.879L.057 23.057a.75.75 0 00.918.918l5.178-1.478A11.954 11.954 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 22a9.956 9.956 0 01-5.148-1.43l-.369-.21-3.073.877.877-3.073-.21-.369A9.956 9.956 0 012 12C2 6.477 6.477 2 12 2s10 4.477 10 10-4.477 10-10 10z"/></svg>
+      </div>
+      <div>
+        <div class="wap-title">WhatsApp Message</div>
+        <div class="wap-sub" id="wapRecipient"></div>
+      </div>
+    </div>
+    <div class="wap-phone-row" id="wapPhoneRow"></div>
+    <div class="wap-bubble-wrap">
+      <div class="wap-bubble">
+        <textarea class="wap-textarea" id="wapText" rows="8" placeholder="Message…"></textarea>
+      </div>
+    </div>
+    <div class="wap-actions">
+      <button class="wap-cancel" onclick="closeWAPreview()">Cancel</button>
+      <button class="wap-send" onclick="sendWAPreview()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+        Send via WhatsApp
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ─── Tab bar ─── -->
+<nav class="tabs" id="tabs" style="display:none" aria-label="Dashboard sections" inert>
+  <button type="button" class="tab act" onclick="jumpToSeatMap_()" id="tabSeats" aria-current="page">
+    <span class="ic"><svg viewBox="0 0 24 24"><path d="M3 9h18M3 5h18M5 13v6M19 13v6M5 19h4m10 0h-4"/><rect x="3" y="9" width="18" height="4" rx="1.5"/></svg></span>
+    <span class="tab-lbl">Seats</span>
+    <span class="dot" id="tabSeatsDot"></span>
+  </button>
+  <button type="button" class="tab" onclick="goTab('Active')" id="tabActive">
+    <span class="ic"><svg viewBox="0 0 24 24"><circle cx="9" cy="7" r="3.5"/><path d="M2 21c0-3.5 3.1-6 7-6s7 2.5 7 6"/><path d="M17 11c1.7 0 3 1.3 3 3"/><path d="M22 21c0-2-1.3-3.7-3-4.3"/></svg></span>
+    <span class="tab-lbl">Members</span>
+    <span class="dot" id="tabActiveDot"></span>
+  </button>
+  <button type="button" class="tab" onclick="goTab('Insights')" id="tabInsights">
+    <span class="ic"><svg viewBox="0 0 24 24"><rect x="2" y="13" width="5" height="8" rx="1"/><rect x="9.5" y="8" width="5" height="13" rx="1"/><rect x="17" y="3" width="5" height="18" rx="1"/></svg></span>
+    <span class="tab-lbl">Revenue</span>
+  </button>
+  <button type="button" class="tab" onclick="goTab('Analytics')" id="tabAnalytics">
+    <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 16l4-4 4 4 4-5"/></svg></span>
+    <span class="tab-lbl">Reports</span>
+  </button>
+  <button type="button" class="tab" onclick="goTab('Complaints')" id="tabComplaints">
+    <span class="ic"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg></span>
+    <span class="tab-lbl">Issues</span>
+    <span class="dot" id="tabComplaintsDot"></span>
+  </button>
+  <button type="button" class="tab attendance-nav" onclick="goTab('Attendance')" id="tabAttendance" hidden>
+    <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4m8-4v4m-7 8 2 2 4-4"/></svg></span>
+    <span class="tab-lbl">Attendance</span>
+  </button>
+  <button type="button" class="tab" onclick="goTab('More')" id="tabMore">
+    <span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1" fill="currentColor" stroke="none"/><circle cx="5" cy="12" r="1" fill="currentColor" stroke="none"/></svg></span>
+    <span class="tab-lbl">Settings</span>
+  </button>
+</nav>
+
+<!-- ─── Bottom sheet ─── -->
+<div class="sheet-bg" id="sheetBg" onclick="closeSheet()"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Details">
+  <div class="sheet-chrome">
+    <div class="handle-zone" onclick="closeSheet()" title="Tap to close"><div class="handle"></div></div>
+    <button type="button" class="sheet-close-btn" onclick="closeSheet()" aria-label="Close">✕</button>
+  </div>
+  <div id="sheetBody"></div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+
+<!-- ─── New complaints popup ─── -->
+<!-- ─── Fee Receipt modal ─── -->
+<div id="receiptModal" style="display:none;position:fixed;inset:0;z-index:10002;background:rgba(15,23,42,.6);align-items:center;justify-content:center;padding:16px;backdrop-filter:blur(2px)">
+  <div style="background:#fff;border-radius:18px;width:100%;max-width:360px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.25)">
+    <div id="receiptContent"></div>
+    <div style="display:flex;gap:8px;padding:12px 16px;border-top:1px solid #f1f5f9">
+      <button onclick="closeReceipt_()" style="flex:1;padding:10px;border:1.5px solid #e5e7eb;border-radius:10px;background:#fff;font-size:13px;font-weight:600;cursor:pointer;color:#64748b">Close</button>
+      <button onclick="printReceipt_()" style="flex:1;padding:10px;border:none;border-radius:10px;background:#f1f5f9;font-size:13px;font-weight:600;cursor:pointer;color:#334155">🖨 Print</button>
+      <button id="receiptWaBtn" style="flex:1;padding:10px;border:none;border-radius:10px;background:#25d366;color:#fff;font-size:13px;font-weight:700;cursor:pointer">💬 WhatsApp</button>
+    </div>
+  </div>
+</div>
+
+
+<dialog id="cmpPopup" class="cycle-revenue-prompt issues-dialog" aria-labelledby="cmpPopupTitle">
+  <h2 id="cmpPopupTitle"><span id="cmpPopupCount"></span> open issue<span id="cmpPopupPlural"></span></h2>
+  <div id="cmpPopupList" class="issues-dialog-list"></div>
+  <div class="cycle-revenue-actions">
+    <form method="dialog"><button type="submit" class="issues-button" autofocus>Later</button></form>
+    <button type="button" class="issues-button issues-primary" onclick="viewCmpPopup()">View issues</button>
+  </div>
+</dialog>
+
+<!-- ─── Welcome message modal (shown after approving an online enrollment) ─── -->
+<div id="welcomeModal" style="display:none;position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,.45);align-items:flex-end;justify-content:center">
+  <div style="background:#fff;border-radius:22px 22px 0 0;width:100%;max-width:480px;padding:24px 20px 32px;box-shadow:0 -4px 32px rgba(0,0,0,.18)">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+      <div style="font:700 16px var(--F)">📩 Send Welcome Message</div>
+      <button onclick="closeWelcomeModal()" style="appearance:none;border:none;background:none;font-size:22px;cursor:pointer;color:var(--ink-2)">✕</button>
+    </div>
+    <div style="font-size:13px;color:var(--ink-2);margin-bottom:14px">Share plan details &amp; group link with the student via WhatsApp.</div>
+    <textarea id="welcomeMsg" rows="9" style="width:100%;border:1.5px solid var(--line-dk);border-radius:12px;padding:12px;font:13px var(--F);resize:vertical;outline:none;box-sizing:border-box"></textarea>
+    <div style="margin-top:14px;display:flex;gap:10px">
+      <button onclick="sendWelcomeWA()" style="flex:1;appearance:none;border:none;background:#25d366;color:#fff;padding:13px;border-radius:12px;font:700 14px var(--F);cursor:pointer">💬 Send via WhatsApp</button>
+      <button onclick="closeWelcomeModal()" style="appearance:none;border:none;background:var(--line);color:var(--ink-1);padding:13px 18px;border-radius:12px;font:700 14px var(--F);cursor:pointer">Skip</button>
+    </div>
+  </div>
+</div>
+
+<dialog id="cycleRevenuePrompt" class="cycle-revenue-prompt" aria-labelledby="cycleRevenueTitle">
+  <span class="rev-cycle-kicker" id="cycleRevenueMode">New billing cycle</span>
+  <h2 id="cycleRevenueTitle">Download current revenue</h2>
+  <p id="cycleRevenueRange"></p>
+  <p>Export the current cycle so far using your revenue export settings.</p>
+  <div class="cycle-revenue-actions">
+    <form method="dialog"><button class="rev-export-btn" type="submit" autofocus>Later</button></form>
+    <button type="button" class="rev-export-btn" onclick="downloadPromptRevenue_(false)">PDF</button>
+    <button type="button" class="rev-export-btn" onclick="downloadPromptRevenue_(true)">Excel</button>
+  </div>
+</dialog>
+<dialog id="revenueExportOptions" class="cycle-revenue-prompt revenue-export-dialog" aria-labelledby="revenueExportTitle">
+  <h2 id="revenueExportTitle">Revenue export settings</h2>
+  <p>Saved for this library in this browser.</p>
+  <form onsubmit="saveRevenueExportOptions_(event)">
+    <label class="revenue-export-field">Brand name
+      <input name="brand" type="text" maxlength="80" aria-describedby="revenueBrandHelp">
+    </label>
+    <small id="revenueBrandHelp">Leave blank to use the library name.</small>
+    <label class="revenue-export-field">Confidentiality label
+      <input name="classification" type="text" maxlength="40" aria-describedby="revenueClassificationHelp">
+    </label>
+    <small id="revenueClassificationHelp">Leave blank to omit the label.</small>
+    <label class="revenue-export-field">PDF footer note
+      <textarea name="footerNote" rows="2" maxlength="140" placeholder="e.g. Internal use only"></textarea>
+    </label>
+    <label class="revenue-export-check"><input name="includeMembers" type="checkbox"> Include member payment details in PDF and Excel</label>
+    <div class="cycle-revenue-actions">
+      <button type="button" class="rev-export-btn" onclick="this.closest('dialog').close()">Cancel</button>
+      <button type="submit" class="rev-export-btn revenue-export-save">Save settings</button>
+    </div>
+  </form>
+</dialog>
+<script src="assets/library/festival-theme.js"></script>
+<script src="assets/library/revenue-report.js?v=20261201-4"></script>
+<script src="vendor/qrcode-generator-2.0.4.js"></script>
+<script src="assets/library/attendance.js?v=20261130-5"></script>
+<script src="assets/library/dashboard.js?v=20261201-12"></script>
+</body>
+</html>

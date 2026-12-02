@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<link rel="icon" type="image/svg+xml" href="assets/brand/storepro-public-mark.svg">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Start your business with StorePro</title>
+<meta name="description" content="Set up a shop or study library with StorePro. Start your library with a ready-to-use spreadsheet workbook, free during early access.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;600;700&display=swap" rel="stylesheet">
+<script src="assets/site/homepage-modern.config.js"></script>
+<script src="assets/site/homepage-theme.js"></script>
+<link rel="stylesheet" href="assets/brand/tokens.css">
+<link rel="stylesheet" href="assets/site/public-theme.css">
+<link rel="stylesheet" href="assets/site/signup/signup.css">
+<link rel="stylesheet" href="assets/site/public-refinements.css">
+<link rel="stylesheet" href="assets/brand/interface.css">
+</head>
+<body class="public-signup">
+
+<header class="top">
+  <div class="top-in">
+    <a class="brand-logo" href="homepage-modern.html"><img src="assets/brand/storepro-public-mark.svg" alt="" width="32" height="32">StorePro</a>
+    <div class="top-spacer"></div>
+    <a class="top-back" href="index.html">Browse shops</a>
+    <button class="theme-toggle" type="button" hidden>Dark theme</button>
+  </div>
+</header>
+
+<div class="signup-shell">
+  <aside class="signup-intro">
+    <div class="signup-kicker"><span></span> GET STARTED</div>
+    <h2>Create your business</h2>
+    <p>A simpler start for your shop or study library. Choose your business type and we'll guide you through the next steps.</p>
+    <ol class="signup-overview"><li><span>01</span> Choose your business</li><li><span>02</span> Add your details</li><li><span>03</span> Get set up</li></ol>
+    <a href="vendor-onboarding.html">Start a study library →</a>
+  </aside>
+  <div class="signup-flow">
+<div class="progress" id="retailProgress" aria-label="Signup progress">
+  <div class="prog-bar"><div class="prog-fill" id="progFill"></div></div>
+  <div class="prog-steps">
+    <div class="prog-step active" data-step="1" aria-current="step"><div class="prog-step-num">1</div><span class="prog-label">Type</span></div>
+    <div class="prog-step" data-step="2"><div class="prog-step-num">2</div><span class="prog-label">Shop</span></div>
+    <div class="prog-step" data-step="3"><div class="prog-step-num">3</div><span class="prog-label">Owner</span></div>
+    <div class="prog-step" data-step="4"><div class="prog-step-num">4</div><span class="prog-label">Plan</span></div>
+  </div>
+</div>
+
+<main class="wiz">
+
+  <!-- Step 1: Type -->
+  <section class="step active" data-step="1">
+    <h1 class="step-h">What are you setting up?</h1>
+    <p class="step-p"><span class="hi">आप क्या शुरू कर रहे हैं?</span> Choose your business type to find the right setup.</p>
+    <div class="type-grid" id="typeGrid">
+      <button type="button" class="type-card" aria-pressed="false" data-type="LibraryV2" data-template="library-v2" onclick="selectType(this,true)" aria-controls="librarySetup">
+        <span class="type-icon" aria-hidden="true"><svg><use href="assets/site/business-icons.svg#library"/></svg></span><span class="type-name">Study Library</span><span class="type-sub">Seats, shifts, and memberships</span>
+      </button>
+      <button type="button" class="type-card" aria-pressed="false" data-type="Grocery" data-template="store" onclick="selectType(this)">
+        <span class="type-icon" aria-hidden="true"><svg><use href="assets/site/business-icons.svg#grocery"/></svg></span><span class="type-name">Grocery</span><span class="type-sub">Kirana, general store</span>
+      </button>
+      <button type="button" class="type-card" aria-pressed="false" data-type="Restaurant" data-template="restaurant" onclick="selectType(this)">
+        <span class="type-icon" aria-hidden="true"><svg><use href="assets/site/business-icons.svg#restaurant"/></svg></span><span class="type-name">Restaurant</span><span class="type-sub">Café, dine-in</span>
+      </button>
+      <button type="button" class="type-card" aria-pressed="false" data-type="FastFood" data-template="fastfood" onclick="selectType(this)">
+        <span class="type-icon" aria-hidden="true"><svg><use href="assets/site/business-icons.svg#fastfood"/></svg></span><span class="type-name">Fast Food</span><span class="type-sub">Burger, pizza, snacks</span>
+      </button>
+      <button type="button" class="type-card" aria-pressed="false" data-type="Dhaba" data-template="dhaba" onclick="selectType(this)">
+        <span class="type-icon" aria-hidden="true"><svg><use href="assets/site/business-icons.svg#dhaba"/></svg></span><span class="type-name">Dhaba</span><span class="type-sub">Highway, family meals</span>
+      </button>
+      <button type="button" class="type-card" aria-pressed="false" data-type="MeatShop" data-template="meatshop" onclick="selectType(this)">
+        <span class="type-icon" aria-hidden="true"><svg><use href="assets/site/business-icons.svg#meat"/></svg></span><span class="type-name">Meat Shop</span><span class="type-sub">Chicken, mutton, fish</span>
+      </button>
+      <button type="button" class="type-card" aria-pressed="false" data-type="Bakery" data-template="store" onclick="selectType(this)">
+        <span class="type-icon" aria-hidden="true"><svg><use href="assets/site/business-icons.svg#bakery"/></svg></span><span class="type-name">Bakery</span><span class="type-sub">Cakes, sweets</span>
+      </button>
+      <button type="button" class="type-card" aria-pressed="false" data-type="Pharmacy" data-template="store" onclick="selectType(this)">
+        <span class="type-icon" aria-hidden="true"><svg><use href="assets/site/business-icons.svg#pharmacy"/></svg></span><span class="type-name">Pharmacy</span><span class="type-sub">Medical store</span>
+      </button>
+      <button type="button" class="type-card" aria-pressed="false" data-type="Hardware" data-template="store" onclick="selectType(this)">
+        <span class="type-icon" aria-hidden="true"><svg><use href="assets/site/business-icons.svg#hardware"/></svg></span><span class="type-name">Hardware</span><span class="type-sub">Tools, paints</span>
+      </button>
+      <button type="button" class="type-card" aria-pressed="false" data-type="Other" data-template="store" onclick="selectType(this)">
+        <span class="type-icon" aria-hidden="true"><svg><use href="assets/site/business-icons.svg#other"/></svg></span><span class="type-name">Other</span><span class="type-sub">Anything else</span>
+      </button>
+    </div>
+    <section id="librarySetup" class="library-setup" aria-labelledby="librarySetupHeading" hidden>
+      <h2 id="librarySetupHeading">Set up your study library</h2>
+      <p>Add your library details, preview the student-facing page, and download a starter workbook.</p>
+      <div class="library-editions">
+        <article class="library-edition library-edition-current" aria-labelledby="spreadsheetEditionTitle">
+          <div class="library-edition-top"><span class="library-edition-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M3 15h18M10 4v16"/></svg></span><span class="library-edition-tag">Start here</span></div>
+          <h3 id="spreadsheetEditionTitle">Spreadsheet edition</h3>
+          <div class="library-edition-price">Free <span>during early access</span></div>
+          <p>Open your workbook in Excel or Google Sheets, with your seats, shifts, and plans already set up.</p>
+          <ul class="library-benefits"><li>One complete starter workbook</li><li>Optional fictional records for practice</li><li>No card needed to get started</li></ul>
+          <a class="btn btn-brand" href="vendor-onboarding.html">Set up my library <span aria-hidden="true">→</span></a>
+          <small>Online enrollment and dashboard access need a Google Sheets connection. Setup guidance is included.</small>
+        </article>
+        <article class="library-edition library-edition-future" aria-labelledby="cloudEditionTitle">
+          <div class="library-edition-top"><span class="library-edition-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v7c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12v7c0 1.7 3.6 3 8 3s8-1.3 8-3v-7"/></svg></span><span class="library-edition-tag">Coming later</span></div>
+          <h3 id="cloudEditionTitle">Cloud edition</h3>
+          <p>A planned database version for growing libraries, powered by Supabase and PostgreSQL.</p>
+          <p class="library-future-note">Not available for signup yet. Start with the spreadsheet edition while we build the next step.</p>
+        </article>
+      </div>
+      <details class="library-technical"><summary>Need more workbook options?</summary><p><a href="library-setup.html">Open the spreadsheet setup wizard</a></p><a href="templates/library-v2-setup-README.md" download>Download the technical setup guide</a></details>
+    </section>
+    <div class="actions" id="step1Actions">
+      <button class="btn btn-brand" id="step1Next" onclick="goToStep(2)" disabled>Continue →</button>
+    </div>
+  </section>
+
+  <!-- Step 2: Shop identity -->
+  <section class="step" data-step="2">
+    <h1 class="step-h">Name your shop</h1>
+    <p class="step-p">This is what customers will see. You can change anything later.</p>
+    <div class="fg">
+      <div class="ff full">
+        <label class="fl">Shop name <span class="req">*</span></label>
+        <input class="fi" id="shopName" placeholder="e.g. Sharma General Store" autocomplete="organization">
+        <div class="ferr" id="shopNameErr">Please enter a shop name</div>
+      </div>
+      <div class="ff full">
+        <div class="fl">Your store address</div>
+        <div class="slug-preview">
+          <span class="slug-host">storepro.in/?store=</span>
+          <span class="slug-text" id="slugPreview">your-shop</span>
+          <span class="slug-status" id="slugStatus"></span>
+        </div>
+        <div class="fhelp">Auto-generated from your shop name</div>
+      </div>
+      <div class="ff">
+        <label class="fl">City <span class="req">*</span></label>
+        <input class="fi" id="city" placeholder="e.g. Dehradun" autocomplete="address-level2">
+        <div class="ferr" id="cityErr">Please enter your city</div>
+      </div>
+      <div class="ff">
+        <label class="fl">Tagline (optional)</label>
+        <input class="fi" id="tagline" placeholder="Fresh meat. Free delivery." maxlength="60">
+      </div>
+    </div>
+    <div class="actions">
+      <button class="btn btn-ghost" onclick="goToStep(1)">← Back</button>
+      <button class="btn btn-brand" onclick="validateStep2()">Continue →</button>
+    </div>
+  </section>
+
+  <!-- Step 3: Owner -->
+  <section class="step" data-step="3">
+    <h1 class="step-h">Tell us about you</h1>
+    <p class="step-p">Customers and we will reach you here. Phone is needed for WhatsApp orders.</p>
+    <div class="fg">
+      <div class="ff full">
+        <label class="fl">Your name <span class="req">*</span></label>
+        <input class="fi" id="ownerName" placeholder="Rajesh Sharma" autocomplete="name">
+        <div class="ferr" id="ownerNameErr">Please enter your name</div>
+      </div>
+      <div class="ff full">
+        <label class="fl">WhatsApp number <span class="req">*</span></label>
+        <div class="fi-prefix"><div class="fi-prefix-text">+91</div><input id="phone" placeholder="9876543210" type="tel" inputmode="numeric" maxlength="10" autocomplete="tel-national"></div>
+        <div class="ferr" id="phoneErr">Enter a valid 10-digit mobile</div>
+      </div>
+      <div class="ff full">
+        <label class="fl">Email (optional)</label>
+        <input class="fi" id="email" type="email" placeholder="you@example.com" autocomplete="email">
+        <div class="fhelp">We'll send your store + dashboard link here</div>
+      </div>
+      <div class="ff full">
+        <label class="fl">Address (optional)</label>
+        <textarea class="fta" id="address" placeholder="Shop no 12, Main Road, Sector 7"></textarea>
+        <div class="fhelp">Helps us pre-fill your storefront</div>
+      </div>
+      <div class="ff full">
+        <label class="fl">UPI ID (optional)</label>
+        <input class="fi" id="upi" placeholder="9876543210@paytm">
+        <div class="fhelp">Customers can pay you directly via QR. You can add this later.</div>
+      </div>
+    </div>
+    <div class="actions">
+      <button class="btn btn-ghost" onclick="goToStep(2)">← Back</button>
+      <button class="btn btn-brand" onclick="validateStep3()">Continue →</button>
+    </div>
+  </section>
+
+  <!-- Step 4: Customize + Plan -->
+  <section class="step" data-step="4">
+    <h1 class="step-h">Customize & launch</h1>
+    <p class="step-p">Pick a theme and starter menu — you can change everything later from the dashboard.</p>
+
+    <!-- Theme picker (optional) -->
+    <div class="customize-block" id="themeBlock">
+      <div class="cb-h">🎨 Brand color <span class="cb-sub">optional · we'll pick a default for your shop type</span></div>
+      <div class="theme-row" id="themeRow"></div>
+    </div>
+
+    <!-- Seed-menu toggle -->
+    <div class="customize-block">
+      <label class="seed-toggle">
+        <input type="checkbox" id="seedMenuToggle" checked>
+        <span class="seed-knob"></span>
+        <span class="seed-label">
+          <b>Pre-fill starter menu</b>
+          <small id="seedMenuHint">We'll add 8–10 popular items so your store has products on day one. You can edit or delete any of them.</small>
+        </span>
+      </label>
+    </div>
+
+    <h2 class="step-subh">Pick a plan</h2>
+    <div class="plan-stack">
+      <button type="button" class="plan-card selected" aria-pressed="true" data-plan="Free" onclick="selectPlan(this)">
+        <span class="plan-icon">🌱</span>
+        <span class="plan-info">
+          <span class="plan-name">Free <span class="plan-tag trial">14-day full trial</span></span>
+          <span class="plan-desc">Up to 10 products · WhatsApp orders · UPI · Order dashboard</span>
+        </span>
+        <span class="plan-price">₹0<span class="per">forever</span></span>
+      </button>
+      <button type="button" class="plan-card" aria-pressed="false" data-plan="Starter" onclick="selectPlan(this)">
+        <span class="plan-icon">🚀</span>
+        <span class="plan-info">
+          <span class="plan-name">Starter <span class="plan-tag">Most popular</span></span>
+          <span class="plan-desc">Up to 50 products · Email confirmations · No StorePro badge</span>
+        </span>
+        <span class="plan-price">₹499<span class="per">/month</span></span>
+      </button>
+      <button type="button" class="plan-card" aria-pressed="false" data-plan="Pro" onclick="selectPlan(this)">
+        <span class="plan-icon">⚡</span>
+        <span class="plan-info">
+          <span class="plan-name">Pro</span>
+          <span class="plan-desc">Unlimited products · Custom domain · Priority support · Stock alerts</span>
+        </span>
+        <span class="plan-price">₹999<span class="per">/month</span></span>
+      </button>
+    </div>
+    <div class="actions">
+      <button class="btn btn-ghost" onclick="goToStep(3)">← Back</button>
+      <button class="btn btn-brand" onclick="submitSignup()">🚀 Create my store</button>
+    </div>
+  </section>
+
+  <!-- Loading -->
+  <section class="step" data-step="loading">
+    <div class="loading">
+      <div class="loading-spinner"></div>
+      <h2>Submitting your request...</h2>
+      <p class="loading-status" id="loadingStatus">Sending your details to our team...</p>
+    </div>
+  </section>
+
+  <!-- Success -->
+  <section class="step" data-step="success">
+    <div class="success">
+      <div class="success-icon">📋</div>
+      <h1 class="success-h">Request received!</h1>
+      <p class="success-p">Thanks for choosing StorePro. Our team is setting up your store now — you'll have everything ready within <strong>30 minutes</strong>.</p>
+
+      <div class="cred-box">
+        <div class="cred-label">📌 Your reference</div>
+        <div class="pin-display" id="resReqId" style="font-family:ui-monospace,SFMono-Regular,monospace;font-size:18px;letter-spacing:1px">REQ-...</div>
+        <div style="font-size:11px;color:var(--ink3);margin-top:8px">Mention this if you need to follow up.</div>
+      </div>
+
+      <div class="cred-box" id="resEmailBox" style="display:none">
+        <div class="cred-label">📧 Email confirmation sent</div>
+        <div class="cred-val" style="font-size:13px;color:var(--ink2)" id="resEmailAddr"></div>
+        <div style="font-size:11px;color:var(--ink3);margin-top:6px">Check your inbox (and spam folder) for the confirmation email. We'll send your store URL, dashboard link, and PIN to the same address once your store is ready.</div>
+      </div>
+
+      <div class="next-steps">
+        <div class="next-h">📋 What happens next</div>
+        <ul class="next-list">
+          <li class="next-item"><span class="next-item-num">1</span><span><strong>Within 30 minutes</strong> — our team sets up your storefront, dashboard, and a starter menu for your shop type.</span></li>
+          <li class="next-item"><span class="next-item-num">2</span><span><strong>You'll get an email</strong> with your store link, dashboard link, and a 4-digit PIN.</span></li>
+          <li class="next-item"><span class="next-item-num">3</span><span><strong>Open your dashboard</strong> — start adding your real products and share your store link with customers.</span></li>
+          <li class="next-item"><span class="next-item-num">4</span><span><strong>Place a test order</strong> — see the full flow before customers do.</span></li>
+        </ul>
+      </div>
+
+      <div style="text-align:center;margin-top:20px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
+        <a href="index.html" class="btn btn-ghost" style="display:inline-flex;height:42px;padding:0 18px;font-size:13px">Done</a>
+        <a href="contact.html" class="btn btn-wa" style="display:inline-flex;height:42px;padding:0 18px;font-size:13px">💬 Contact us</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Error -->
+  <section class="step" data-step="error">
+    <div class="loading">
+      <div style="font-size:48px;margin-bottom:12px">⚠️</div>
+      <h2>Something went wrong</h2>
+      <p class="loading-status signup-error" id="errorStatus" role="alert">We couldn't create your store right now.</p>
+      <p style="font-size:13px;color:var(--ink3);margin-top:12px">You can retry or email your signup details to StorePro.</p>
+      <div style="display:flex;gap:8px;justify-content:center;margin-top:20px;flex-wrap:wrap">
+        <a class="btn btn-wa" id="errWhatsApp" href="#">✉️ Email us your details</a>
+        <button class="btn btn-ghost" onclick="goToStep(4)">← Try again</button>
+      </div>
+    </div>
+  </section>
+
+</main>
+  </div>
+</div>
+
+<footer class="signup-footer">
+  <p>By signing up you agree to the <a href="terms.html">Terms of Service</a> and <a href="privacy.html">Privacy Policy</a>.</p>
+  <nav aria-label="StorePro information"><a href="about.html">About</a><a href="contact.html">Contact</a></nav>
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<script>
+var REGISTRY_SCRIPT="https://script.google.com/macros/s/AKfycbydLrd3U3K-uFU11rU3aptaGbexw2qQfxRrVkJTxUOpxSbPvBMxLpuTXFfulVZvtqxVGw/exec";
+var SITE_URL="https://storepro.in";
+var SUPPORT_EMAIL="amitnegimca@gmail.com";
+
+var data={type:'',template:'',shopName:'',slug:'',city:'',tagline:'',ownerName:'',phone:'',email:'',address:'',upi:'',plan:'Free',brandColor:'',seedMenu:true};
+var slugCheckTimer=null,slugCheckSeq=0;
+
+// Mirror of CATEGORY_PRESETS in registry-apps-script.js (keep in sync) — only the
+// fields needed for the signup UI: theme swatches, default tagline, starter menu count.
+var CATEGORY_UI={
+  fastfood:{themes:[{n:'Brick Red',c:'#d4321f'},{n:'Forest Green',c:'#0c831f'},{n:'Royal Blue',c:'#1e40af'},{n:'Sunset',c:'#ea580c'}],count:10},
+  restaurant:{themes:[{n:'Heritage Brown',c:'#7c2d12'},{n:'Royal Red',c:'#991b1b'},{n:'Forest Green',c:'#0c831f'},{n:'Gold',c:'#a16207'}],count:10},
+  meatshop:{themes:[{n:'Butcher Red',c:'#b91c1c'},{n:'Charcoal',c:'#1f2937'},{n:'Maroon',c:'#7f1d1d'}],count:8},
+  dhaba:{themes:[{n:'Sunset Orange',c:'#ea580c'},{n:'Mustard',c:'#ca8a04'},{n:'Earth Brown',c:'#78350f'}],count:8},
+  store:{themes:[{n:'Forest Green',c:'#0c831f'},{n:'Royal Blue',c:'#1e40af'},{n:'Sunset',c:'#ea580c'}],count:8},
+  bakery:{themes:[{n:'Caramel',c:'#92400e'},{n:'Pink',c:'#be185d'},{n:'Cream',c:'#a16207'}],count:6},
+  pharmacy:{themes:[{n:'Medical Cyan',c:'#0891b2'},{n:'Trust Blue',c:'#1e40af'},{n:'Health Green',c:'#0c831f'}],count:5},
+  hardware:{themes:[{n:'Steel Grey',c:'#475569'},{n:'Industrial Orange',c:'#ea580c'},{n:'Safety Yellow',c:'#ca8a04'}],count:4},
+  cafe:{themes:[{n:'Coffee Brown',c:'#a16207'},{n:'Caramel',c:'#92400e'},{n:'Sage',c:'#65a30d'}],count:6}
+};
+function uiPresetFor(type){
+  var t=String(type||'').toLowerCase().replace(/[\s_-]+/g,'');
+  if(CATEGORY_UI[t])return CATEGORY_UI[t];
+  for(var k in CATEGORY_UI){if(t.indexOf(k)>=0||k.indexOf(t)>=0)return CATEGORY_UI[k]}
+  return CATEGORY_UI.store;
+}
+function renderThemes(){
+  var preset=uiPresetFor(data.type);
+  var row=$('themeRow');if(!row)return;
+  var defaultColor=preset.themes[0].c;
+  var html='<div class="theme-cell"><div class="theme-swatch selected" data-color="" style="background:'+defaultColor+'" onclick="pickTheme(this,\'\')" title="Default for '+esc(data.type)+'"></div><span class="theme-name">Default</span></div>';
+  preset.themes.forEach(function(th){
+    html+='<div class="theme-cell"><div class="theme-swatch" data-color="'+th.c+'" style="background:'+th.c+'" onclick="pickTheme(this,\''+th.c+'\')" title="'+th.n+'"></div><span class="theme-name">'+esc(th.n)+'</span></div>';
+  });
+  row.innerHTML=html;
+  data.brandColor=''; // reset to default
+  var hint=$('seedMenuHint');
+  if(hint)hint.textContent='We\'ll add '+preset.count+' popular '+(data.type||'shop').toLowerCase()+' items so your store has products on day one. You can edit or delete any of them.';
+}
+function pickTheme(el,color){
+  document.querySelectorAll('#themeRow .theme-swatch').forEach(function(s){s.classList.remove('selected')});
+  el.classList.add('selected');
+  data.brandColor=color||'';
+}
+function esc(s){var d=document.createElement('div');d.textContent=String(s==null?'':s);return d.innerHTML}
+
+function $(id){return document.getElementById(id)}
+function showToast(msg){var t=$('toast');t.textContent=msg;t.classList.add('show');setTimeout(function(){t.classList.remove('show')},2200)}
+
+/* ──── Step navigation ──── */
+function goToStep(n){
+  if(n===2&&data.type==='LibraryV2')return;
+  document.querySelectorAll('.step').forEach(function(s){s.classList.remove('active')});
+  document.querySelector('.step[data-step="'+n+'"]').classList.add('active');
+  if(typeof n==='number'){
+    var pct=((n-1)/3)*100;
+    $('progFill').style.width=pct+'%';
+    document.querySelectorAll('.prog-step').forEach(function(p){
+      var step=parseInt(p.getAttribute('data-step'));
+      p.classList.remove('active','done');
+      if(step===n)p.setAttribute('aria-current','step');
+      else p.removeAttribute('aria-current');
+      if(step<n)p.classList.add('done');
+      else if(step===n)p.classList.add('active');
+    });
+    window.scrollTo({top:0,behavior:'smooth'});
+    // Render theme picker the first time the user lands on step 4
+    if(n===4)renderThemes();
+  }
+  if(n==='loading'||n==='success'){$('progFill').style.width='100%';document.querySelectorAll('.prog-step').forEach(function(p){p.classList.add('done');p.classList.remove('active');p.removeAttribute('aria-current')})}
+}
+
+/* ──── Step 1: type ──── */
+function selectType(el,revealLibrary){
+  document.querySelectorAll('.type-card').forEach(function(card){
+    var selected=card===el;
+    card.classList.toggle('selected',selected);
+    card.setAttribute('aria-pressed',String(selected));
+  });
+  data.type=el.getAttribute('data-type');
+  data.template=el.getAttribute('data-template');
+  var isLibrary=data.type==='LibraryV2';
+  $('retailProgress').hidden=isLibrary;
+  $('librarySetup').hidden=!isLibrary;
+  $('step1Next').hidden=isLibrary;
+  $('step1Next').disabled=isLibrary;
+  $('step1Actions').hidden=isLibrary;
+  if(isLibrary&&revealLibrary&&window.matchMedia('(max-width: 600px)').matches){
+    $('librarySetup').scrollIntoView({block:'start'});
+  }
+}
+
+/* ──── Step 2: shop identity ──── */
+function generateSlug(name){
+  return String(name||'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').substring(0,40);
+}
+function updateSlugPreview(){
+  var name=$('shopName').value;
+  var slug=generateSlug(name)||'your-shop';
+  $('slugPreview').textContent=slug;
+  data.slug=slug;
+  // Live availability check (debounced)
+  $('slugStatus').className='slug-status';
+  $('slugStatus').textContent='';
+  if(slugCheckTimer)clearTimeout(slugCheckTimer);
+  if(slug==='your-shop'||slug.length<3)return;
+  $('slugStatus').className='slug-status checking';
+  $('slugStatus').textContent='checking...';
+  var seq=++slugCheckSeq;
+  slugCheckTimer=setTimeout(function(){checkSlug(slug,seq)},500);
+}
+function checkSlug(slug,seq){
+  fetch(REGISTRY_SCRIPT+'?action=checkSlug&slug='+encodeURIComponent(slug)+'&_t='+Date.now())
+    .then(function(r){return r.json()})
+    .then(function(d){
+      if(seq!==slugCheckSeq)return; // stale response
+      if(d.available){$('slugStatus').className='slug-status ok';$('slugStatus').textContent='✓ available'}
+      else{$('slugStatus').className='slug-status taken';$('slugStatus').textContent='✗ taken (we\'ll add a number)'}
+    })
+    .catch(function(){
+      if(seq!==slugCheckSeq)return;
+      $('slugStatus').className='slug-status';$('slugStatus').textContent='';
+    });
+}
+function validateStep2(){
+  var ok=true;
+  var name=$('shopName').value.trim();
+  if(!name){$('shopNameErr').classList.add('show');$('shopName').classList.add('has-error');ok=false}
+  else{$('shopNameErr').classList.remove('show');$('shopName').classList.remove('has-error')}
+  var city=$('city').value.trim();
+  if(!city){$('cityErr').classList.add('show');$('city').classList.add('has-error');ok=false}
+  else{$('cityErr').classList.remove('show');$('city').classList.remove('has-error')}
+  if(!ok)return;
+  data.shopName=name;data.city=city;data.tagline=$('tagline').value.trim();
+  goToStep(3);
+}
+
+/* ──── Step 3: owner ──── */
+function validateStep3(){
+  var ok=true;
+  var name=$('ownerName').value.trim();
+  if(!name){$('ownerNameErr').classList.add('show');$('ownerName').classList.add('has-error');ok=false}
+  else{$('ownerNameErr').classList.remove('show');$('ownerName').classList.remove('has-error')}
+  var phone=$('phone').value.replace(/\D/g,'');
+  if(phone.length!==10){$('phoneErr').classList.add('show');$('phone').classList.add('has-error');ok=false}
+  else{$('phoneErr').classList.remove('show');$('phone').classList.remove('has-error')}
+  if(!ok)return;
+  data.ownerName=name;data.phone=phone;
+  data.email=$('email').value.trim();
+  data.address=$('address').value.trim();
+  data.upi=$('upi').value.trim();
+  goToStep(4);
+}
+
+/* ──── Step 4: plan ──── */
+function selectPlan(el){
+  document.querySelectorAll('.plan-card').forEach(function(card){
+    var selected=card===el;
+    card.classList.toggle('selected',selected);
+    card.setAttribute('aria-pressed',String(selected));
+  });
+  data.plan=el.getAttribute('data-plan');
+}
+
+/* ──── Submit ──── */
+function submitSignup(){
+  goToStep('loading');
+  // Animate the loading status messages — request submission is fast (~1-2s),
+  // these just keep the user oriented while the round-trip happens.
+  var stages=[
+    {at:0,   msg:'Sending your details to our team...'},
+    {at:1200,msg:'Confirming your request...'},
+    {at:2500,msg:'Almost there...'}
+  ];
+  stages.forEach(function(s){setTimeout(function(){if($('loadingStatus'))$('loadingStatus').textContent=s.msg},s.at)});
+
+  // Read latest values from the customize block (user may have toggled during step 4)
+  var seedMenuEl=$('seedMenuToggle');
+  data.seedMenu=seedMenuEl?seedMenuEl.checked:true;
+
+  // Submit a request — does NOT auto-provision. Dev team gets emailed with the
+  // customer's details + a one-click createStore() snippet. Customer gets an
+  // acknowledgment email with a 30-min ETA. See registry-apps-script.js
+  // → requestStoreOnboarding().
+  var params='action=requestStoreOnboarding'
+    +'&shopName='+encodeURIComponent(data.shopName)
+    +'&ownerName='+encodeURIComponent(data.ownerName)
+    +'&phone='+encodeURIComponent(data.phone)
+    +'&email='+encodeURIComponent(data.email)
+    +'&city='+encodeURIComponent(data.city)
+    +'&shopType='+encodeURIComponent(data.type)
+    +'&notes='+encodeURIComponent(buildSignupNotes_());
+
+  fetch(REGISTRY_SCRIPT+'?'+params)
+    .then(function(r){return r.text().then(function(t){return {status:r.status,text:t}})})
+    .then(function(out){
+      var res=null;
+      try{res=JSON.parse(out.text)}catch(e){
+        var snippet=String(out.text||'').replace(/\s+/g,' ').slice(0,180);
+        var hint='The signup script returned HTML instead of JSON (HTTP '+out.status+').';
+        if(/sign in|accounts\.google\.com/i.test(out.text))hint+=' It needs to be re-authorized — open the Apps Script editor, run any function once, accept the prompts, then re-deploy.';
+        else if(/script\.google\.com.*not.*found/i.test(out.text)||out.status===404)hint+=' The deployment URL is stale or wrong.';
+        else hint+=' Re-deploy the script: Apps Script editor → Deploy → Manage deployments → ✏️ → New version → Deploy.';
+        showError(hint+'\n\nServer said: '+snippet);
+        return;
+      }
+      if(res&&(res.success||res.ok))showSuccess(res);
+      else showError(res&&res.error?res.error:'The signup script reported an error.');
+    })
+    .catch(function(err){showError('We couldn\'t reach the server. '+err)});
+}
+
+// Bundle anything the customer chose during step 4 (plan, UPI, tagline, brand color
+// override) into a free-text Notes field for the dev team. Keeps the request payload
+// flat without breaking the onboarding queue's column schema.
+function buildSignupNotes_(){
+  var bits=[];
+  if(data.plan)        bits.push('Plan: '+data.plan);
+  if(data.address)     bits.push('Address: '+data.address);
+  if(data.upi)         bits.push('UPI: '+data.upi);
+  if(data.tagline)     bits.push('Tagline: '+data.tagline);
+  if(data.brandColor)  bits.push('BrandColor: '+data.brandColor);
+  if(data.seedMenu===false)bits.push('SeedMenu: no');
+  return bits.join(' | ');
+}
+
+function showSuccess(res){
+  goToStep('success');
+  var reqId=res.requestId||('REQ-'+Date.now().toString(36).toUpperCase());
+  $('resReqId').textContent=reqId;
+  if(data.email){
+    $('resEmailBox').style.display='';
+    $('resEmailAddr').textContent=data.email;
+  }
+}
+
+function showError(msg){
+  goToStep('error');
+  $('errorStatus').textContent=msg;
+  // Build email fallback body
+  var fallback='New Store Signup — StorePro\n\n'
+    +'Shop: '+data.shopName+'\n'
+    +'Owner: '+data.ownerName+'\n'
+    +'Phone: '+data.phone+'\n'
+    +(data.email?'Email: '+data.email+'\n':'')
+    +'City: '+data.city+'\n'
+    +(data.address?'Address: '+data.address+'\n':'')
+    +'Type: '+data.type+'\n'
+    +'Plan: '+data.plan+'\n'
+    +(data.upi?'UPI: '+data.upi+'\n':'')
+    +(data.tagline?'Tagline: '+data.tagline+'\n':'')
+    +'\nPlease set up my store.';
+  $('errWhatsApp').href='mailto:'+SUPPORT_EMAIL+'?subject='+encodeURIComponent('New Store Signup — '+data.shopName)+'&body='+encodeURIComponent(fallback);
+}
+
+function copyVal(id,btn){
+  var el=$(id);var url=el.href||el.textContent;
+  navigator.clipboard.writeText(url).then(function(){
+    var orig=btn.textContent;btn.textContent='✓ Copied';btn.classList.add('copied');
+    setTimeout(function(){btn.textContent=orig;btn.classList.remove('copied')},1600);
+  }).catch(function(){
+    var t=document.createElement('textarea');t.value=url;document.body.appendChild(t);t.select();
+    try{document.execCommand('copy');showToast('Copied')}catch(e){showToast('Copy failed')}
+    document.body.removeChild(t);
+  });
+}
+
+/* ──── Wire up live behaviors ──── */
+$('shopName').addEventListener('input',updateSlugPreview);
+$('phone').addEventListener('input',function(e){e.target.value=e.target.value.replace(/\D/g,'').substring(0,10)});
+// Enter key advances on each step
+$('shopName').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();$('city').focus()}});
+$('city').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();validateStep2()}});
+$('ownerName').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();$('phone').focus()}});
+$('phone').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();validateStep3()}});
+
+/* ──── URL pre-fill (e.g. /signup.html?type=Restaurant) ──── */
+(function(){
+  var p=new URLSearchParams(window.location.search);
+  var t=p.get('type');
+  if(t&&/^(library|libraryv2)$/i.test(t))t='LibraryV2';
+  var typeCard=Array.from(document.querySelectorAll('.type-card')).find(function(card){return card.dataset.type===t;});
+  if(typeCard)selectType(typeCard);
+  var plan=p.get('plan');
+  var planCard=Array.from(document.querySelectorAll('.plan-card')).find(function(card){return card.dataset.plan===plan;});
+  if(planCard)selectPlan(planCard);
+})();
+</script>
+</body>
+</html>

@@ -17,7 +17,7 @@ ShopLat,30.2206
 ShopLng,78.7805
 MapLink,https://maps.app.goo.gl/cz3BcPKn529N1y929
 Currency,₹
-DashboardPIN,7777
+DashboardPIN,
 BrandColor,#0f766e
 HeroTagline,Calm · Quiet · Always Open
 HeroTitle2,A library you'll love coming back to
@@ -97,6 +97,10 @@ PrivacyNotice,We only ask for what we need. Full ID number stays with you — we
 HowItWorks1,Pick the plan that fits your study schedule
 HowItWorks2,Fill the quick enrollment form (30 seconds)
 HowItWorks3,Walk in any time · We'll show you to your seat
+DailySpecial,Quiet Morning Focus Hours
+DailySpecialDesc,Cool air · golden morning light · the calmest stretch of the day. Best 6-10 am for deep-work sessions.
+DailySpecialPrice,
+DailySpecialImage,https://images.unsplash.com/photo-1521587760476-6c12a4b040da?w=900
 RateUsURL,https://maps.app.goo.gl/cz3BcPKn529N1y929
 GoogleMapsURL,https://maps.app.goo.gl/cz3BcPKn529N1y929
 ScriptURL,

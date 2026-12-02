@@ -1,0 +1,175 @@
+Key,Value,Notes
+# ═══════════════════════════════════════════════════════════════════,,
+# StorePro Master Config Schema — every key home.html / storefront / dashboard reads,,
+# Group prefix = section. Comment rows (starting with #) are ignored at import time.,,
+# Copy this whole file into the tenant's Config tab and fill the values you want.,,
+# Any row left blank disables the corresponding feature gracefully.,,
+# ═══════════════════════════════════════════════════════════════════,,
+,,
+# ─── 1. IDENTITY ─────────────────────────────────────────────────────,,
+ShopName,Your Shop Name,Required. Title bar / hero / footer.
+ShopNameHindi,आपकी दुकान का नाम,Optional. Devanagari sub-line under English hero name.
+ShopType,Cafe,One of: Grocery / Cafe / Restaurant / Fast Food / Dhaba / Meat Shop / Bakery / Pharmacy / Library / Coaching / Hardware. Drives template + auto-routing.
+Type,Cafe,Mirror of ShopType (legacy alias — keep both filled).
+Tagline,A taste of perfection,One short line under the brand name.
+HeroTagline,Chinese · Momos · Rolls — fresh & hot,Hero-specific tagline. Falls back to Tagline if blank.
+HeroTitle2,A Taste of Perfection,Optional subhead used by some templates.
+QualityPromise,Made-to-order · Always hot · Fresh every day,Italic frosted-glass pill below the hero tagline.
+,,
+# ─── 2. CONTACT ──────────────────────────────────────────────────────,,
+Phone,919876543210,12-digit format with country code. No "+".
+Phone2,,Optional secondary number.
+WhatsApp,919876543210,Drives the floating WhatsApp FAB + WhatsApp contact tile.
+Email,hello@example.com,Optional. Becomes an Email tile in the contact grid.
+Website,https://example.com,Optional. Web tile in the contact grid.
+Instagram,your_handle,Handle (without @) OR full URL.
+Facebook,your_page,Page slug OR full URL.
+Youtube,,Optional channel URL.
+,,
+# ─── 3. ADDRESS / GEO ────────────────────────────────────────────────,,
+Address,"Plot 42, Main Road, Locality, City, State 123456",Full street address.
+City,Srinagar,
+State,Uttarakhand,
+Pincode,246174,6-digit Indian pin.
+PlusCode,6Q9H+QV Srinagar,Optional Google Plus Code.
+ShopLat,30.2206,Latitude (decimal). Drives the embedded map.
+ShopLng,78.7805,Longitude (decimal).
+MapLink,https://maps.app.goo.gl/abcdef,Optional short share-link from Google Maps. Used as the "Open in Maps" CTA.
+GoogleMapsURL,https://maps.app.goo.gl/abcdef,Alias used by Reviews "View all" CTA. Often = MapLink.
+,,
+# ─── 4. BRANDING ─────────────────────────────────────────────────────,,
+BrandColor,#4F46E5,Hex code. Drives splash gradient + buttons + accents storefront-wide.
+LogoURL,https://res.cloudinary.com/.../logo.png,Header logo + share image. Optional but recommended.
+HeroImage,https://images.unsplash.com/photo-...?w=1600,Hero background photo. Used by some templates.
+,,
+# ─── 5. ABOUT / STORY ────────────────────────────────────────────────,,
+About,"Long paragraph telling your story. 2-3 sentences ideal.",Long form. Renders in the Our Story section.
+AboutShort,A one-line summary that fits in a hero card,Used as fallback for Today's Special description and Schema.org.
+YearOpen,2022,Year you started. Drives the Trust Band "Established YYYY".
+,,
+# ─── 6. STATS STRIP (3 big numbers under the hero) ──────────────────,,
+Stat1Label,Live since,If Stat1Label is set the entire strip becomes config-driven and overrides the auto-Rating/Orders/Since trio.
+Stat1Value,2022,
+Stat2Label,Menu items,
+Stat2Value,30+,
+Stat3Label,Google rating,
+Stat3Value,4.5★,
+,,
+# ─── 7. AMENITIES CHIPS (Chip1-8 — auto-icons by keyword) ───────────,,
+Chip1,24/7 Access,Auto-icons → 🕒
+Chip2,Wifi,→ 📶
+Chip3,Power outlets,→ 🔌
+Chip4,Lockers,→ 🔒
+Chip5,AC seating,→ ❄️
+Chip6,Calm environment,→ 🤫
+Chip7,,
+Chip8,,
+,,
+# ─── 8. DAILY SPECIAL / TODAY'S VIBE ────────────────────────────────,,
+DailySpecial,Chicken Thukpa,Title of today's featured item. For libraries this re-frames as "Today's vibe".
+DailySpecialPrice,120,Number only (no ₹).
+DailySpecialDesc,Hearty Tibetan-style noodle soup with chicken,Two-line description max.
+DailySpecialImage,https://images.unsplash.com/photo-...?w=900,Optional. Falls back to a typed emoji placeholder.
+,,
+# ─── 9. COMMERCE / OPERATIONS ────────────────────────────────────────,,
+Currency,₹,
+DashboardPIN,1234,4-8 digit PIN. Server hashes on first verify; rotated via Sheet Admin menu.
+StoreOpen,yes,yes/no — flips the storefront to a Closed banner when set to no.
+Open24x7,no,Set to "yes" to short-circuit Timing parsing (libraries with always-on hours).
+Timing,11:00-22:00,Single-line hours used when Open24x7=no and per-day rows aren't filled.
+EstimatedDeliveryTime,20-30 min,Surfaces in chips strip.
+DeliveryFee,0,Number only.
+FreeDelivery,200,Min order amount above which delivery is free.
+PackingFee,0,
+MinOrder,150,Hard floor for cart total.
+Taxes,0,Optional GST percent.
+UPI,,UPI ID for QR payments. If set the storefront generates a QR.
+,,
+# ─── 10. PER-DAY HOURS GRID (HoursMon-Sun) ──────────────────────────,,
+HoursMon,11:00-22:00,Use "Closed" or "—" to mark a closed day.
+HoursTue,11:00-22:00,
+HoursWed,11:00-22:00,
+HoursThu,11:00-22:00,
+HoursFri,11:00-22:00,
+HoursSat,11:00-22:00,
+HoursSun,Closed,
+,,
+# ─── 11. HOW IT WORKS (3-step strip) ────────────────────────────────,,
+HowItWorks1,Browse the menu · Half + full plates clearly priced,Title and description split on ` · ` (or `|`). Falls back to type-driven defaults.
+HowItWorks2,Tap to order · UPI or pay-on-pickup,
+HowItWorks3,Hot fresh food · Quick takeaway from the counter,
+,,
+# ─── 12. RATINGS + REVIEWS (auto-populated by daily Google refresh) ──,,
+Rating,4.5,Aggregate rating. Drives Trust Band + Schema.org.
+RatingCount,84,Total review count.
+RateUsURL,https://search.google.com/local/writereview?placeid=...,Auto-populated by refreshGoogleReviews. Powers the Rate-us CTA + contact tile.
+ReviewsLastSync,2026-05-10T04:00:00.000Z,Auto-set timestamp.
+Review1Name,Rohit S.,Up to 5 reviews. Hand-written OR auto-pulled from Google Maps.
+Review1Stars,5,1-5.
+Review1Text,Best chicken thukpa in Srinagar.,
+Review1Date,via Google,
+Review1Photo,,Optional reviewer photo URL (Google CDN).
+Review2Name,Anjali K.,
+Review2Stars,5,
+Review2Text,Quick service even during lunch rush.,
+Review2Date,via Google,
+Review3Name,Pankaj B.,
+Review3Stars,4,
+Review3Text,Solid go-to for evening snacks.,
+Review3Date,via Google,
+Review4Name,,
+Review4Stars,,
+Review4Text,,
+Review4Date,,
+Review5Name,,
+Review5Stars,,
+Review5Text,,
+Review5Date,,
+,,
+# ─── 13. GALLERY (up to 5 photos rendered as a grid) ────────────────,,
+Gallery1,https://images.unsplash.com/photo-...?w=900,
+Gallery2,,
+Gallery3,,
+Gallery4,,
+Gallery5,,
+,,
+# ─── 14. POLICY / TRUST ──────────────────────────────────────────────,,
+PrivacyNotice,"We only ask for what we need. Full ID stays with you.",Footer italic line.
+EnrollPolicy,Walk in any time · Pay first month to confirm seat,Library-only. Some templates surface this in enrollment forms.
+RequireIDDetails,optional,Library-only. one of: required / optional / off.
+RequireDOB,no,
+RequireGuardian,no,
+RequireEmergencyContact,no,
+RequireAddress,no,
+,,
+# ─── 15. LIBRARY-SPECIFIC ────────────────────────────────────────────,,
+SeatCapacity,40,Library-only. Powers the seats-banner on library.html storefront.
+ShowSeatsLeft,yes,Show / hide the seats widget.
+SeatsScarcityThreshold,60,Percentage at which the banner switches to "warn" state.
+SeatsAlmostFull,85,Percentage at which it switches to "urgent" state.
+,,
+# ─── 16. ROUTING / INFRA (don't change unless you know what you're doing) ──,,
+Slug,your-shop-slug,Lowercase-hyphens. Must match the master registry.
+Subdomain,short-alias,Optional short alias (yourshop.storepro.in).
+HomePage,yes,"Setting yes lands subdomain visitors on home.html first; no/blank skips to the order template."
+Page,,Optional explicit override — exact filename to load when subdomain is hit (highest precedence).
+SiteURL,https://storepro.in,Used to build absolute storefront / dashboard URLs.
+NotificationLanguage,en,en or hi — drives push notification copy.
+RequireGPS,no,Some storefront templates gate orders behind a delivery-radius check.
+,,
+# ─── 17. APPS SCRIPT / PUSH (set in Script Properties — DON'T put in Config) ──,,
+# OrderScript,REMOVE_FROM_CONFIG,Use Sheet menu → 🔒 Admin → Set Apps Script URL instead.
+# ScriptURL,REMOVE_FROM_CONFIG,Use Sheet menu → 🔒 Admin → Set Apps Script URL instead.
+# PushSecret,REMOVE_FROM_CONFIG,Use Sheet menu → 🔒 Admin → Set Push secret instead.
+# PushRelayURL,REMOVE_FROM_CONFIG,Use Sheet menu → 🔒 Admin → Set Push relay URL instead.
+# TelegramBotToken,REMOVE_FROM_CONFIG,Use Sheet menu → 🔒 Admin → Set Telegram bot token instead.
+# TelegramChatID,REMOVE_FROM_CONFIG,Use Sheet menu → 🔒 Admin → Set Telegram chat IDs instead.
+,,
+# ─── 18. NOTIFICATIONS (optional custom push wording) ────────────────,,
+NotificationTitle1,🔔 New order received from {customerName},Tokens: {customerName} {amount}. Falls back to default.
+NotificationBody1,New order from {customerName} of ₹{amount},
+,,
+# ─── 19. STOREFRONT EXTRAS ───────────────────────────────────────────,,
+SearchHint,Search momos noodles rolls thukpa...,Storefront search-bar placeholder.
+DeliveryAreas,Srinagar · Daang · HNB campus,Comma-separated list shown on the storefront's location tile.
+Verified,yes,Drives the ✓ Verified pill in trust band + hero pills.

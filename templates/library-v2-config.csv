@@ -1,0 +1,62 @@
+Key,Value
+ShopName,The Study Point Library
+ShopNameHindi,द स्टडी पॉइंट
+ShopType,Library
+City,Roorkee
+Currency,₹
+BrandColor,#0f766e
+LogoURL,
+HeroImage,
+Tagline,A peaceful place to study.
+Open24x7,no
+Timing,6 AM - 10 PM
+Phone,9999999999
+WhatsApp,9999999999
+Address,Near Main Chowk Roorkee
+MapLink,
+EnrollPolicy,open
+RequireApproval,yes
+RequireStudentPhoto,yes
+RequireFatherName,yes
+RequireDOB,yes
+RequireEmail,yes
+RequireAadhar,no
+RequirePreparation,yes
+RequireExamDetails,yes
+MaxPhotoMB,4
+PhotoMinWidth,400
+PhotoMinHeight,400
+SeatCapacity,40
+SeatPrefix,S
+SeatGridCols,8
+EnableShifts,yes
+ShiftCount,2
+Shift1Label,Shift 1 (Morning)
+Shift1Time,6 AM - 2 PM
+Shift2Label,Shift 2 (Evening)
+Shift2Time,2 PM - 10 PM
+Shift3Label,Night
+Shift3Time,10 PM - 6 AM
+Shift4Label,Late Night
+Shift4Time,2 AM - 6 AM
+EnableFullDay,yes
+FullDayLabel,Full Day
+FullDayTime,6 AM - 10 PM
+PreparationType1,Central exam
+PreparationType2,State exam
+PreparationType3,Both centre and state exam
+ShowHistory,no
+ArchiveAfterDays,365
+ReminderChannel,both
+ReminderHoursBefore,24
+ReminderEnabled,yes
+ShopkeeperPhone,9999999999
+SMSProvider,fast2sms
+SMSApiKey,YOUR_FAST2SMS_API_KEY
+SMSSenderId,FSTSMS
+SMSRoute,q
+SMSTemplate,"Hi {name}, your {plan} at {shop} expires on {expiry}. Please renew. Seat {seat}."
+WhatsAppTemplate,"Hi {name}, your {plan} at {shop} expires on {expiry} (Seat {seat}). Tap to renew: {renewLink}"
+RenewLink,https://storepro.in/?store=study-point-library
+PrivacyNotice,Your details stay private with the library owner and are never shared.
+DashboardPIN,1234

@@ -1,0 +1,1305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StorePro — Data Flow & Schema Visual</title>
+<style>
+  :root {
+    --teal:   #0f766e;
+    --blue:   #1d4ed8;
+    --amber:  #d97706;
+    --rose:   #e11d48;
+    --purple: #7c3aed;
+    --slate:  #334155;
+    --bg:     #f8fafc;
+    --card:   #ffffff;
+    --border: #e2e8f0;
+    --text:   #1e293b;
+    --muted:  #64748b;
+    --code:   #f1f5f9;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); font-size: 14px; line-height: 1.5; }
+
+  /* ── layout ── */
+  .page { max-width: 1280px; margin: 0 auto; padding: 32px 24px; }
+  h1 { font-size: 26px; font-weight: 800; margin-bottom: 4px; }
+  .subtitle { color: var(--muted); margin-bottom: 40px; font-size: 13px; }
+  h2 { font-size: 17px; font-weight: 700; margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+  h3 { font-size: 13px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 10px; }
+  .section { margin-bottom: 56px; }
+
+  /* ── cards ── */
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 20px; }
+  .card + .card { margin-top: 16px; }
+  .card-grid { display: grid; gap: 16px; }
+  .card-grid.cols2 { grid-template-columns: 1fr 1fr; }
+  .card-grid.cols3 { grid-template-columns: 1fr 1fr 1fr; }
+  .card-grid.cols4 { grid-template-columns: repeat(4, 1fr); }
+  @media(max-width:900px) { .card-grid.cols2,.card-grid.cols3,.card-grid.cols4 { grid-template-columns:1fr; } }
+
+  /* ── tables ── */
+  .tbl-wrap { overflow-x: auto; border-radius: 10px; border: 1px solid var(--border); }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  thead th { background: var(--code); padding: 8px 12px; text-align: left; font-weight: 600; color: var(--slate); border-bottom: 1px solid var(--border); white-space: nowrap; }
+  tbody td { padding: 7px 12px; border-bottom: 1px solid #f1f5f9; vertical-align: top; }
+  tbody tr:last-child td { border-bottom: none; }
+  tbody tr:hover td { background: #f8fafc; }
+  .mono { font-family: 'SF Mono', 'Fira Code', monospace; font-size: 11.5px; }
+  .pill { display: inline-block; padding: 2px 8px; border-radius: 20px; font-size: 11px; font-weight: 600; }
+  .pill.green  { background: #dcfce7; color: #15803d; }
+  .pill.amber  { background: #fef3c7; color: #b45309; }
+  .pill.red    { background: #fee2e2; color: #b91c1c; }
+  .pill.blue   { background: #dbeafe; color: #1d4ed8; }
+  .pill.purple { background: #ede9fe; color: #6d28d9; }
+  .pill.slate  { background: #f1f5f9; color: #475569; }
+  .pill.teal   { background: #ccfbf1; color: #0f766e; }
+
+  /* ── flow diagram ── */
+  .flow { display: flex; align-items: flex-start; gap: 0; flex-wrap: wrap; }
+  .flow-step { display: flex; flex-direction: column; align-items: center; }
+  .flow-box {
+    background: var(--card); border: 1.5px solid var(--border);
+    border-radius: 10px; padding: 12px 16px; text-align: center;
+    min-width: 130px; max-width: 160px; font-size: 12.5px; font-weight: 600;
+  }
+  .flow-box.enroll { border-color: var(--teal); background: #f0fdfa; }
+  .flow-box.dash   { border-color: var(--blue); background: #eff6ff; }
+  .flow-box.db     { border-color: var(--purple); background: #faf5ff; }
+  .flow-box.ext    { border-color: var(--amber); background: #fffbeb; }
+  .flow-label { font-size: 10px; color: var(--muted); margin-top: 4px; text-align: center; max-width: 140px; }
+  .flow-arrow {
+    display: flex; align-items: center; padding: 0 6px; padding-bottom: 28px;
+    color: var(--muted); font-size: 18px; font-weight: 300; flex-shrink: 0;
+  }
+  .arrow-label { font-size: 10px; color: var(--muted); text-align: center; margin-top: -6px; }
+
+  /* ── step timeline ── */
+  .steps { display: flex; flex-direction: column; gap: 0; }
+  .step-row { display: flex; gap: 16px; align-items: flex-start; }
+  .step-num {
+    width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center;
+    justify-content: center; font-weight: 800; font-size: 12px; flex-shrink: 0;
+    color: white; margin-top: 2px;
+  }
+  .step-body { flex: 1; padding-bottom: 20px; border-left: 2px dashed var(--border); padding-left: 16px; margin-left: -30px; padding-top: 0; }
+  .step-row:last-child .step-body { border-left-color: transparent; }
+  .step-title { font-weight: 700; font-size: 13px; margin-bottom: 4px; }
+  .step-desc { font-size: 12px; color: var(--muted); }
+  .step-reads, .step-writes { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+  .tag { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 6px; font-size: 11px; font-family: monospace; }
+  .tag.read  { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }
+  .tag.write { background: #fef3c7; color: #92400e; border: 1px solid #fde68a; }
+  .tag.cfg   { background: #faf5ff; color: #6d28d9; border: 1px solid #ddd6fe; }
+  .tag.ext   { background: #fff7ed; color: #c2410c; border: 1px solid #fed7aa; }
+
+  /* ── table schema card ── */
+  .schema-header { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+  .schema-icon { width: 36px; height: 36px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
+  .schema-name { font-weight: 800; font-size: 15px; }
+  .schema-desc { font-size: 11.5px; color: var(--muted); }
+
+  /* ── legend ── */
+  .legend { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 24px; }
+  .legend-item { display: flex; align-items: center; gap: 6px; font-size: 12px; }
+  .legend-dot { width: 10px; height: 10px; border-radius: 50%; }
+
+  /* ── seat grid ── */
+  .seat-grid { display: flex; flex-wrap: wrap; gap: 6px; }
+  .seat {
+    width: 38px; height: 38px; border-radius: 7px; display: flex; align-items: center;
+    justify-content: center; font-size: 10px; font-weight: 700; border: 1.5px solid transparent;
+  }
+  .seat.free     { background: #dcfce7; border-color: #86efac; color: #15803d; }
+  .seat.occupied { background: #fee2e2; border-color: #fca5a5; color: #b91c1c; }
+  .seat.pending  { background: #fef3c7; border-color: #fde68a; color: #b45309; }
+  .seat.blocked  { background: #f1f5f9; border-color: #cbd5e1; color: #94a3b8; }
+
+  /* ── chips ── */
+  .chip-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .chip { padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 500; }
+
+  /* ── divider ── */
+  .divider { border: none; border-top: 1px solid var(--border); margin: 32px 0; }
+
+  /* ── relation lines ── */
+  .rel { font-size: 11px; color: var(--muted); font-family: monospace; }
+  .rel span { color: var(--text); font-weight: 600; }
+
+  code { background: var(--code); padding: 1px 5px; border-radius: 4px; font-size: 11.5px; font-family: monospace; }
+
+  .badge { display: inline-block; padding: 1px 7px; border-radius: 4px; font-size: 11px; font-weight: 700; }
+  .note { background: #fffbeb; border: 1px solid #fde68a; border-radius: 8px; padding: 10px 14px; font-size: 12px; color: #78350f; margin-top: 12px; }
+
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  @media(max-width:860px){ .two-col { grid-template-columns:1fr; } }
+
+  .schema-hero { padding: clamp(22px, 5vw, 52px); border-radius: var(--sp-radius-feature); background: var(--sp-workspace-ribbon); color: #fff; }
+  .schema-hero h1 { margin: 0 0 10px; font-size: clamp(28px, 5vw, 45px); line-height: 1.1; letter-spacing: -.045em; }
+  .schema-hero .subtitle { margin: 0; color: #d8ebee; line-height: 1.6; }
+  .schema-hero code { background: #ffffff21; color: #fff; }
+  .schema-nav { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 34px; }
+  .schema-nav a { display: inline-flex; align-items: center; min-height: 40px; padding: 6px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--card); color: var(--teal); font-size: 12px; font-weight: 700; text-decoration: none; }
+  .schema-nav a:hover { border-color: var(--teal); }
+  .schema-reference .section { scroll-margin-top: 16px; }
+  .schema-reference .section > h2 { font-size: clamp(18px, 2.4vw, 25px); line-height: 1.25; letter-spacing: -.025em; }
+  .schema-reference .card { min-width: 0; border-radius: var(--sp-radius-card); box-shadow: var(--sp-shadow-card); }
+  .schema-reference .two-col, .schema-reference .card-grid { min-width: 0; }
+  .schema-reference :is(.card, .schema-desc, .rel, .note) { overflow-wrap: anywhere; }
+  .schema-reference .step-body { min-width: 0; }
+  .schema-reference pre { max-width: 100%; overflow-x: auto; }
+  @media (max-width: 560px) {
+    .page { padding: 14px; }
+    .schema-reference .card { padding: 14px; }
+    .schema-nav a { min-height: 44px; }
+    .schema-reference .flow { flex-direction: column; align-items: center; }
+    .schema-reference .flow-arrow { padding: 3px 0; }
+    .schema-reference .flow-arrow > span:first-child { display: inline-block; transform: rotate(90deg); }
+  }
+</style>
+<link rel="stylesheet" href="../../assets/brand/interface.css">
+</head>
+<body class="schema-reference">
+<main class="page">
+  <header class="schema-hero">
+    <h1>StorePro data flow and schema</h1>
+    <p class="subtitle">Visual reference for <code>enroll.html</code> and <code>dash.html</code> based on the <a href="../archive/supabase-schema.sql"><code>July 2026 schema snapshot</code></a>.</p>
+  </header>
+  <nav class="schema-nav" aria-label="Jump to a section">
+    <a href="#architecture">Architecture</a>
+    <a href="#tables">Tables</a>
+    <a href="#enrollment">Enrollment</a>
+    <a href="#dashboard">Dashboard</a>
+    <a href="#relationships">Relationships</a>
+    <a href="#configuration">Configuration</a>
+    <a href="#migration">Migration</a>
+  </nav>
+
+  <!-- ══════════════════════════════════════════════════
+       SECTION 1 — ARCHITECTURE OVERVIEW
+  ══════════════════════════════════════════════════ -->
+  <div class="section" id="architecture">
+    <h2>1 — System Architecture</h2>
+    <div class="card">
+      <div class="flow" style="gap:0; justify-content:center; flex-wrap:wrap;">
+
+        <!-- Browser clients -->
+        <div class="flow-step">
+          <div class="flow-box enroll">📋 enroll.html<br><span style="font-weight:400;font-size:11px">Student</span></div>
+          <div class="flow-label">Reads config, plans, seats<br>Writes newMember</div>
+        </div>
+
+        <div class="flow-arrow"><span aria-hidden="true">⟷</span></div>
+
+        <div class="flow-step">
+          <div class="flow-box dash">🖥 dash.html<br><span style="font-weight:400;font-size:11px">Shopkeeper</span></div>
+          <div class="flow-label">Reads members, seats<br>Writes approve / reject / extend</div>
+        </div>
+
+        <div class="flow-arrow"><span aria-hidden="true">→</span></div>
+
+        <!-- Supabase -->
+        <div class="flow-step">
+          <div class="flow-box db" style="min-width:180px">
+            🐘 Supabase (Postgres)<br>
+            <span style="font-weight:400;font-size:11px">tenants · catalog_items<br>transactions · customers<br>seats · tenant_config</span>
+          </div>
+          <div class="flow-label">RLS: each store sees only its own data<br>set_config('app.tenant_slug', slug)</div>
+        </div>
+
+        <div class="flow-arrow"><span aria-hidden="true">→</span></div>
+
+        <!-- External services -->
+        <div class="flow-step">
+          <div class="flow-box ext">☁️ External Services</div>
+          <div class="flow-label">Cloudinary (photo upload)<br>Supabase Edge Fn (notify)<br>WhatsApp (welcome msg)</div>
+        </div>
+
+      </div>
+
+      <hr style="border:none;border-top:1px solid var(--border);margin:20px 0">
+
+      <h3>Current Google Sheets flow (before migration)</h3>
+      <div class="flow" style="justify-content:center; flex-wrap:wrap;">
+        <div class="flow-step">
+          <div class="flow-box enroll">📋 enroll.html</div>
+        </div>
+        <div class="flow-arrow" style="flex-direction:column; padding-bottom:0; gap:2px">
+          <span aria-hidden="true">→</span>
+          <div class="arrow-label">JSONP gviz/tq<br>(reads)</div>
+        </div>
+        <div class="flow-step">
+          <div class="flow-box db" style="border-color:#16a34a;background:#f0fdf4">
+            📊 Google Sheets<br>
+            <span style="font-weight:400;font-size:11px">Config · Plans · Members</span>
+          </div>
+        </div>
+        <div class="flow-arrow" style="flex-direction:column; padding-bottom:0; gap:2px">
+          <span aria-hidden="true">←</span>
+          <div class="arrow-label">img.src fire-forget<br>(writes via Apps Script)</div>
+        </div>
+        <div class="flow-step">
+          <div class="flow-box ext" style="border-color:#16a34a;background:#f0fdf4">
+            ⚙️ Apps Script<br>
+            <span style="font-weight:400;font-size:11px">newMember · approveMember<br>updateConfig</span>
+          </div>
+        </div>
+        <div class="flow-arrow"><span aria-hidden="true">→</span></div>
+        <div class="flow-step">
+          <div class="flow-box ext">📱 Telegram / WhatsApp<br><span style="font-weight:400;font-size:11px">new enrollment alerts</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════
+       SECTION 2 — TABLE SCHEMA WITH MOCK DATA
+  ══════════════════════════════════════════════════ -->
+  <div class="section" id="tables">
+    <h2>2 — All Tables with Mock Data</h2>
+
+    <!-- tenants -->
+    <div class="card" style="margin-bottom:20px">
+      <div class="schema-header">
+        <div class="schema-icon" style="background:#ccfbf1">🏪</div>
+        <div>
+          <div class="schema-name">tenants</div>
+          <div class="schema-desc">One row per store. The master registry. Every other table references this via <code>tenant_id</code>.</div>
+        </div>
+      </div>
+      <div class="tbl-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>id (uuid)</th><th>slug</th><th>shop_name</th><th>shop_type</th><th>city</th>
+              <th>plan</th><th>min_order</th><th>brand_color</th><th>active</th><th>total_orders</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="mono" style="color:var(--muted)">a100…0001</td>
+              <td class="mono">shri-balaji-fastfood</td>
+              <td>Shri Balaji Fast Food Corner</td>
+              <td><span class="pill amber">Fast Food</span></td>
+              <td>Gurugram</td>
+              <td><span class="pill blue">Pro</span></td>
+              <td>₹99</td><td><code>#16a34a</code></td>
+              <td><span class="pill green">✓</span></td><td>1,840</td>
+            </tr>
+            <tr>
+              <td class="mono" style="color:var(--muted)">a200…0002</td>
+              <td class="mono">vikey-cafe-sector58</td>
+              <td>Vikey Cafe</td>
+              <td><span class="pill purple">Cafe</span></td>
+              <td>Gurugram</td>
+              <td><span class="pill blue">Pro</span></td>
+              <td>₹200</td><td><code>#8b1a1a</code></td>
+              <td><span class="pill green">✓</span></td><td>620</td>
+            </tr>
+            <tr>
+              <td class="mono" style="color:var(--muted)">a300…0003</td>
+              <td class="mono">hotspring-cafe-srinagar</td>
+              <td>HotSpring Hot Pizza Cafe</td>
+              <td><span class="pill purple">Cafe</span></td>
+              <td>Srinagar</td>
+              <td><span class="pill slate">Starter</span></td>
+              <td>₹150</td><td><code>#a93226</code></td>
+              <td><span class="pill green">✓</span></td><td>312</td>
+            </tr>
+            <tr>
+              <td class="mono" style="color:var(--muted)">a400…0004</td>
+              <td class="mono">study-point-library</td>
+              <td>The Study Point Library</td>
+              <td><span class="pill teal">Library</span></td>
+              <td>Srinagar</td>
+              <td><span class="pill blue">Pro</span></td>
+              <td>₹0</td><td><code>#0f766e</code></td>
+              <td><span class="pill green">✓</span></td><td>148</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- tenant_modules -->
+    <div class="card" style="margin-bottom:20px">
+      <div class="schema-header">
+        <div class="schema-icon" style="background:#ede9fe">🧩</div>
+        <div>
+          <div class="schema-name">tenant_modules</div>
+          <div class="schema-desc">Which features each store has turned on. Controls which UI tabs render. Adding a new vertical = new module name, no schema change.</div>
+        </div>
+      </div>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>tenant_id</th><th>module</th><th>enabled</th><th>settings (jsonb)</th></tr></thead>
+          <tbody>
+            <tr><td class="mono" style="color:var(--muted)">a100…0001</td><td><code>food_ordering</code></td><td><span class="pill green">✓</span></td><td class="mono">{"veg_only": true}</td></tr>
+            <tr><td class="mono" style="color:var(--muted)">a400…0004</td><td><code>library</code></td><td><span class="pill green">✓</span></td><td class="mono">{"require_approval": false, "open_24x7": true}</td></tr>
+            <tr><td class="mono" style="color:var(--muted)">a400…0004</td><td><code>seats</code></td><td><span class="pill green">✓</span></td><td class="mono">{"capacity": 40, "scarcity_threshold": 60}</td></tr>
+            <tr><td class="mono" style="color:var(--muted)">a400…0004</td><td><code>complaints</code></td><td><span class="pill green">✓</span></td><td class="mono">{}</td></tr>
+            <tr><td colspan="4" style="color:var(--muted);font-style:italic;font-size:11px;padding:6px 12px">Future: gym → "gym_module", appointments → "appointments" — no new tables needed</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- tenant_config -->
+    <div class="card" style="margin-bottom:20px">
+      <div class="schema-header">
+        <div class="schema-icon" style="background:#faf5ff">⚙️</div>
+        <div>
+          <div class="schema-name">tenant_config</div>
+          <div class="schema-desc">Key-value escape hatch. Replaces the Config tab in each Google Sheet. Secrets, integration tokens, vertical-specific flags.</div>
+        </div>
+      </div>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>tenant_id</th><th>key</th><th>value</th><th>used by</th></tr></thead>
+          <tbody>
+            <tr><td class="mono" style="color:var(--muted)">a400…0004</td><td class="mono">seat_capacity</td><td>40</td><td><span class="pill teal">enroll.html</span> <span class="pill blue">dash.html</span></td></tr>
+            <tr><td class="mono" style="color:var(--muted)">a400…0004</td><td class="mono">shift1label</td><td>Morning</td><td><span class="pill teal">enroll.html</span> <span class="pill blue">dash.html</span></td></tr>
+            <tr><td class="mono" style="color:var(--muted)">a400…0004</td><td class="mono">shift1time</td><td>6:00 AM – 2:00 PM</td><td><span class="pill teal">enroll.html</span></td></tr>
+            <tr><td class="mono" style="color:var(--muted)">a400…0004</td><td class="mono">shift2label</td><td>Evening</td><td><span class="pill teal">enroll.html</span> <span class="pill blue">dash.html</span></td></tr>
+            <tr><td class="mono" style="color:var(--muted)">a400…0004</td><td class="mono">shift2time</td><td>2:00 PM – 10:00 PM</td><td><span class="pill teal">enroll.html</span></td></tr>
+            <tr><td class="mono" style="color:var(--muted)">a400…0004</td><td class="mono">open_24x7</td><td>yes</td><td><span class="pill teal">enroll.html</span></td></tr>
+            <tr><td class="mono" style="color:var(--muted)">a400…0004</td><td class="mono">require_student_photo</td><td>no</td><td><span class="pill teal">enroll.html</span></td></tr>
+            <tr><td class="mono" style="color:var(--muted)">a400…0004</td><td class="mono">require_dob</td><td>no</td><td><span class="pill teal">enroll.html</span></td></tr>
+            <tr><td class="mono" style="color:var(--muted)">a400…0004</td><td class="mono">require_aadhar</td><td>optional</td><td><span class="pill teal">enroll.html</span></td></tr>
+            <tr><td class="mono" style="color:var(--muted)">a400…0004</td><td class="mono">blocked_seats</td><td>A5,A6,C4-MORNING</td><td><span class="pill teal">enroll.html</span> <span class="pill blue">dash.html</span></td></tr>
+            <tr><td class="mono" style="color:var(--muted)">a400…0004</td><td class="mono">locked_shifts</td><td></td><td><span class="pill blue">dash.html</span></td></tr>
+            <tr><td class="mono" style="color:var(--muted)">a400…0004</td><td class="mono">telegram_bot_token</td><td>REPLACE_BOT_TOKEN</td><td>Edge Function</td></tr>
+            <tr><td class="mono" style="color:var(--muted)">a400…0004</td><td class="mono">push_secret</td><td>REPLACE_PUSH_SECRET</td><td>Edge Function</td></tr>
+            <tr><td class="mono" style="color:var(--muted)">a400…0004</td><td class="mono">enroll_policy</td><td>Walk in any time · Pay first month to confirm seat</td><td><span class="pill teal">enroll.html</span></td></tr>
+            <tr><td class="mono" style="color:var(--muted)">a400…0004</td><td class="mono">library_pass_mode</td><td>no</td><td><span class="pill teal">enroll.html</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- catalog_items -->
+    <div class="card" style="margin-bottom:20px">
+      <div class="schema-header">
+        <div class="schema-icon" style="background:#fef3c7">📦</div>
+        <div>
+          <div class="schema-name">catalog_items</div>
+          <div class="schema-desc">Everything a store sells. <code>item_type = 'product'</code> for food. <code>item_type = 'plan'</code> for library memberships. <code>duration_days</code> drives expiry math.</div>
+        </div>
+      </div>
+      <div class="tbl-wrap">
+        <table>
+          <thead>
+            <tr><th>id</th><th>tenant</th><th>name</th><th>item_type</th><th>category</th><th>price</th><th>mrp</th><th>unit</th><th>duration_days</th><th>is_bestseller</th><th>metadata (jsonb)</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="mono" style="color:var(--muted)">b101…</td><td class="mono" style="color:var(--muted)">a100…</td>
+              <td>Veg Momos</td><td><span class="pill amber">product</span></td><td>Momos</td><td>₹40</td><td>—</td><td>8 pcs</td><td>—</td>
+              <td><span class="pill green">✓</span></td>
+              <td class="mono">{"sizes":"Half:40 Full:70","spicy":"Medium"}</td>
+            </tr>
+            <tr>
+              <td class="mono" style="color:var(--muted)">b102…</td><td class="mono" style="color:var(--muted)">a100…</td>
+              <td>Chilli Paneer</td><td><span class="pill amber">product</span></td><td>Paneer &amp; Chaap</td><td>₹80</td><td>—</td><td>1 plate</td><td>—</td>
+              <td><span class="pill green">✓</span></td>
+              <td class="mono">{"sizes":"Half:80 Full:150","spicy":"Spicy"}</td>
+            </tr>
+            <tr>
+              <td class="mono" style="color:var(--muted)">b401…</td><td class="mono" style="color:var(--muted)">a400…</td>
+              <td>Daily Pass</td><td><span class="pill teal">plan</span></td><td>Day Pass</td><td>₹50</td><td>₹80</td><td>1 day</td><td><strong>1</strong></td>
+              <td>—</td>
+              <td class="mono">{"addons":"Locker:30"}</td>
+            </tr>
+            <tr>
+              <td class="mono" style="color:var(--muted)">b402…</td><td class="mono" style="color:var(--muted)">a400…</td>
+              <td>Monthly Standard</td><td><span class="pill teal">plan</span></td><td>Monthly</td><td>₹999</td><td>₹1,500</td><td>1 month</td><td><strong>30</strong></td>
+              <td><span class="pill green">✓</span></td>
+              <td class="mono">{"addons":"Locker:100 AC seat:400"}</td>
+            </tr>
+            <tr>
+              <td class="mono" style="color:var(--muted)">b403…</td><td class="mono" style="color:var(--muted)">a400…</td>
+              <td>3-Month Plan</td><td><span class="pill teal">plan</span></td><td>Quarterly</td><td>₹2,700</td><td>₹3,500</td><td>3 months</td><td><strong>90</strong></td>
+              <td>—</td>
+              <td class="mono">{"addons":"Locker:250 AC seat:1100"}</td>
+            </tr>
+            <tr>
+              <td class="mono" style="color:var(--muted)">b404…</td><td class="mono" style="color:var(--muted)">a400…</td>
+              <td>Annual Membership</td><td><span class="pill teal">plan</span></td><td>Annual</td><td>₹8,999</td><td>₹12,000</td><td>1 year</td><td><strong>365</strong></td>
+              <td><span class="pill green">✓</span></td>
+              <td class="mono">{"description":"Best value · 25% off vs monthly"}</td>
+            </tr>
+            <tr>
+              <td colspan="11" style="color:var(--muted);font-style:italic;font-size:11px;padding:6px 12px">
+                Future item_types: <code>service</code> (salon/clinic), <code>slot</code> (gym class/appointment) — same table, same columns
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- customers -->
+    <div class="card" style="margin-bottom:20px">
+      <div class="schema-header">
+        <div class="schema-icon" style="background:#dbeafe">👤</div>
+        <div>
+          <div class="schema-name">customers</div>
+          <div class="schema-desc"><code>profile_type = 'guest'</code> for food orders (name + phone only). <code>profile_type = 'member'</code> for library/gym (full KYC in <code>metadata</code>).</div>
+        </div>
+      </div>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>id</th><th>tenant</th><th>name</th><th>phone</th><th>profile_type</th><th>metadata (jsonb) — KYC fields</th></tr></thead>
+          <tbody>
+            <tr>
+              <td class="mono" style="color:var(--muted)">c100…0001</td><td class="mono" style="color:var(--muted)">a100…</td>
+              <td>Ramesh Kumar</td><td class="mono">9876543210</td>
+              <td><span class="pill slate">guest</span></td>
+              <td class="mono">{}</td>
+            </tr>
+            <tr>
+              <td class="mono" style="color:var(--muted)">c200…0001</td><td class="mono" style="color:var(--muted)">a200…</td>
+              <td>Priya Sharma</td><td class="mono">9871234567</td>
+              <td><span class="pill slate">guest</span></td>
+              <td class="mono">{}</td>
+            </tr>
+            <tr>
+              <td class="mono" style="color:var(--muted)">c400…0001</td><td class="mono" style="color:var(--muted)">a400…</td>
+              <td>Rahul Parihar</td><td class="mono">9456789012</td>
+              <td><span class="pill teal">member</span></td>
+              <td class="mono">{"father_name":"Mohan Parihar","dob":"2004-03-15","aadhar_last4":"3412","preparation":"NEET","exam_details":"NEET 2026 attempt"}</td>
+            </tr>
+            <tr>
+              <td class="mono" style="color:var(--muted)">c400…0002</td><td class="mono" style="color:var(--muted)">a400…</td>
+              <td>Priyanshu Panwar</td><td class="mono">9412567890</td>
+              <td><span class="pill teal">member</span></td>
+              <td class="mono">{"father_name":"Dinesh Panwar","dob":"2003-08-22","aadhar_last4":"7823","preparation":"JEE","exam_details":"JEE Mains 2026"}</td>
+            </tr>
+            <tr>
+              <td class="mono" style="color:var(--muted)">c400…0003</td><td class="mono" style="color:var(--muted)">a400…</td>
+              <td>Krishna Negi</td><td class="mono">9412001234</td>
+              <td><span class="pill teal">member</span></td>
+              <td class="mono">{"preparation":"UPSC","aadhar_last4":"5599"}</td>
+            </tr>
+            <tr>
+              <td class="mono" style="color:var(--muted)">c400…0004</td><td class="mono" style="color:var(--muted)">a400…</td>
+              <td>Deepa Rawat</td><td class="mono">9456001234</td>
+              <td><span class="pill teal">member</span></td>
+              <td class="mono">{"preparation":"SSC CGL","aadhar_last4":"2211"}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- transactions -->
+    <div class="card" style="margin-bottom:20px">
+      <div class="schema-header">
+        <div class="schema-icon" style="background:#fee2e2">📝</div>
+        <div>
+          <div class="schema-name">transactions</div>
+          <div class="schema-desc">Every order AND every enrollment in one table. <code>txn_type</code> and <code>status</code> tell the story. <code>valid_until</code> drives the expiry countdown in dash.html.</div>
+        </div>
+      </div>
+      <div class="tbl-wrap">
+        <table>
+          <thead>
+            <tr><th>ref</th><th>txn_type</th><th>status</th><th>customer</th><th>total</th><th>mode</th><th>seat</th><th>shift</th><th>valid_from</th><th>valid_until</th><th>plan (metadata)</th></tr>
+          </thead>
+          <tbody>
+            <tr style="background:#fff7ed">
+              <td class="mono">ORD-LKJ3H2</td><td><span class="pill amber">order</span></td>
+              <td><span class="pill green">Delivered</span></td>
+              <td>Ramesh Kumar</td><td>₹260</td><td>DELIVERY</td>
+              <td>—</td><td>—</td><td>—</td><td>—</td><td>—</td>
+            </tr>
+            <tr style="background:#fff7ed">
+              <td class="mono">ORD-MNP4Q1</td><td><span class="pill amber">order</span></td>
+              <td><span class="pill blue">Preparing</span></td>
+              <td>Sunita Devi</td><td>₹130</td><td>PICKUP</td>
+              <td>—</td><td>—</td><td>—</td><td>—</td><td>—</td>
+            </tr>
+            <tr style="background:#f0fdfa">
+              <td class="mono">ENR-SP001A</td><td><span class="pill teal">enrollment</span></td>
+              <td><span class="pill green">Active</span></td>
+              <td>Rahul Parihar</td><td>₹999</td><td>WALK-IN</td>
+              <td><strong>A3</strong></td><td>Full Day</td>
+              <td>2026-06-10</td><td>2026-07-10</td><td>Monthly Standard</td>
+            </tr>
+            <tr style="background:#f0fdfa">
+              <td class="mono">ENR-SP002B</td><td><span class="pill teal">enrollment</span></td>
+              <td><span class="pill green">Active</span></td>
+              <td>Priyanshu Panwar</td><td>₹2,700</td><td>ONLINE</td>
+              <td><strong>B7</strong></td><td>Morning</td>
+              <td>2026-05-01</td><td>2026-08-01</td><td>3-Month Plan</td>
+            </tr>
+            <tr style="background:#f0fdfa">
+              <td class="mono">ENR-SP003C</td><td><span class="pill teal">enrollment</span></td>
+              <td><span class="pill amber">Pending</span></td>
+              <td>Krishna Negi</td><td>₹300</td><td>ONLINE</td>
+              <td>—</td><td>—</td>
+              <td>2026-07-05</td><td>2026-07-12</td><td>Weekly Pass</td>
+            </tr>
+            <tr style="background:#f0fdfa">
+              <td class="mono">ENR-SP004D</td><td><span class="pill teal">enrollment</span></td>
+              <td><span class="pill red">Expired</span></td>
+              <td>Deepa Rawat</td><td>₹999</td><td>WALK-IN</td>
+              <td><strong>C2</strong></td><td>Evening</td>
+              <td>2026-05-20</td><td>2026-06-20</td><td>Monthly Standard</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="note">
+        🔑 <strong>Status machine for enrollments:</strong> Pending → Active → Expired | Rejected<br>
+        The <code>valid_until</code> column powers the "X days left" badge in dash.html. A Postgres view <code>v_active_enrollments</code> computes <code>valid_until::date - current_date</code> as <code>days_left</code>.
+      </div>
+    </div>
+
+    <!-- transaction_items -->
+    <div class="card" style="margin-bottom:20px">
+      <div class="schema-header">
+        <div class="schema-icon" style="background:#fef9c3">🛒</div>
+        <div>
+          <div class="schema-name">transaction_items</div>
+          <div class="schema-desc">Normalized line items. Replaces the "2x Momos = ₹70" text string. Price is a snapshot at purchase time — safe even if plan prices change later.</div>
+        </div>
+      </div>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>txn_id</th><th>item_id</th><th>name (snapshot)</th><th>qty</th><th>price (snapshot)</th><th>size</th><th>addons</th></tr></thead>
+          <tbody>
+            <tr>
+              <td class="mono" style="color:var(--muted)">ORD-LKJ3H2</td>
+              <td class="mono" style="color:var(--muted)">b102…</td>
+              <td>Veg Kurkure Momos</td><td>2</td><td>₹110</td><td>Full</td><td>—</td>
+            </tr>
+            <tr>
+              <td class="mono" style="color:var(--muted)">ORD-LKJ3H2</td>
+              <td class="mono" style="color:var(--muted)">b103…</td>
+              <td>Chilli Paneer</td><td>1</td><td>₹80</td><td>Half</td><td>—</td>
+            </tr>
+            <tr style="background:#f0fdfa">
+              <td class="mono" style="color:var(--muted)">ENR-SP001A</td>
+              <td class="mono" style="color:var(--muted)">b402…</td>
+              <td>Monthly Standard</td><td>1</td><td>₹999</td><td>—</td><td>—</td>
+            </tr>
+            <tr style="background:#f0fdfa">
+              <td class="mono" style="color:var(--muted)">ENR-SP002B</td>
+              <td class="mono" style="color:var(--muted)">b403…</td>
+              <td>3-Month Plan</td><td>1</td><td>₹2,700</td><td>—</td><td>—</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- seats -->
+    <div class="two-col">
+      <div class="card">
+        <div class="schema-header">
+          <div class="schema-icon" style="background:#dcfce7">🪑</div>
+          <div>
+            <div class="schema-name">seats</div>
+            <div class="schema-desc">Physical seat map per tenant. <code>member_id</code> links to the occupying customer.</div>
+          </div>
+        </div>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>label</th><th>section</th><th>shift</th><th>status</th><th>member</th></tr></thead>
+            <tbody>
+              <tr><td class="mono">A1</td><td>Non-AC</td><td>Full Day</td><td><span class="pill red">occupied</span></td><td>Rahul P.</td></tr>
+              <tr><td class="mono">A2</td><td>Non-AC</td><td>Full Day</td><td><span class="pill green">available</span></td><td>—</td></tr>
+              <tr><td class="mono">A3</td><td>Non-AC</td><td>Full Day</td><td><span class="pill red">occupied</span></td><td>Rahul P.</td></tr>
+              <tr><td class="mono">A4</td><td>Non-AC</td><td>Full Day</td><td><span class="pill green">available</span></td><td>—</td></tr>
+              <tr><td class="mono">B7</td><td>Non-AC</td><td>Morning</td><td><span class="pill red">occupied</span></td><td>Priyanshu P.</td></tr>
+              <tr><td class="mono">B8</td><td>Non-AC</td><td>Morning</td><td><span class="pill green">available</span></td><td>—</td></tr>
+              <tr><td class="mono">C1</td><td>AC Wing</td><td>Evening</td><td><span class="pill green">available</span></td><td>—</td></tr>
+              <tr><td class="mono">C2</td><td>AC Wing</td><td>Evening</td><td><span class="pill green">available</span></td><td>—</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <h3 style="margin-top:14px">Visual seat grid (as rendered in dash.html)</h3>
+        <div class="seat-grid">
+          <div class="seat occupied">A1</div><div class="seat free">A2</div>
+          <div class="seat occupied">A3</div><div class="seat free">A4</div>
+          <div class="seat blocked">A5</div><div class="seat blocked">A6</div>
+          <div class="seat free">B1</div><div class="seat free">B2</div>
+          <div class="seat pending">B3</div><div class="seat free">B4</div>
+          <div class="seat occupied">B7</div><div class="seat free">B8</div>
+          <div class="seat free">C1</div><div class="seat free">C2</div>
+        </div>
+        <div class="legend" style="margin-top:12px">
+          <div class="legend-item"><div class="legend-dot" style="background:#86efac"></div> Free</div>
+          <div class="legend-item"><div class="legend-dot" style="background:#fca5a5"></div> Occupied</div>
+          <div class="legend-item"><div class="legend-dot" style="background:#fde68a"></div> Pending</div>
+          <div class="legend-item"><div class="legend-dot" style="background:#cbd5e1"></div> Blocked</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="schema-header">
+          <div class="schema-icon" style="background:#fef3c7">🏷️</div>
+          <div>
+            <div class="schema-name">offers</div>
+            <div class="schema-desc">Promo codes per tenant. Validated client-side at checkout using the <code>min_order</code> threshold.</div>
+          </div>
+        </div>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>code</th><th>description</th><th>discount</th><th>min_order</th><th>active</th></tr></thead>
+            <tbody>
+              <tr><td class="mono">STUDYUP</td><td>₹100 off on Monthly plan</td><td>₹100</td><td>₹999</td><td><span class="pill green">✓</span></td></tr>
+              <tr><td class="mono">ANNUAL25</td><td>₹500 off on Annual Membership</td><td>₹500</td><td>₹8,999</td><td><span class="pill green">✓</span></td></tr>
+              <tr><td class="mono">WELCOME50</td><td>₹50 off first food order</td><td>₹50</td><td>₹199</td><td><span class="pill green">✓</span></td></tr>
+              <tr><td class="mono">FLAT10</td><td>10% off orders above ₹500</td><td>—%</td><td>₹500</td><td><span class="pill slate">off</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div style="margin-top:20px">
+          <div class="schema-header">
+            <div class="schema-icon" style="background:#fee2e2">📣</div>
+            <div>
+              <div class="schema-name">complaints</div>
+              <div class="schema-desc">Library-specific. Linked to customer + tenant. Used in dash.html Issues tab.</div>
+            </div>
+          </div>
+          <div class="tbl-wrap">
+            <table>
+              <thead><tr><th>customer</th><th>category</th><th>priority</th><th>subject</th><th>status</th></tr></thead>
+              <tbody>
+                <tr><td>Rahul Parihar</td><td>Facilities</td><td><span class="pill amber">Medium</span></td><td>AC not working in C wing</td><td><span class="pill blue">In Progress</span></td></tr>
+                <tr><td>Priyanshu Panwar</td><td>Cleanliness</td><td><span class="pill green">Low</span></td><td>Dustbin full near B row</td><td><span class="pill green">Resolved</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════
+       SECTION 3 — ENROLL.HTML FLOW
+  ══════════════════════════════════════════════════ -->
+  <div class="section" id="enrollment">
+    <h2>3 — enroll.html — Student Enrollment Flow</h2>
+    <div class="two-col">
+
+      <!-- left: step timeline -->
+      <div class="card">
+        <h3>Student Journey (12 steps)</h3>
+        <div class="steps" style="margin-top:12px">
+
+          <div class="step-row">
+            <div class="step-num" style="background:var(--teal)">1</div>
+            <div class="step-body">
+              <div class="step-title">Resolve tenant from URL slug</div>
+              <div class="step-desc">Reads <code>?store=study-point-library</code> from URL (or subdomain)</div>
+              <div class="step-reads">
+                <span class="tag read">READ tenants.slug</span>
+                <span class="tag read">READ tenants.sheet_id (legacy)</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="step-row">
+            <div class="step-num" style="background:var(--teal)">2</div>
+            <div class="step-body">
+              <div class="step-title">Load store config</div>
+              <div class="step-desc">Fetches branding, shift labels, field requirements, seat rules</div>
+              <div class="step-reads">
+                <span class="tag cfg">tenant_config: shopname</span>
+                <span class="tag cfg">shift1label / shift1time</span>
+                <span class="tag cfg">seat_capacity</span>
+                <span class="tag cfg">require_student_photo</span>
+                <span class="tag cfg">require_aadhar</span>
+                <span class="tag cfg">require_dob</span>
+                <span class="tag cfg">blocked_seats</span>
+                <span class="tag cfg">enroll_policy</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="step-row">
+            <div class="step-num" style="background:var(--teal)">3</div>
+            <div class="step-body">
+              <div class="step-title">Load plans and live seat availability</div>
+              <div class="step-desc">Fetches catalog_items (plans) + transactions/seats to compute which seats are taken per shift</div>
+              <div class="step-reads">
+                <span class="tag read">READ catalog_items WHERE item_type='plan'</span>
+                <span class="tag read">READ seats WHERE tenant_id=?</span>
+                <span class="tag read">READ transactions WHERE txn_type='enrollment' AND status IN ('Active','Pending')</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="step-row">
+            <div class="step-num" style="background:var(--teal)">4</div>
+            <div class="step-body">
+              <div class="step-title">Step 1 — Personal details form</div>
+              <div class="step-desc">Student fills their information. Fields shown/required depend on <code>tenant_config</code>.</div>
+              <div style="margin-top:8px; display:grid; grid-template-columns:1fr 1fr; gap:4px; font-size:11.5px">
+                <div>📝 Name <span style="color:red">*</span></div>
+                <div>📱 Phone (Indian format) <span style="color:red">*</span></div>
+                <div>📷 Photo (if config = yes)</div>
+                <div>👨 Father name (if config = yes)</div>
+                <div>🎂 DOB (if config = yes)</div>
+                <div>✉️ Email (if config = yes)</div>
+                <div>🪪 Aadhar (if config = optional)</div>
+                <div>🪪 Aadhar photo (if config = yes)</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="step-row">
+            <div class="step-num" style="background:var(--teal)">5</div>
+            <div class="step-body">
+              <div class="step-title">Step 2 — Choose shift</div>
+              <div class="step-desc">Shown only if <code>enable_shifts = yes</code> in config</div>
+              <div class="step-reads">
+                <span class="tag cfg">shift1label: Morning</span>
+                <span class="tag cfg">shift2label: Evening</span>
+                <span class="tag cfg">fulldaylabel: Full Day</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="step-row">
+            <div class="step-num" style="background:var(--teal)">6</div>
+            <div class="step-body">
+              <div class="step-title">Step 3 — Choose plan</div>
+              <div class="step-desc">Plans filtered by selected shift. Shows price, MRP (strikethrough), duration, add-ons.</div>
+              <div class="step-reads">
+                <span class="tag read">catalog_items WHERE item_type='plan' AND active=true</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="step-row">
+            <div class="step-num" style="background:var(--teal)">7</div>
+            <div class="step-body">
+              <div class="step-title">Step 4 — Pick a seat</div>
+              <div class="step-desc">Visual seat grid. Occupied = red, pending = yellow, blocked = grey, free = green.</div>
+              <div class="step-reads">
+                <span class="tag read">seats WHERE tenant_id = ? AND shift = ?</span>
+                <span class="tag cfg">blocked_seats (from config)</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="step-row">
+            <div class="step-num" style="background:var(--teal)">8</div>
+            <div class="step-body">
+              <div class="step-title">Validate all inputs</div>
+              <div class="step-desc">Client-side: phone regex, Aadhar 12-digit, age min 3 years, plan required, seat required if shift enabled</div>
+            </div>
+          </div>
+
+          <div class="step-row">
+            <div class="step-num" style="background:var(--amber)">9</div>
+            <div class="step-body">
+              <div class="step-title">Upload photos (if required)</div>
+              <div class="step-desc">Student photo + Aadhar photo uploaded to Cloudinary before submission</div>
+              <div class="step-writes">
+                <span class="tag ext">POST Cloudinary → returns photo_url</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="step-row">
+            <div class="step-num" style="background:var(--rose)">10</div>
+            <div class="step-body">
+              <div class="step-title">Submit enrollment</div>
+              <div class="step-desc">Creates customer record + enrollment transaction. Expiry auto-calculated: <code>start_date + duration_days</code></div>
+              <div class="step-writes">
+                <span class="tag write">INSERT customers (name, phone, email, metadata→KYC)</span>
+                <span class="tag write">INSERT transactions (ENR-xxx, txn_type='enrollment', status='Pending' or 'Active')</span>
+                <span class="tag write">INSERT transaction_items (plan name, qty=1, price snapshot)</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="step-row">
+            <div class="step-num" style="background:var(--purple)">11</div>
+            <div class="step-body">
+              <div class="step-title">Confirmation screen shown</div>
+              <div class="step-desc">Shows Member ID (ENR-xxx), seat number, expiry date, WhatsApp group link</div>
+            </div>
+          </div>
+
+          <div class="step-row">
+            <div class="step-num" style="background:var(--purple)">12</div>
+            <div class="step-body">
+              <div class="step-title">PIN approval (if require_approval = yes)</div>
+              <div class="step-desc">Shopkeeper enters PIN on student's phone → status flips Pending → Active</div>
+              <div class="step-writes">
+                <span class="tag write">UPDATE transactions SET status='Active'</span>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- right: reads/writes summary + form fields -->
+      <div>
+        <div class="card" style="margin-bottom:16px">
+          <h3>Data reads (page load)</h3>
+          <table style="font-size:12px;width:100%">
+            <thead><tr><th>Table</th><th>Fields read</th><th>Why</th></tr></thead>
+            <tbody>
+              <tr><td class="mono">tenants</td><td>slug, shop_name, brand_color, logo, min_order</td><td>Branding + identity</td></tr>
+              <tr><td class="mono">tenant_config</td><td>40+ keys (shifts, fields, seat rules)</td><td>Configurable form behaviour</td></tr>
+              <tr><td class="mono">catalog_items</td><td>name, price, mrp, duration_days, metadata</td><td>Plan picker</td></tr>
+              <tr><td class="mono">seats</td><td>label, shift, status, member_id</td><td>Live seat grid</td></tr>
+              <tr><td class="mono">transactions</td><td>seat, shift, status WHERE enrollment+active</td><td>Cross-check occupancy</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="card" style="margin-bottom:16px">
+          <h3>Data writes (on submit)</h3>
+          <table style="font-size:12px;width:100%">
+            <thead><tr><th>Table</th><th>Action</th><th>Key fields</th></tr></thead>
+            <tbody>
+              <tr>
+                <td class="mono">customers</td><td>INSERT</td>
+                <td>name, phone, email, profile_type='member', metadata→{father_name, dob, aadhar_last4, preparation, photo_url}</td>
+              </tr>
+              <tr>
+                <td class="mono">transactions</td><td>INSERT</td>
+                <td>ref=ENR-xxx, txn_type='enrollment', status=Pending/Active, seat, shift, valid_from, valid_until, total, metadata→{plan}</td>
+              </tr>
+              <tr>
+                <td class="mono">transaction_items</td><td>INSERT</td>
+                <td>item_id (plan), name, qty=1, price snapshot</td>
+              </tr>
+              <tr>
+                <td class="mono">seats</td><td>UPDATE status='pending'</td>
+                <td>label, member_id</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <h3>Expiry date calculation</h3>
+          <div style="font-size:12.5px; line-height:1.8">
+            <div><code>valid_from</code> = today (YYYY-MM-DD)</div>
+            <div><code>valid_until</code> = <code>valid_from + catalog_items.duration_days</code></div>
+            <div style="margin-top:10px; background:var(--code); border-radius:8px; padding:10px; font-family:monospace; font-size:11.5px">
+              Daily Pass (1d)       → expires tomorrow<br>
+              Monthly Standard (30d) → expires 2026-08-04<br>
+              3-Month Plan (90d)     → expires 2026-10-03<br>
+              Annual Membership (365d)→ expires 2027-07-05
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════
+       SECTION 4 — DASH.HTML FLOW
+  ══════════════════════════════════════════════════ -->
+  <div class="section" id="dashboard">
+    <h2>4 — dash.html — Shopkeeper Dashboard Flow</h2>
+
+    <!-- login flow -->
+    <div class="card" style="margin-bottom:16px">
+      <h3>Login &amp; session</h3>
+      <div class="flow" style="justify-content:flex-start; flex-wrap:wrap; gap:0">
+        <div class="flow-step">
+          <div class="flow-box dash" style="min-width:120px;font-size:12px">Enter 4-digit PIN</div>
+          <div class="flow-label">stored as sha-256 hash<br>in tenant_config</div>
+        </div>
+        <div class="flow-arrow"><span aria-hidden="true">→</span></div>
+        <div class="flow-step">
+          <div class="flow-box db" style="min-width:140px;font-size:12px">Supabase RPC<br>verify_pin(slug, pin)</div>
+          <div class="flow-label">returns session token (UUID)<br>stored in sessionStorage</div>
+        </div>
+        <div class="flow-arrow"><span aria-hidden="true">→</span></div>
+        <div class="flow-step">
+          <div class="flow-box dash" style="min-width:120px;font-size:12px">Load dashboard<br>data</div>
+          <div class="flow-label">config + members + seats<br>fetched in parallel</div>
+        </div>
+        <div class="flow-arrow"><span aria-hidden="true">→</span></div>
+        <div class="flow-step">
+          <div class="flow-box dash" style="min-width:120px;font-size:12px">Auto-poll<br>every 12s</div>
+          <div class="flow-label">new enrollment?<br>chime + flash banner</div>
+        </div>
+        <div class="flow-arrow"><span aria-hidden="true">→</span></div>
+        <div class="flow-step">
+          <div class="flow-box dash" style="min-width:120px;font-size:12px">Inactivity<br>timeout 15 min</div>
+          <div class="flow-label">sessionStorage cleared<br>re-login required</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- tabs -->
+    <div class="card-grid cols4" style="margin-bottom:16px">
+
+      <div class="card" style="border-top:3px solid var(--teal)">
+        <div style="font-weight:800; margin-bottom:8px">📋 Active Tab</div>
+        <div style="font-size:12px; color:var(--muted); margin-bottom:10px">Members list + pending approvals</div>
+        <div class="steps">
+
+          <div style="font-size:11.5px; margin-bottom:8px">
+            <strong>Reads:</strong>
+            <div class="step-reads" style="margin-top:4px">
+              <span class="tag read">transactions WHERE txn_type='enrollment'</span>
+              <span class="tag read">customers (name, phone, photo)</span>
+            </div>
+          </div>
+
+          <div style="font-size:11.5px">
+            <strong>Filters available:</strong>
+            <div class="chip-row">
+              <span class="chip" style="background:#f0fdfa;color:var(--teal)">All</span>
+              <span class="chip" style="background:#fef3c7;color:#92400e">Expiring</span>
+              <span class="chip" style="background:#fee2e2;color:#b91c1c">Expired</span>
+              <span class="chip" style="background:#eff6ff;color:#1d4ed8">Morning</span>
+              <span class="chip" style="background:#eff6ff;color:#1d4ed8">Evening</span>
+              <span class="chip" style="background:#f1f5f9;color:#475569">Full Day</span>
+            </div>
+          </div>
+
+          <div style="font-size:11.5px; margin-top:10px">
+            <strong>Actions (per member):</strong>
+            <table style="font-size:11px; margin-top:4px; width:100%">
+              <tr><td>✅ Approve</td><td class="mono" style="font-size:10px">UPDATE txn status='Active'</td></tr>
+              <tr><td>❌ Reject</td><td class="mono" style="font-size:10px">UPDATE txn status='Rejected'</td></tr>
+              <tr><td>🔄 Renew</td><td class="mono" style="font-size:10px">INSERT new enrollment txn</td></tr>
+              <tr><td>📅 Extend</td><td class="mono" style="font-size:10px">UPDATE valid_until</td></tr>
+              <tr><td>🪑 Reassign</td><td class="mono" style="font-size:10px">UPDATE seat, shift</td></tr>
+              <tr><td>🗑️ Delete</td><td class="mono" style="font-size:10px">UPDATE status='Deleted'</td></tr>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="border-top:3px solid var(--blue)">
+        <div style="font-weight:800; margin-bottom:8px">🪑 Seats Tab</div>
+        <div style="font-size:12px; color:var(--muted); margin-bottom:10px">Visual seat map + shift counters</div>
+        <div style="font-size:11.5px">
+          <strong>Reads:</strong>
+          <div class="step-reads" style="margin-top:4px">
+            <span class="tag read">seats WHERE tenant_id=?</span>
+            <span class="tag read">transactions: seat+shift of active enrollments</span>
+            <span class="tag cfg">blocked_seats</span>
+            <span class="tag cfg">seat_capacity</span>
+            <span class="tag cfg">seat_prefix</span>
+            <span class="tag cfg">seat_grid_cols</span>
+          </div>
+
+          <div style="margin-top:10px"><strong>Seat status logic:</strong></div>
+          <table style="font-size:11px; margin-top:4px; width:100%">
+            <tr><td><span class="pill green">free</span></td><td>No active/pending txn for this seat+shift</td></tr>
+            <tr><td><span class="pill red">occupied</span></td><td>Active enrollment with this seat</td></tr>
+            <tr><td><span class="pill amber">pending</span></td><td>Pending enrollment waiting approval</td></tr>
+            <tr><td><span class="pill slate">blocked</span></td><td>Listed in blocked_seats config</td></tr>
+          </table>
+
+          <div style="margin-top:10px"><strong>Click a seat → bottom sheet:</strong></div>
+          <div style="font-size:11px; color:var(--muted)">Member name, phone, plan, expiry, days left. Options: Call, WhatsApp, Reassign, Extend</div>
+        </div>
+      </div>
+
+      <div class="card" style="border-top:3px solid var(--amber)">
+        <div style="font-weight:800; margin-bottom:8px">📊 Insights Tab</div>
+        <div style="font-size:12px; color:var(--muted); margin-bottom:10px">Revenue &amp; member analytics</div>
+        <div style="font-size:11.5px">
+          <strong>Reads:</strong>
+          <div class="step-reads" style="margin-top:4px">
+            <span class="tag read">transactions: total, created_at, status</span>
+            <span class="tag read">customers: count by profile_type</span>
+          </div>
+          <div style="margin-top:8px; font-size:11px; color:var(--muted)">Shows: active members count, revenue this month, expiring soon (within 7 days), plan distribution chart, shift occupancy %</div>
+
+          <div style="margin-top:10px"><strong>Useful DB view:</strong></div>
+          <div style="background:var(--code); border-radius:6px; padding:8px; font-family:monospace; font-size:10.5px; margin-top:4px">
+            SELECT plan, count(*), sum(total)<br>
+            FROM transactions<br>
+            WHERE txn_type='enrollment'<br>
+            AND status='Active'<br>
+            GROUP BY plan
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="border-top:3px solid var(--rose)">
+        <div style="font-weight:800; margin-bottom:8px">⚙️ Settings Tab</div>
+        <div style="font-size:12px; color:var(--muted); margin-bottom:10px">Store config management</div>
+        <div style="font-size:11.5px">
+          <strong>Reads + Writes:</strong>
+          <div class="step-reads" style="margin-top:4px">
+            <span class="tag cfg">tenant_config (all keys)</span>
+          </div>
+          <div style="margin-top:8px">
+            <table style="font-size:11px; width:100%">
+              <tr><td>Maintenance mode</td><td class="mono">maintenance_mode = yes/no</td></tr>
+              <tr><td>Shift labels/times</td><td class="mono">shift1label, shift1time…</td></tr>
+              <tr><td>Lock a shift</td><td class="mono">locked_shifts</td></tr>
+              <tr><td>Block a seat</td><td class="mono">blocked_seats</td></tr>
+              <tr><td>Seat capacity</td><td class="mono">seat_capacity</td></tr>
+              <tr><td>Enable 24/7</td><td class="mono">open_24x7</td></tr>
+            </table>
+          </div>
+          <div style="margin-top:8px">
+            <strong>Write:</strong>
+            <span class="tag write">UPSERT tenant_config (key, value)</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- shopkeeper actions table -->
+    <div class="card">
+      <h3>All shopkeeper write actions (dash.html)</h3>
+      <div class="tbl-wrap">
+        <table>
+          <thead>
+            <tr><th>Action</th><th>Table</th><th>Operation</th><th>Fields changed</th><th>Triggers</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>✅ Approve member</td>
+              <td class="mono">transactions</td>
+              <td>UPDATE</td>
+              <td><code>status = 'Active'</code></td>
+              <td>seats.status → 'occupied' · WhatsApp welcome modal</td>
+            </tr>
+            <tr>
+              <td>❌ Reject member</td>
+              <td class="mono">transactions</td>
+              <td>UPDATE</td>
+              <td><code>status = 'Rejected'</code></td>
+              <td>seats.status → 'available' · Full reload</td>
+            </tr>
+            <tr>
+              <td>🔄 Renew enrollment</td>
+              <td class="mono">transactions + transaction_items</td>
+              <td>INSERT new row</td>
+              <td>New ENR-xxx, new valid_from / valid_until, plan chosen</td>
+              <td>Previous enrollment stays; new one is Active</td>
+            </tr>
+            <tr>
+              <td>📅 Extend expiry</td>
+              <td class="mono">transactions</td>
+              <td>UPDATE</td>
+              <td><code>valid_until = new date</code></td>
+              <td>Days-left badge refreshes in UI</td>
+            </tr>
+            <tr>
+              <td>🪑 Reassign seat</td>
+              <td class="mono">transactions + seats</td>
+              <td>UPDATE both</td>
+              <td><code>seat, shift</code> on txn · old seat → available · new seat → occupied</td>
+              <td>Seat grid redraws</td>
+            </tr>
+            <tr>
+              <td>🗑️ Delete member</td>
+              <td class="mono">transactions</td>
+              <td>UPDATE</td>
+              <td><code>status = 'Deleted'</code></td>
+              <td>seats.status → 'available' · Member moves to archive view</td>
+            </tr>
+            <tr>
+              <td>⚙️ Update config</td>
+              <td class="mono">tenant_config</td>
+              <td>UPSERT</td>
+              <td><code>value</code> for any key</td>
+              <td>enroll.html picks up changes on next page load (no cache)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════
+       SECTION 5 — TABLE RELATIONSHIPS
+  ══════════════════════════════════════════════════ -->
+  <div class="section" id="relationships">
+    <h2>5 — Table Relationships</h2>
+    <div class="card">
+      <div style="font-family:monospace; font-size:12.5px; line-height:2.2; overflow-x:auto">
+
+        <div><span style="color:var(--teal); font-weight:800">tenants</span> (id) ←──────────────────────── every other table via tenant_id (RLS enforced)</div>
+
+        <div style="margin-left:24px">
+          ├── <span style="color:var(--purple); font-weight:700">tenant_config</span>  (tenant_id, key, value)
+          <span style="color:var(--muted); font-size:11px"> ← 40+ config keys per store</span>
+        </div>
+
+        <div style="margin-left:24px">
+          ├── <span style="color:var(--purple); font-weight:700">tenant_modules</span> (tenant_id, module, settings)
+          <span style="color:var(--muted); font-size:11px"> ← food_ordering | library | gym | seats…</span>
+        </div>
+
+        <div style="margin-left:24px">
+          ├── <span style="color:var(--amber); font-weight:700">catalog_items</span>  (id, tenant_id, item_type, price, duration_days)
+          <span style="color:var(--muted); font-size:11px"> ← 'product' or 'plan' or 'service'</span>
+        </div>
+
+        <div style="margin-left:24px">
+          ├── <span style="color:var(--blue); font-weight:700">customers</span>       (id, tenant_id, phone, profile_type, metadata)
+          <span style="color:var(--muted); font-size:11px"> ← 'guest' (food) or 'member' (library/gym)</span>
+        </div>
+
+        <div style="margin-left:24px">
+          │     └── <span style="color:var(--rose); font-weight:700">transactions</span>  (id, tenant_id, customer_id→customers.id, txn_type, status, valid_until)
+          <span style="color:var(--muted); font-size:11px"> ← 'order' or 'enrollment'</span>
+        </div>
+
+        <div style="margin-left:64px">
+          └── <span style="color:var(--rose); font-weight:700">transaction_items</span> (txn_id→transactions.id, item_id→catalog_items.id, name, qty, price)
+          <span style="color:var(--muted); font-size:11px"> ← price snapshot</span>
+        </div>
+
+        <div style="margin-left:24px">
+          ├── <span style="color:var(--teal); font-weight:700">seats</span>           (id, tenant_id, label, shift, status, member_id→customers.id)
+          <span style="color:var(--muted); font-size:11px"> ← physical seat map</span>
+        </div>
+
+        <div style="margin-left:24px">
+          ├── <span style="color:var(--slate); font-weight:700">offers</span>          (id, tenant_id, code, discount, min_order, active)
+        </div>
+
+        <div style="margin-left:24px">
+          └── <span style="color:var(--slate); font-weight:700">complaints</span>      (id, tenant_id, customer_id, category, status)
+        </div>
+
+      </div>
+
+      <div class="note" style="margin-top:20px">
+        🔐 <strong>RLS pattern:</strong> Browser calls <code>supabase.rpc('set_tenant', {slug: 'study-point-library'})</code> once on page load.
+        Every subsequent query is automatically filtered to that tenant by the Postgres policy <code>tenant_id = current_tenant_id()</code>.
+        A student can never see another store's members, seats, or config — enforced at the DB layer, not the app layer.
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════
+       SECTION 6 — CONFIG KEY REFERENCE
+  ══════════════════════════════════════════════════ -->
+  <div class="section" id="configuration">
+    <h2>6 — Config Key Reference (tenant_config)</h2>
+    <div class="card">
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>key</th><th>example value</th><th>used in</th><th>what it controls</th></tr></thead>
+          <tbody>
+            <tr style="background:#f0fdfa"><td class="mono">shopname</td><td>The Study Point Library</td><td><span class="pill teal">enroll</span> <span class="pill blue">dash</span></td><td>Header title, page title</td></tr>
+            <tr><td class="mono">brand_color</td><td>#0f766e</td><td><span class="pill teal">enroll</span></td><td>Button/accent colour</td></tr>
+            <tr style="background:#f0fdfa"><td class="mono">enable_shifts</td><td>yes</td><td><span class="pill teal">enroll</span> <span class="pill blue">dash</span></td><td>Show shift selector in Step 2</td></tr>
+            <tr><td class="mono">shift1label</td><td>Morning</td><td><span class="pill teal">enroll</span> <span class="pill blue">dash</span></td><td>Shift 1 display name</td></tr>
+            <tr style="background:#f0fdfa"><td class="mono">shift1time</td><td>6:00 AM – 2:00 PM</td><td><span class="pill teal">enroll</span></td><td>Shift 1 time range shown to student</td></tr>
+            <tr><td class="mono">shift2label</td><td>Evening</td><td><span class="pill teal">enroll</span> <span class="pill blue">dash</span></td><td>Shift 2 display name</td></tr>
+            <tr style="background:#f0fdfa"><td class="mono">shift2time</td><td>2:00 PM – 10:00 PM</td><td><span class="pill teal">enroll</span></td><td>Shift 2 time range</td></tr>
+            <tr><td class="mono">enable_fullday</td><td>yes</td><td><span class="pill teal">enroll</span></td><td>Show "Full Day" shift option</td></tr>
+            <tr style="background:#f0fdfa"><td class="mono">fulldaylabel</td><td>Full Day</td><td><span class="pill teal">enroll</span> <span class="pill blue">dash</span></td><td>Full Day option label</td></tr>
+            <tr><td class="mono">seat_capacity</td><td>40</td><td><span class="pill teal">enroll</span> <span class="pill blue">dash</span></td><td>Total seats in the library</td></tr>
+            <tr style="background:#f0fdfa"><td class="mono">seat_prefix</td><td>S</td><td><span class="pill teal">enroll</span> <span class="pill blue">dash</span></td><td>Seat label prefix (S1, S2… or A1, B1…)</td></tr>
+            <tr><td class="mono">seat_grid_cols</td><td>5</td><td><span class="pill blue">dash</span></td><td>Columns in seat grid view</td></tr>
+            <tr style="background:#f0fdfa"><td class="mono">blocked_seats</td><td>A5,A6,C4-MORNING</td><td><span class="pill teal">enroll</span> <span class="pill blue">dash</span></td><td>Seats hidden from booking (blocked physically)</td></tr>
+            <tr><td class="mono">locked_shifts</td><td>S2</td><td><span class="pill teal">enroll</span></td><td>Shifts that cannot be booked online</td></tr>
+            <tr style="background:#f0fdfa"><td class="mono">require_student_photo</td><td>no</td><td><span class="pill teal">enroll</span></td><td>Show photo upload in form</td></tr>
+            <tr><td class="mono">require_father_name</td><td>yes</td><td><span class="pill teal">enroll</span></td><td>Show father name field</td></tr>
+            <tr style="background:#f0fdfa"><td class="mono">require_dob</td><td>no</td><td><span class="pill teal">enroll</span></td><td>Show date of birth field</td></tr>
+            <tr><td class="mono">require_email</td><td>optional</td><td><span class="pill teal">enroll</span></td><td>Email field: required / optional / hidden</td></tr>
+            <tr style="background:#f0fdfa"><td class="mono">require_aadhar</td><td>optional</td><td><span class="pill teal">enroll</span></td><td>Aadhar field: required / optional / hidden</td></tr>
+            <tr><td class="mono">require_approval</td><td>false</td><td><span class="pill teal">enroll</span> <span class="pill blue">dash</span></td><td>PIN step after submit (false → instant Active)</td></tr>
+            <tr style="background:#f0fdfa"><td class="mono">maintenance_mode</td><td>no</td><td><span class="pill teal">enroll</span></td><td>Show "closed" screen instead of form</td></tr>
+            <tr><td class="mono">open_24x7</td><td>yes</td><td><span class="pill teal">enroll</span></td><td>Override business_hours display</td></tr>
+            <tr style="background:#f0fdfa"><td class="mono">enroll_policy</td><td>Walk in any time · Pay first month…</td><td><span class="pill teal">enroll</span></td><td>Policy text shown on enrollment page</td></tr>
+            <tr><td class="mono">library_pass_mode</td><td>no</td><td><span class="pill teal">enroll</span></td><td>Show optional library-pass add-on step</td></tr>
+            <tr style="background:#f0fdfa"><td class="mono">whatsapp_group_link</td><td>https://chat.whatsapp.com/…</td><td><span class="pill teal">enroll</span></td><td>Link shown on confirmation screen</td></tr>
+            <tr><td class="mono">google_review_link</td><td>https://maps.app.goo.gl/…</td><td><span class="pill teal">enroll</span> <span class="pill blue">dash</span></td><td>Rate-us button destination</td></tr>
+            <tr style="background:#f0fdfa"><td class="mono">show_seats_left</td><td>yes</td><td><span class="pill teal">enroll</span></td><td>Show "X seats remaining" chip on page</td></tr>
+            <tr><td class="mono">telegram_bot_token</td><td>REPLACE_BOT_TOKEN</td><td>Edge Fn</td><td>Telegram alert on new enrollment</td></tr>
+            <tr style="background:#f0fdfa"><td class="mono">push_secret</td><td>REPLACE_PUSH_SECRET</td><td>Edge Fn</td><td>HMAC key for web push relay</td></tr>
+            <tr><td class="mono">dashboard_pin_hash</td><td>sha256(1234)</td><td><span class="pill blue">dash</span></td><td>Hashed PIN for shopkeeper login</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════
+       SECTION 7 — WHAT CHANGES IN MIGRATION
+  ══════════════════════════════════════════════════ -->
+  <div class="section" id="migration">
+    <h2>7 — Migration: Google Sheets → Supabase</h2>
+    <div class="card">
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>Current (Google Sheets)</th><th>After migration (Supabase)</th><th>Files affected</th></tr></thead>
+          <tbody>
+            <tr>
+              <td>JSONP <code>gviz/tq</code> for all reads</td>
+              <td><code>supabase.from('catalog_items').select()</code></td>
+              <td>enroll.html, dash.html</td>
+            </tr>
+            <tr>
+              <td><code>img.src = SCRIPT_URL+'?action=newMember'</code></td>
+              <td><code>supabase.from('transactions').insert()</code></td>
+              <td>enroll.html</td>
+            </tr>
+            <tr>
+              <td><code>parseSheetRows(r)</code> JSON parser</td>
+              <td>No parser — Supabase returns clean JSON</td>
+              <td>enroll.html, dash.html</td>
+            </tr>
+            <tr>
+              <td>One Apps Script per tenant (manual deploy)</td>
+              <td>Zero per-tenant deployments (shared Edge Functions)</td>
+              <td>scripts/store-apps-script.js</td>
+            </tr>
+            <tr>
+              <td>Config tab (key-value in Google Sheet)</td>
+              <td><code>tenant_config</code> table with <code>select * where tenant_id=?</code></td>
+              <td>enroll.html, dash.html</td>
+            </tr>
+            <tr>
+              <td>Members tab (15+ columns)</td>
+              <td><code>customers</code> + <code>transactions</code> + <code>seats</code></td>
+              <td>dash.html</td>
+            </tr>
+            <tr>
+              <td>Poll Members tab every 12s via gviz</td>
+              <td><code>supabase.channel().on('postgres_changes')</code> realtime</td>
+              <td>dash.html</td>
+            </tr>
+            <tr>
+              <td>PIN stored in Script Properties</td>
+              <td>SHA-256 hash in <code>tenant_config.dashboard_pin_hash</code></td>
+              <td>dash.html</td>
+            </tr>
+            <tr>
+              <td>Seat availability: scan Members sheet</td>
+              <td><code>seats</code> table + join with <code>transactions</code></td>
+              <td>enroll.html, dash.html</td>
+            </tr>
+            <tr>
+              <td>Expiry: text field in Members sheet</td>
+              <td><code>transactions.valid_until</code> (timestamptz) — math in SQL</td>
+              <td>dash.html (days_left via view)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div style="text-align:center; color:var(--muted); font-size:11px; padding:20px 0; border-top:1px solid var(--border); margin-top:20px">
+    StorePro · docs/database/data-flow.html · Schema: docs/archive/supabase-schema.sql · Generated 2026-07-05
+  </div>
+
+</main>
+</body>
+</html>

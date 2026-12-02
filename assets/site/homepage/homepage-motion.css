@@ -1,0 +1,83 @@
+/* Motion is opt-in enhancement. Base content is always visible. */
+.bars i { transform-origin: center bottom; }
+.button > span[aria-hidden], .nav-cta > span, .business-list a > span {
+  display: inline-block;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-motion="full"] { scroll-behavior: smooth; }
+
+  :root[data-motion="full"],
+  :root[data-motion="full"] :is(body, .site-header, .product-frame, .product-top,
+    .product-layout, .product-side, .product-side b, .mock-stats > div, .mock-chart,
+    .mock-seats, .mock-bottom, .bars i, .avatar, .trust, .feature, .feature-icon,
+    .how-section, .final-cta) {
+    transition: background-color var(--motion-theme) ease,
+      color var(--motion-theme) ease, border-color var(--motion-theme) ease;
+  }
+
+  :root[data-motion="full"] :is(.button, .nav-cta, .theme-toggle, .menu-toggle) {
+    transition: transform var(--motion-interaction) var(--motion-ease),
+      box-shadow var(--motion-interaction) ease,
+      background-color var(--motion-theme) ease,
+      border-color var(--motion-interaction) ease,
+      color var(--motion-theme) ease;
+  }
+
+  :root[data-motion="full"] :is(.nav nav a, .business-list a, .text-link, .feature a) {
+    transition: color var(--motion-interaction) ease,
+      background-color var(--motion-interaction) ease,
+      text-underline-offset var(--motion-interaction) ease;
+  }
+
+  :root[data-motion="full"] :is(.button > span[aria-hidden], .nav-cta > span,
+    .business-list a > span) {
+    transition: transform var(--motion-interaction) var(--motion-ease);
+  }
+
+  :root[data-motion="full"] :is(.button, .nav-cta, .theme-toggle, .menu-toggle):active {
+    transform: translateY(1px);
+  }
+
+  :root[data-motion="full"] :is(.button, .nav-cta, .business-list a):focus-visible > span[aria-hidden] {
+    transform: translateX(2px);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    :root[data-motion="full"] :is(.button, .nav-cta):hover {
+      transform: translateY(-2px);
+      box-shadow: 0 5px 14px var(--shadow);
+    }
+    :root[data-motion="full"] :is(.button, .nav-cta):active {
+      transform: translateY(1px);
+      box-shadow: none;
+    }
+    :root[data-motion="full"] :is(.button, .nav-cta, .business-list a):hover > span[aria-hidden] {
+      transform: translateX(3px);
+    }
+    :root[data-motion="full"] .button.outline:hover > span[aria-hidden] {
+      transform: translateY(3px);
+    }
+    :root[data-motion="full"] :is(.text-link, .feature a):hover {
+      text-underline-offset: .35em;
+    }
+  }
+}
+
+/* CSS responds immediately while JS cancels any active Web Animations. */
+@media (prefers-reduced-motion: reduce) {
+  :root { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+@media print {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+    opacity: 1 !important;
+  }
+}

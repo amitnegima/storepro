@@ -19,7 +19,7 @@ function refreshEnrollmentSeats_() {
     }
     gviz(SHEET_ID, 'Members', function(memberResponse) {
       if (memberResponse && memberResponse.table) members = parseRows(memberResponse);
-      renderShiftCounter();
+      if (typeof renderShiftCounter === 'function') renderShiftCounter();
       renderShifts();
       renderSeatMap();
       recomputeTotal();

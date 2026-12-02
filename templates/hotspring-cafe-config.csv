@@ -1,11 +1,20 @@
 Key,Value
 ShopName,HotSpring Hot Pizza Cafe
+ShopNameHindi,हॉटस्प्रिंग हॉट पिज़्ज़ा कैफ़े
 ShopType,Cafe
+Type,Cafe
+Tagline,A taste of perfection
 Phone,919548578080
 Phone2,
 WhatsApp,919548578080
+Email,
 Address,"Near PRESHA Institute, Dang Dang, Near HNB Birla Campus, Srinagar, Uttarakhand 246174"
 City,Srinagar
+State,Uttarakhand
+Pincode,246174
+ShopLat,30.2206
+ShopLng,78.7805
+MapLink,
 UPI,
 Currency,₹
 DashboardPIN,1234
@@ -20,16 +29,60 @@ MinOrder,150
 Rating,4.5
 RatingCount,84
 Timing,11:00-22:00
+Open24x7,no
 StoreOpen,yes
 NotificationLanguage,en
 OrderScript,
 PushRelayURL,https://storepro-push.storepro.workers.dev
 PushSecret,REPLACE_WITH_PUSH_SECRET_FROM_SCRIPT_PROPERTIES
 Slug,hotspring-cafe-srinagar
+HomePage,yes
+About,"HotSpring Hot Pizza Cafe is the campus favourite near HNB Garhwal University in Srinagar Uttarakhand. Fresh Indo-Chinese, hot Tibetan thukpas, hand-rolled momos and stuffed paratha rolls — all made-to-order, all priced for students."
+AboutShort,Campus-favourite cafe near HNB Garhwal University · fresh Indo-Chinese, momos & rolls.
+YearOpen,2022
+Stat1Label,Live since
+Stat1Value,2022
+Stat2Label,Menu items
+Stat2Value,30+
+Stat3Label,Google rating
+Stat3Value,4.5★
+Chip1,Fresh hot food
+Chip2,Wallet-friendly
+Chip3,Half / full plates
+Chip4,UPI accepted
+Chip5,Quick takeaway
+Chip6,Veg + Non-veg
 DailySpecial,Chicken Thukpa
 DailySpecialPrice,120
 DailySpecialDesc,Hearty Tibetan-style noodle soup with chicken — best comfort bowl on the menu
-DailySpecialImage,
+DailySpecialImage,https://images.unsplash.com/photo-1547592180-85f173990554?w=900
+HoursMon,11:00-22:00
+HoursTue,11:00-22:00
+HoursWed,11:00-22:00
+HoursThu,11:00-22:00
+HoursFri,11:00-22:00
+HoursSat,11:00-22:00
+HoursSun,11:00-22:00
+HowItWorks1,Browse the menu · Half + full plates clearly priced
+HowItWorks2,Tap to order · UPI or pay-on-pickup
+HowItWorks3,Hot fresh food · Quick takeaway from the counter
+QualityPromise,Made-to-order · Always hot · Fresh every day
 SearchHint,Search momos noodles rolls thukpa...
 Website,
-Email,
+Review1Name,Rohit S.
+Review1Stars,5
+Review1Text,Best chicken thukpa in Srinagar — student-friendly prices and the momos are huge.
+Review1Date,via Google
+Review2Name,Anjali Kandari
+Review2Stars,5
+Review2Text,Quick service even during lunch rush. Half-roll portions are perfect for a snack break between classes.
+Review2Date,via Google
+Review3Name,Pankaj Bisht
+Review3Stars,4
+Review3Text,Solid go-to for evening snacks. Singapuri noodles and chilli paneer are my regulars.
+Review3Date,via Google
+Gallery1,https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=900
+Gallery2,https://images.unsplash.com/photo-1585032226651-759b368d7246?w=900
+Gallery3,https://images.unsplash.com/photo-1626700051175-6818013e1d4f?w=900
+RateUsURL,
+GoogleMapsURL,

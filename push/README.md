@@ -24,7 +24,7 @@ node generate-vapid.js
 ```
 
 Copy the two outputs somewhere safe:
-- **Public key** (base64url) — goes into `dashboard-v2.js`
+- **Public key** (base64url) — goes into `assets/retail/dashboard/dashboard-v2.js`
 - **Private JWK** (JSON) — goes into Cloudflare as a secret
 
 ### Step 2. Deploy the Worker
@@ -59,14 +59,14 @@ You'll get a URL like `https://storepro-push.YOUR-SUBDOMAIN.workers.dev`. Save i
 
 ### Step 3. Wire the dashboard
 
-Open `dashboard-v2.js`. Near the top, fill in the two constants:
+Open `assets/retail/dashboard/dashboard-v2.js`. Near the top, fill in the two constants:
 
 ```js
 var PUSH_RELAY_URL  = "https://storepro-push.YOUR-SUBDOMAIN.workers.dev";
 var VAPID_PUBLIC_KEY = "BPaste_the_public_key_from_step_1";
 ```
 
-Bump the cache version (e.g. `?v=16`) in `dashboard-v2.html`'s `<script src="dashboard-v2.js?v=...">` line, and deploy.
+Bump the cache version (e.g. `?v=16`) in `dashboard-v2.html`'s `<script src="assets/retail/dashboard/dashboard-v2.js?v=...">` line, and deploy.
 
 > **Alternative — per-tenant config:** if you'd rather not edit the JS, leave both constants empty and add `VapidPublicKey` and `PushRelayURL` rows to each store's Config tab instead. The dashboard reads those as fallbacks.
 
@@ -128,4 +128,4 @@ For nearly any realistic StorePro deployment, cost = **₹0/month**.
 
 ## Removing it
 
-Set `PUSH_RELAY_URL = ""` in dashboard-v2.js. The toggle will hide and shopkeepers fall back to in-page alerts (still loud, just dashboard-must-be-open). No data migration needed.
+Set `PUSH_RELAY_URL = ""` in assets/retail/dashboard/dashboard-v2.js. The toggle will hide and shopkeepers fall back to in-page alerts (still loud, just dashboard-must-be-open). No data migration needed.

@@ -1,0 +1,38 @@
+/* Shared visual tokens for the public website. */
+:root {
+  --font-body: "Inter", "Segoe UI", system-ui, sans-serif;
+  --font-heading: "Inter", "Segoe UI", system-ui, sans-serif;
+  --background: #ffffff;
+  --surface: #f8f9fc;
+  --text: #172234;
+  --muted: #5f6b80;
+  --border: #e1e6ee;
+  --control-border: #c5d0dc;
+  --accent: #204ff5;
+  --accent-hover: #123cdb;
+  --on-accent: #ffffff;
+  --accent-soft: #edf2ff;
+  --focus: #204ff5;
+  --cta-background: #153dac;
+  --cta-text: #ffffff;
+  --cta-accent: #cbd9ff;
+  --shadow: #1834600d;
+}
+
+:root[data-theme="dark"] {
+  --background: #192335;
+  --surface: #111827;
+  --text: #edf2fa;
+  --muted: #b5c1d2;
+  --border: #343f55;
+  --control-border: #61718b;
+  --accent: #9ab3ff;
+  --accent-hover: #b5c8ff;
+  --on-accent: #111827;
+  --accent-soft: #253960;
+  --focus: #9ab3ff;
+  --cta-background: #243a71;
+  --cta-text: #f2fbf9;
+  --cta-accent: #c9d6ff;
+  --shadow: #00000033;
+}

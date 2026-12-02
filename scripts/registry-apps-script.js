@@ -548,14 +548,14 @@ function showRegistryDiagnostic_() {
   var ui = SpreadsheetApp.getUi();
   var props = PropertiesService.getScriptProperties();
   var pushSecret = props.getProperty('PUSH_SECRET') || '';
-  var adminPwd = props.getProperty('ADMIN_PASSWORD') || '';
+  var adminPwd = getAdminToken_();
   var tplId = getTemplateSheetId_();
   var hasTpl = tplId && tplId.indexOf('PUT_') < 0 && tplId.length > 20;
   var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('Stores');
   var storeCount = sheet ? Math.max(0, sheet.getLastRow() - 1) : 0;
   var msg = '';
   msg += 'Master PUSH_SECRET:    ' + (pushSecret ? '✅ set (' + pushSecret.length + ' chars)' : '❌ MISSING — push will fail') + '\n';
-  msg += 'ADMIN_PASSWORD:        ' + (adminPwd    ? '✅ set'                                : '❌ MISSING — admin endpoints disabled') + '\n';
+  msg += 'Admin password:        ' + (adminPwd    ? '✅ set'                                : '❌ MISSING — admin endpoints disabled') + '\n';
   msg += 'TEMPLATE_SHEET_ID:     ' + (hasTpl      ? '✅ ' + tplId.slice(0, 12) + '…'         : '— not set (will scaffold from scratch)') + '\n';
   msg += 'Stores in registry:    ' + storeCount + '\n';
   ui.alert('Registry Diagnostic', msg, ui.ButtonSet.OK);
@@ -570,8 +570,7 @@ function doGet(e) {
 
   // ─── Public actions (no auth — required by signup + admin login) ───
   if (action === 'verifyAdmin') {
-    var ok2 = verifyAdminPassword_(p.pwd || '');
-    return jsonOut_(ok2 ? { ok: true, token: getAdminToken_() } : { ok: false });
+    return jsonOut_(verifyAdminPassword_(p.pwd));
   }
   if (action === 'checkSlug') {
     return jsonOut_({ available: isSlugAvailable(p.slug || '') });
@@ -585,11 +584,13 @@ function doGet(e) {
 
   // ─── Admin-only actions (require token) ───
   if (!requireAdminToken_(p)) return forbidden_();
-  if (action === 'addStoreRow') { addStoreRow(p); return ok('Store added'); }
+  if (action === 'addStoreRow') { return jsonOut_(addStoreRow(p)); }
   if (action === 'updateStoreRow' && p.row) { updateStoreRow(p); return ok('Store updated'); }
   if (action === 'updateRegistry' && p.row && p.column) { updateRegistryCell(parseInt(p.row), p.column, p.value || ''); return ok('Cell updated'); }
   if (action === 'migrateSchema') { return jsonOut_(migrateSchema()); }
-  if (action === 'recalcHealth')  { return jsonOut_(recalcHealth()); }
+  if (action === 'recalcHealth')  { return jsonOut_(recalcHealth(p.slug)); }
+  if (action === 'recalcHealthForStore') { return jsonOut_(p.slug ? recalcHealth(p.slug) : { error: 'missing_slug' }); }
+  if (action === 'adminLibraryRevenue') { return jsonOut_(getAdminLibraryRevenue_()); }
   if (action === 'cloudinaryUsage') { return jsonOut_(getCloudinaryUsage_()); }
 
   return ok('StorePro Registry API active');
@@ -602,8 +603,7 @@ function doPost(e) {
 
     // Public
     if (data.action === 'verifyAdmin') {
-      var ok2 = verifyAdminPassword_(data.pwd || '');
-      return jsonOut_(ok2 ? { ok: true, token: getAdminToken_() } : { ok: false });
+      return jsonOut_(verifyAdminPassword_(data.pwd));
     }
     if (data.action === 'checkSlug') {
       return jsonOut_({ available: isSlugAvailable(data.slug || '') });
@@ -617,11 +617,13 @@ function doPost(e) {
 
     // Admin-only
     if (!requireAdminToken_(data)) return forbidden_();
-    if (data.action === 'addStoreRow')    { addStoreRow(data); return ok('Store added'); }
+    if (data.action === 'addStoreRow')    { return jsonOut_(addStoreRow(data)); }
     if (data.action === 'updateStoreRow') { updateStoreRow(data); return ok('Store updated'); }
     if (data.action === 'updateRegistry') { updateRegistryCell(parseInt(data.row), data.column, data.value || ''); return ok('Cell updated'); }
     if (data.action === 'migrateSchema')  { return jsonOut_(migrateSchema()); }
-    if (data.action === 'recalcHealth')   { return jsonOut_(recalcHealth()); }
+    if (data.action === 'recalcHealth')   { return jsonOut_(recalcHealth(data.slug)); }
+    if (data.action === 'recalcHealthForStore') { return jsonOut_(data.slug ? recalcHealth(data.slug) : { error: 'missing_slug' }); }
+    if (data.action === 'adminLibraryRevenue') { return jsonOut_(getAdminLibraryRevenue_()); }
     if (data.action === 'cloudinaryUsage'){ return jsonOut_(getCloudinaryUsage_()); }
     return ok('Unknown action');
   } catch (err) { return ok('Error: ' + err); }
@@ -629,7 +631,7 @@ function doPost(e) {
 
 function ok(msg) { return ContentService.createTextOutput(msg); }
 function jsonOut_(obj) { return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON); }
-function forbidden_()  { return jsonOut_({ error: 'forbidden', hint: 'admin token missing or invalid; set ADMIN_PASSWORD in Script Properties and log in via admin.html' }); }
+function forbidden_()  { return jsonOut_({ error: 'forbidden', hint: 'admin token missing or invalid; set ADMIN_PASSWORD_V2 in Script Properties and log in via admin.html' }); }
 
 // ═══ CLOUDINARY USAGE PROXY ═══
 // Cloudinary admin API requires API_KEY + API_SECRET. Browsers must never see the secret,
@@ -670,26 +672,25 @@ function getCloudinaryUsage_() {
 }
 
 // ═══ ADMIN AUTH ═══
-// ADMIN_PASSWORD lives in Script Properties (Project Settings → Script Properties).
-// admin.html sends it via verifyAdmin; on success we hand back the password as the
-// bearer token (simple shared-secret model — no session expiry server-side).
-// Mutating endpoints check the token on every call.
-//
-// To set: Apps Script editor → ⚙ Project Settings → Script Properties → +Add
-//   key=ADMIN_PASSWORD, value=<a long random string>
-// Until set, ALL admin actions are refused (fail-closed by design).
+// Set ADMIN_PASSWORD_V2 in Project Settings → Script Properties. Existing
+// deployments use ADMIN_PASSWORD until the new key is added. An empty value
+// for the new key disables admin access. Protected actions check the current
+// password on every call because it also serves as the bearer token.
 function getAdminToken_() {
-  try { return PropertiesService.getScriptProperties().getProperty('ADMIN_PASSWORD') || ''; }
-  catch (e) { return ''; }
+  try {
+    var props = PropertiesService.getScriptProperties();
+    var password = props.getProperty('ADMIN_PASSWORD_V2');
+    return password === null ? (props.getProperty('ADMIN_PASSWORD') || '') : password;
+  } catch (e) { return ''; }
 }
 function verifyAdminPassword_(pwd) {
   var stored = getAdminToken_();
   if (!stored) {
-    Logger.log('[Admin] ⚠️ ADMIN_PASSWORD not set in Script Properties — admin endpoints disabled.');
-    return false;
+    Logger.log('[Admin] No active admin password in Script Properties.');
+    return { ok: false };
   }
-  // Constant-time compare to avoid timing leak on the (rare) brute-force attempt.
-  return constantTimeEquals_(String(pwd || ''), stored);
+  // Return the value this request checked in case the property changes during sign-in.
+  return constantTimeEquals_(String(pwd || ''), stored) ? { ok: true, token: stored } : { ok: false };
 }
 function requireAdminToken_(p) {
   var stored = getAdminToken_();
@@ -705,18 +706,55 @@ function constantTimeEquals_(a, b) {
 
 // ═══ ADMIN: ADD STORE ROW ═══
 function addStoreRow(p) {
-  var ss = SpreadsheetApp.getActiveSpreadsheet();
-  var sheet = getOrCreateStoresTab(ss);
-  var headers = getHeaders(sheet);
-  var row = [];
-  headers.forEach(function(h) {
-    var key = h.toLowerCase().replace(/\s+/g, '');
-    var val = findParam(p, key) || '';
-    row.push(val);
-  });
-  sheet.appendRow(row);
-  var lastRow = sheet.getLastRow();
-  sheet.getRange(lastRow, 1, 1, headers.length).setBackground('#e8faed');
+  p = p || {};
+  var shopName = String(findParam(p, 'shopname') || '').trim();
+  var slug = String(findParam(p, 'slug') || '').trim();
+  var sheetId = String(findParam(p, 'sheetid') || '').trim();
+  if (!shopName || slug.length > 40 || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) || !/^[a-zA-Z0-9_-]+$/.test(sheetId)) {
+    return { ok: false, error: 'invalid_store' };
+  }
+
+  var lock;
+  try {
+    lock = LockService.getScriptLock();
+    if (!lock.tryLock(5000)) return { ok: false, error: 'registry_busy' };
+  } catch (err) {
+    return { ok: false, error: 'registry_busy' };
+  }
+
+  try {
+    var sheet = getOrCreateStoresTab(SpreadsheetApp.getActiveSpreadsheet());
+    var keys = getHeaders(sheet).map(function(header) { return header.toLowerCase().replace(/\s+/g, ''); });
+    var slugColumn = keys.indexOf('slug') + 1;
+    if (!slugColumn || keys.indexOf('shopname') < 0 || keys.indexOf('sheetid') < 0) {
+      return { ok: false, error: 'registry_write_failed' };
+    }
+
+    var lastRow = sheet.getLastRow();
+    if (lastRow > 1) {
+      var existing = sheet.getRange(2, slugColumn, lastRow - 1, 1).getValues();
+      var duplicate = existing.some(function(row) { return String(row[0]).trim().toLowerCase() === slug; });
+      if (duplicate) return { ok: false, error: 'duplicate_slug' };
+    }
+
+    var required = { slug: slug, shopname: shopName, sheetid: sheetId };
+    var row = keys.map(function(key) {
+      var value = Object.prototype.hasOwnProperty.call(required, key) ? required[key] : findParam(p, key);
+      if (value == null) return '';
+      // Sheets interprets a leading equals sign as a formula when appending a row.
+      return typeof value === 'string' && value.charAt(0) === '=' ? "'" + value : value;
+    });
+    sheet.appendRow(row);
+    SpreadsheetApp.flush();
+
+    // A formatting issue should not turn a committed append into a failed save.
+    try { sheet.getRange(sheet.getLastRow(), 1, 1, keys.length).setBackground('#e8faed'); } catch (err) {}
+    return { ok: true, slug: slug };
+  } catch (err) {
+    return { ok: false, error: 'registry_write_failed' };
+  } finally {
+    lock.releaseLock();
+  }
 }
 
 // ═══ ADMIN: UPDATE STORE ROW ═══
@@ -1350,7 +1388,7 @@ function migrateSchema() {
 // ═══ ADMIN: REFRESH COMPUTED HEALTH METRICS FROM EACH STORE'S SHEET ═══
 // Reads Orders tab from every tenant sheet and writes back: LastOrderAt, TotalOrders, TotalRevenue, Rating, ReviewCount.
 // Run manually from editor, or attach a daily time-driven trigger.
-function recalcHealth() {
+function recalcHealth(targetSlug) {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   var sheet = ss.getSheetByName('Stores');
   if (!sheet) return { error: 'No Stores tab found' };
@@ -1362,7 +1400,15 @@ function recalcHealth() {
   if (sheetIdCol === undefined) return { error: 'No SheetID column' };
 
   var updated = 0, failed = 0;
+  var target = String(targetSlug || '').trim().toLowerCase();
+  if (target) {
+    if (headerMap.slug === undefined) return { error: 'missing_slug_column', updated: 0, failed: 0 };
+    var matches = data.slice(1).filter(function(row) { return String(row[headerMap.slug] || '').trim().toLowerCase() === target; }).length;
+    if (!matches) return { error: 'tenant_not_found', updated: 0, failed: 0 };
+    if (matches > 1) return { error: 'duplicate_registry', updated: 0, failed: 0 };
+  }
   for (var r = 1; r < data.length; r++) {
+    if (target && (headerMap.slug === undefined || String(data[r][headerMap.slug] || '').trim().toLowerCase() !== target)) continue;
     var sid = String(data[r][sheetIdCol] || '').trim();
     if (!sid) continue;
     try {
@@ -1423,6 +1469,131 @@ function computeOrderStats(ordersSheet) {
     rating: rating,
     reviewCount: reviewCount
   };
+}
+
+// Admin-only library revenue. Return aggregates, never member rows, and do not
+// write financial details into the directory-readable master registry.
+function adminRevenueDay_(value) {
+  if (value == null || value === '') return '';
+  var raw;
+  if (Object.prototype.toString.call(value) === '[object Date]') {
+    if (isNaN(value.getTime())) return '';
+    raw = Utilities.formatDate(value, 'Asia/Kolkata', 'yyyy-MM-dd');
+  } else {
+    raw = String(value).trim();
+  }
+  var match = raw.match(/^(\d{4})-(\d{1,2})-(\d{1,2})(?:$|[T\s])/);
+  var dmy = raw.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})(?:$|\s)/);
+  if (!match && !dmy) return '';
+  var y = +(match ? match[1] : dmy[3]);
+  var m = +(match ? match[2] : dmy[2]);
+  var d = +(match ? match[3] : dmy[1]);
+  var date = new Date(Date.UTC(y, m - 1, d));
+  if (date.getUTCFullYear() !== y || date.getUTCMonth() !== m - 1 || date.getUTCDate() !== d) return '';
+  return date.toISOString().slice(0, 10);
+}
+
+function adminRevenuePaise_(value) {
+  if (value == null || String(value).trim() === '') return 0;
+  var text = String(value).trim().replace(/[₹,\s]/g, '');
+  if (!/^-?(?:\d+(?:\.\d*)?|\.\d+)$/.test(text)) return null;
+  var amount = Number(text);
+  return isFinite(amount) ? Math.round(amount * 100) : null;
+}
+
+function adminRevenueHeaders_(row) {
+  var result = {};
+  (row || []).forEach(function(h, i) { var key = String(h || '').toLowerCase().replace(/\s+/g, ''); if (key) result[key] = i; });
+  return result;
+}
+
+function calculateAdminLibraryRevenue_(memberData, historyData, slug, today) {
+  var day = adminRevenueDay_(today);
+  if (!day) return { error: 'invalid_date' };
+  var p = day.split('-').map(Number), y = p[0], month = p[1] - 1;
+  var start = new Date(Date.UTC(y, month + (p[2] >= 26 ? 0 : -1), 26));
+  var end = new Date(Date.UTC(start.getUTCFullYear(), start.getUTCMonth() + 1, 25));
+  var previousEnd = new Date(start.getTime() - 86400000).toISOString().slice(0, 10);
+  var startDay = start.toISOString().slice(0, 10), endDay = end.toISOString().slice(0, 10);
+  var mh = adminRevenueHeaders_(memberData && memberData[0]);
+  if (mh.startdate === undefined || mh.totalpaid === undefined || mh.status === undefined) return { error: 'members_schema' };
+  var paid = 0, discount = 0, count = 0, currentComplete = true;
+  (memberData || []).slice(1).forEach(function(row) {
+    var status = String(row[mh.status] || '').trim().toLowerCase();
+    if (status !== 'active' && status !== 'pending') return;
+    var date = adminRevenueDay_(row[mh.startdate]);
+    if (!date) { currentComplete = false; return; }
+    if (date < startDay || date > endDay) return;
+    var amount = adminRevenuePaise_(row[mh.totalpaid]);
+    var disc = mh.discount === undefined ? null : adminRevenuePaise_(row[mh.discount]);
+    if (amount === null || disc === null) { currentComplete = false; return; }
+    paid += amount; discount += disc; count++;
+  });
+  var current = { start: startDay, end: endDay, received: paid / 100, discount: discount / 100, members: count, complete: currentComplete && mh.discount !== undefined };
+  var history = { available: false, complete: false, received: null, cycles: 0, lastCycleReceived: null };
+  var hh = adminRevenueHeaders_(historyData && historyData[0]);
+  if (historyData && hh.cyclestart !== undefined && hh.cycleend !== undefined && hh.revenue !== undefined) {
+    history.available = true;
+    history.complete = true;
+    var seen = {}, periods = [], historyPaise = 0;
+    historyData.slice(1).forEach(function(row) {
+      if (!row.some(function(v) { return v != null && String(v).trim() !== ''; })) return;
+      var from = adminRevenueDay_(row[hh.cyclestart]), to = adminRevenueDay_(row[hh.cycleend]);
+      if (!from || !to || from > to) { history.complete = false; return; }
+      if (/^study-point(?:-library)?$/i.test(String(slug || '').trim()) && to === '2026-06-25') return;
+      if (to >= startDay) return; // Current and future cycles are never counted twice.
+      var amount = adminRevenuePaise_(row[hh.revenue]);
+      var key = from + ':' + to;
+      if (amount === null) { history.complete = false; return; }
+      if (seen[key] !== undefined) {
+        if (seen[key] !== amount) history.complete = false;
+        return;
+      }
+      seen[key] = amount; historyPaise += amount; history.cycles++;
+      periods.push({ start: from, end: to });
+      if (to === previousEnd) history.lastCycleReceived = amount / 100;
+    });
+    periods.sort(function(a,b) { return a.start.localeCompare(b.start); });
+    for (var i = 1; i < periods.length; i++) {
+      if (periods[i].start <= periods[i - 1].end) history.complete = false;
+    }
+    history.received = historyPaise / 100;
+  }
+  return { current: current, history: history };
+}
+
+function getAdminLibraryRevenue_() {
+  var registry = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('Stores');
+  if (!registry) return { error: 'registry_unavailable' };
+  var rows = registry.getDataRange().getValues(), headers = adminRevenueHeaders_(rows[0]);
+  if (headers.slug === undefined || headers.sheetid === undefined || headers.shoptype === undefined) return { error: 'registry_schema' };
+  var libraries = [], sheetCounts = {}, slugCounts = {};
+  rows.slice(1).forEach(function(row) {
+    if (String(row[headers.shoptype] || '').trim().toLowerCase() !== 'libraryv2') return;
+    var slug = String(row[headers.slug] || '').trim().toLowerCase();
+    var id = String(row[headers.sheetid] || '').trim();
+    if (!slug) return;
+    libraries.push({ slug: slug, id: id });
+    if (id) sheetCounts[id] = (sheetCounts[id] || 0) + 1;
+    slugCounts[slug] = (slugCounts[slug] || 0) + 1;
+  });
+  var today = Utilities.formatDate(new Date(), 'Asia/Kolkata', 'yyyy-MM-dd');
+  var results = libraries.map(function(lib) {
+    if (!lib.id) return { slug: lib.slug, ok: false, reason: 'missing_sheet' };
+    if (sheetCounts[lib.id] > 1 || slugCounts[lib.slug] > 1) return { slug: lib.slug, ok: false, reason: 'duplicate_registry' };
+    try {
+      var tenant = SpreadsheetApp.openById(lib.id);
+      var members = tenant.getSheetByName('Members');
+      var history = tenant.getSheetByName('Revenue_History');
+      if (!members) return { slug: lib.slug, ok: false, reason: 'missing_members' };
+      var summary = calculateAdminLibraryRevenue_(members.getDataRange().getValues(), history ? history.getDataRange().getValues() : null, lib.slug, today);
+      if (summary.error) return { slug: lib.slug, ok: false, reason: summary.error };
+      return { slug: lib.slug, ok: true, summary: summary };
+    } catch (err) {
+      return { slug: lib.slug, ok: false, reason: 'sheet_unavailable' };
+    }
+  });
+  return { ok: true, asOf: today, libraries: results };
 }
 
 function writeIfPresent(sheet, rowNum, headerMap, key, value) {

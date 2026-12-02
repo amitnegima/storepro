@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48">
+  <mask id="letter-knockout" maskUnits="userSpaceOnUse" x="0" y="0" width="48" height="48">
+    <rect width="48" height="48" fill="#ffffff"/>
+    <path fill="none" stroke="#000000" stroke-width="5" stroke-linecap="round"
+      d="M31.5 17.5 C31.5 14.4 28.4 12.5 24 12.5 C19.6 12.5 16.5 14.7 16.5 17.8 C16.5 21 19.4 22.7 24 24 C28.6 25.3 31.5 27.1 31.5 30.3 C31.5 33.4 28.4 35.5 24 35.5 C19.6 35.5 16.5 33.4 16.5 30.4"/>
+  </mask>
+  <rect width="48" height="48" rx="11" fill="#000000" mask="url(#letter-knockout)"/>
+</svg>

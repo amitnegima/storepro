@@ -1,0 +1,496 @@
+body.shop-meat {
+  --BG: #ebded0;
+  --W: #f8eddf;
+  --Rbg: #edd6d6;
+  --Rlt: #cb9ea4;
+  --T1: #302027;
+  --T2: #523e43;
+  --T3: #644d52;
+  --T4: #715860;
+  --LINE: #cbb0a5;
+  --meat-control: #896570;
+  --meat-wine: var(--meat-deep);
+  --meat-wine-raised: #5b1b1c;
+  --meat-on-wine: #fff1df;
+  --meat-muted-on-wine: #f0cfc5;
+  --meat-dark-rule: #a96e66;
+  --meat-field: #fcf1e4;
+  --meat-edge: 8px;
+  --meat-shell: min(1248px, calc(100% - clamp(48px, 8vw, 112px)));
+  --meat-display: "DM Serif Display", Georgia, serif;
+  --brand: var(--R);
+  background: var(--meat-wine);
+  overflow-x: clip;
+}
+body.shop-meat::before { content: none; }
+.shop-meat [hidden] { display: none !important; }
+.shop-meat .hdr { max-width: none; border: 0; border-bottom: 1px solid #f5ccd037; background: var(--meat-wine); box-shadow: none; }
+.shop-meat .hdr-top {
+  width: var(--meat-shell);
+  min-height: 66px;
+  margin: 0 auto;
+  padding: 8px 0;
+  gap: 12px;
+  color: var(--meat-on-wine);
+}
+.shop-meat .hdr-info { min-width: 0; }
+.shop-meat .hdr-name, .shop-meat .hdr-sub { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.shop-meat .hdr-name { font-size: 16px; letter-spacing: -.025em; }
+.shop-meat .hdr-sub { color: var(--meat-muted-on-wine); opacity: 1; }
+.shop-meat .hdr-top .tenant-logo { margin-right: 0 !important; border-radius: var(--meat-edge) !important; }
+.shop-meat .hdr-back, .shop-meat .hdr-cart, .shop-meat .meat-lang {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: auto;
+  min-width: 44px;
+  height: 44px;
+  padding-inline: 12px;
+  border: 1px solid #ebc1c84d;
+  border-radius: var(--meat-edge);
+  background: transparent;
+  color: var(--meat-on-wine);
+  font: 700 13px var(--F);
+  text-decoration: none;
+  cursor: pointer;
+}
+.shop-meat .hdr-back { gap: 8px; }
+.shop-meat .hdr-back span:first-child { font: 500 1.25rem/1 var(--F); }
+.shop-meat .meat-cart-toggle { padding-inline: 17px; gap: 7px; border-color: #c78292; background: var(--R); color: #fff; }
+.shop-meat .badge { position: static; min-width: 19px; min-height: 19px; background: var(--meat-on-wine); color: var(--R); }
+.shop-meat .hdr-back:hover, .shop-meat .meat-lang:hover, .shop-meat .meat-track:hover { background: var(--meat-wine-raised); }
+.shop-meat :is(.hdr,.drawer-hdr,.trk-hdr) :focus-visible { outline-color: var(--meat-on-wine); }
+
+.shop-meat .hdr-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: stretch;
+  gap: 0;
+  width: 100%;
+  max-width: none;
+  min-height: 460px;
+  margin: 0;
+  border-radius: 0;
+  background: var(--meat-wine);
+}
+.shop-meat .hdr-hero::before, .shop-meat .hdr-hero::after { content: none; }
+.shop-meat .hdr-hero-in {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  grid-area: 1 / 1;
+  align-self: end;
+  justify-self: center;
+  width: var(--meat-shell);
+  padding: 40px 0 clamp(34px, 5vw, 74px);
+}
+.meat-hero-label { color: var(--meat-muted-on-wine); font-size: .72rem; font-weight: 750; letter-spacing: .09em; text-transform: uppercase; }
+.shop-meat .hdr-hero-name {
+  margin-block: 10px 13px;
+  max-width: 11ch;
+  font: 400 clamp(3.5rem, 8vw, 7.6rem)/.84 var(--meat-display);
+  letter-spacing: -.042em;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+.shop-meat .hdr-hero-tag { max-width: min(40ch, 48%); color: var(--meat-on-wine); font: 500 clamp(.88rem, 1.4vw, 1.04rem)/1.55 var(--F); opacity: 1; }
+.shop-meat .hdr-hero-badges { margin-top: 17px; }
+.shop-meat .hdr-hero-badges:empty { display: none; }
+.shop-meat .hero-badge { min-height: 27px; padding: 5px 8px; border-color: #fff6; border-radius: var(--meat-edge); background: #27131a9c; color: var(--meat-on-wine); backdrop-filter: none; }
+.meat-browse {
+  display: inline-flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 46px;
+  margin-top: 22px;
+  padding: 9px 17px;
+  border-radius: var(--meat-edge);
+  background: var(--meat-on-wine);
+  color: var(--meat-wine);
+  font: 750 .83rem var(--F);
+  text-decoration: none;
+}
+.meat-browse:hover { text-decoration: underline; }
+.shop-meat .meat-browse:focus-visible { outline-color: #fff; }
+.meat-hero-art { position: relative; grid-area: 1 / 1; align-self: stretch; min-height: 0; margin: 0; background: var(--meat-wine-raised); isolation: isolate; }
+.meat-hero-art::after { position: absolute; z-index: 1; inset: 0; background: linear-gradient(90deg, #2f0e0fed 3%, #2f0e0fc4 31%, #2f0e0f48 64%, transparent 86%); content: ""; pointer-events: none; }
+.meat-hero-art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 60%; }
+.meat-hero-art figcaption { position: absolute; z-index: 2; inset: auto clamp(12px, 2.6vw, 40px) 12px auto; padding: 5px 8px; border-radius: var(--meat-edge); background: #29131ce8; color: var(--meat-on-wine); font: 550 .69rem var(--F); }
+.meat-story-frames, .meat-story-frame { position: absolute; inset: 0; overflow: hidden; }
+.meat-story-frame { background: var(--meat-wine-raised); }
+.meat-story-frame img {
+  transform: translate3d(0, var(--shot-y, 0%), 0) scale(var(--shot-scale, 1));
+}
+.meat-story-frame-cut { background: linear-gradient(102deg, #601c1e 14%, #bd7369 59%, #f0cab5); }
+.meat-story-frame-cut img {
+  inset: 6% 2% 10% 39%;
+  width: 59%;
+  height: 84%;
+  object-fit: contain;
+  object-position: center;
+  filter: drop-shadow(0 14px 17px #45182460);
+  transform: translate3d(0, var(--tray-y, 0%), 0) rotate(var(--tray-tilt, -3deg)) scale(var(--shot-scale, 1));
+}
+
+.meat-story.is-enhanced { margin: 0; }
+.shop-meat .meat-story.is-enhanced .hdr-hero {
+  grid-template-rows: minmax(0,1fr) auto;
+}
+.meat-story.is-meat-pinned::after { content: ""; display: block; height: clamp(330px, 62svh, 575px); }
+.shop-meat .meat-story.is-meat-pinned .hdr-hero { position: sticky; top: var(--meat-pin-top); }
+.meat-story-dock {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
+  align-items: center;
+  gap: 14px;
+  padding: 14px max(24px, calc((100% - 1248px) / 2));
+  border-block: 1px solid #fff3;
+  background: var(--meat-wine);
+}
+.meat-story-copy { min-width: 0; }
+.meat-story-copy h2 { margin-bottom: 3px; color: #fffaf8; font: 400 1.45rem/1.1 var(--meat-display); }
+.meat-story-copy p { min-height: 2lh; color: #f2dbdf; font: 500 .82rem/1.4 var(--F); }
+.meat-story-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.meat-story-steps button {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 47px;
+  min-width: 0;
+  padding: 5px 12px;
+  border: 0;
+  border-inline-start: 1px solid #fff4;
+  background: transparent;
+  color: var(--meat-muted-on-wine);
+  text-align: left;
+  font: 700 .73rem/1.2 var(--F);
+  cursor: pointer;
+}
+.meat-story-steps button img { flex: none; width: 33px; height: 33px; border-radius: var(--meat-edge); background: #d5a3a4; object-fit: cover; }
+.meat-story-steps button[aria-current="step"] { background: var(--meat-wine-raised); color: var(--meat-on-wine); }
+.meat-story-steps button[aria-current="step"]::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 2px;
+  border-radius: 999px;
+  background: currentColor;
+  opacity: .45;
+  transform: scaleX(var(--story-completion, 1));
+  transform-origin: left;
+}
+.meat-story-steps button:hover { background: var(--meat-wine-raised); }
+.shop-meat .meat-story-steps button:focus-visible { outline-color: #fff; }
+
+.shop-meat .banner, .meat-catalogue, .shop-meat .ft { width: var(--meat-shell); max-width: none; margin-inline: auto; }
+.shop-meat .banner { width: 100%; flex-wrap: wrap; margin-top: 14px; padding: 8px 9px 8px 14px; border: 1px solid #b77972; border-radius: var(--meat-edge); background: var(--meat-wine-raised); color: var(--meat-on-wine); }
+.shop-meat .banner-btn { height: 44px; border-radius: var(--meat-edge); background: var(--Rbg); color: var(--R); text-decoration: none; }
+.shop-meat .banner-btn.b-green { background: #e4f3e8; color: #165d3b; }
+.meat-catalogue { margin-top: clamp(29px, 6vw, 78px); scroll-margin-top: 86px; }
+.meat-catalogue-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.meat-catalogue-head h2 { color: var(--meat-on-wine); font: 400 clamp(2.65rem, 6vw, 5rem)/.95 var(--meat-display); letter-spacing: -.045em; }
+.meat-catalogue-head p { color: var(--meat-muted-on-wine); font: 650 .81rem var(--F); }
+.meat-catalogue-tools { display: flex; gap: 10px; align-items: stretch; margin-top: 18px; }
+.shop-meat .srch, .shop-meat .tbar { max-width: none; margin: 0; padding: 0; background: transparent; }
+.shop-meat .srch { flex: 1; min-width: 0; border: 0; }
+.shop-meat .srch-box::before {
+  content: ""; position: absolute; inset: 16px auto auto 16px; width: 14px; height: 14px; border: 2px solid var(--R); border-radius: 50%; transform: none;
+}
+.shop-meat .srch-box::after { content: ""; position: absolute; inset: 29px auto auto 28px; width: 6px; height: 2px; transform: rotate(45deg); background: var(--R); pointer-events: none; }
+.shop-meat .srch-input { height: 50px; border: 1px solid var(--meat-control); border-radius: var(--meat-edge); background: var(--meat-field); text-overflow: ellipsis; }
+.shop-meat .srch-input::-webkit-search-cancel-button { display: none; }
+.shop-meat .srch-x { width: 34px; height: 34px; color: var(--T1); }
+.shop-meat .tbar { position: static; min-width: 202px; gap: 12px; padding: 7px 13px; border: 1px solid var(--meat-control); border-radius: var(--meat-edge); background: var(--W); }
+.shop-meat .tbar-info { cursor: pointer; color: var(--T1); }
+.shop-meat .tbar-hint { color: var(--T3); }
+.shop-meat .sw input { display: block; position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.shop-meat .sw :is(.sw-track,.sw-dot) { pointer-events: none; }
+.shop-meat .sw:focus-within { outline: 3px solid var(--R); outline-offset: 3px; }
+.meat-category-nav { display: flex; gap: 7px 18px; flex-wrap: wrap; margin-top: 11px; border-bottom: 1px solid var(--meat-dark-rule); }
+.meat-category-nav button { min-height: 46px; padding: 7px 6px; border: 0; border-bottom: 3px solid transparent; background: transparent; color: var(--meat-muted-on-wine); font: 720 .89rem var(--F); cursor: pointer; }
+.meat-category-nav button[aria-pressed="true"] { border-bottom-color: #f2a093; color: var(--meat-on-wine); }
+.meat-category-nav button[aria-pressed="false"]:hover { border-bottom-color: var(--meat-dark-rule); color: var(--meat-on-wine); }
+body.shop-meat .meat-category-nav button:focus-visible { outline-color: var(--meat-on-wine); outline-offset: -3px; }
+.shop-meat .pnote { max-width: none; margin-top: 13px; border: 1px solid #c79c53; border-radius: var(--meat-edge); }
+
+.shop-meat .list { max-width: none; min-height: 160px; padding: 0 0 40px; border: 0; }
+.meat-product-group { margin-top: clamp(24px, 4vw, 48px); }
+.shop-meat .sec-title { display: flex; align-items: baseline; gap: 9px; margin-bottom: 15px; padding: 0; color: var(--meat-on-wine); font: 400 clamp(1.65rem, 3.4vw, 2.5rem)/1.05 var(--meat-display); letter-spacing: -.025em; text-transform: none; }
+.shop-meat .sec-title span { flex: none; color: var(--meat-muted-on-wine); font: 700 .76rem var(--F); }
+.shop-meat .sec-title::after { align-self: center; background: var(--meat-dark-rule); }
+.meat-product-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; align-items: stretch; }
+.shop-meat .item {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  margin: 0;
+  border: 1px solid var(--LINE);
+  border-radius: var(--meat-edge);
+  box-shadow: none;
+  background: var(--W);
+}
+.shop-meat .item:active { transform: none; }
+.meat-item-art { position: relative; display: grid; place-items: center; min-height: 105px; aspect-ratio: 1.68; margin: 0; overflow: hidden; background: linear-gradient(142deg, #e8caca, #d8aaa9); color: #6f2c3d; }
+.meat-item-art svg { fill: none; stroke: currentColor; stroke-width: 1.2; opacity: .7; }
+.meat-item-art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.shop-meat .item-main { display: block; min-width: 0; padding: 17px 17px 13px; }
+.shop-meat .item-name { color: var(--T1); font: 400 clamp(1.34rem, 2vw, 1.65rem)/1.08 var(--meat-display); letter-spacing: -.025em; }
+.shop-meat .item-tags { flex-wrap: wrap; }
+.shop-meat .tag-def { border: 1px solid #b4878e; border-radius: 2px; background: transparent; color: #663240; }
+.meat-card-actions { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin: auto 17px 0; padding: 12px 0; border-top: 1px solid var(--LINE); }
+.meat-card-price { min-width: 0; }
+.shop-meat .item-price { font-size: clamp(1rem, 2.1vw, 1.3rem); }
+.shop-meat .item-askprice { color: var(--R); font-size: .73rem; text-align: left; }
+.meat-choose {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 6px 11px;
+  border: 0;
+  border-radius: var(--meat-edge);
+  background: var(--R);
+  color: #fff;
+  font: 750 .78rem/1.2 var(--F);
+  cursor: pointer;
+}
+.meat-choose:hover { background: var(--meat-wine-raised); }
+.meat-sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); }
+.meat-picker {
+  position: fixed;
+  inset: 0;
+  width: min(100% - 32px, 560px);
+  max-height: calc(100dvh - 34px);
+  margin: auto;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid #e5cfc3;
+  border-radius: 20px;
+  background: #fff8ef;
+  color: var(--T1);
+  box-shadow: 0 22px 70px #29131c55;
+}
+.meat-picker::backdrop { background: #250c10a6; backdrop-filter: blur(2px); }
+.meat-picker-panel { display: flex; flex-direction: column; max-height: inherit; min-height: 0; }
+.meat-picker-head { display: flex; flex: none; align-items: center; gap: 13px; padding: 19px 20px; border-bottom: 1px solid #e5cfc3; background: #f8ebe0; color: var(--T1); }
+.meat-picker-heading { flex: 1; min-width: 0; }
+.meat-picker-photo { flex: none; width: 56px; height: 56px; border-radius: 10px; object-fit: cover; }
+.meat-picker-head h2 { font: 750 clamp(1.13rem, 3vw, 1.52rem)/1.2 var(--F); letter-spacing: -.026em; overflow-wrap: anywhere; }
+#meatPickerCategory { margin-bottom: 4px; color: var(--R); font: 800 .7rem var(--F); letter-spacing: .07em; text-transform: uppercase; }
+.meat-picker-hindi { margin-top: 5px; color: var(--T3); font: 550 .82rem var(--FH); }
+.meat-picker-close { flex: none; align-self: flex-start; width: 44px; height: 44px; border: 1px solid #dbc1b7; border-radius: 50%; background: #fff8ef; color: var(--meat-wine); font-size: 1rem; cursor: pointer; }
+.meat-picker-close:hover { background: var(--Rbg); border-color: var(--meat-control); }
+.meat-picker-body { min-height: 0; padding: 20px; overflow: auto; overscroll-behavior: contain; }
+.meat-picker .qty-wrap { min-width: 0; margin: 0; border: 0; gap: 14px; }
+.meat-picker-label { margin: 0 0 10px; font: 750 .9rem var(--F); }
+body.shop-meat:has(.meat-picker[open]) { overflow: hidden; }
+.shop-meat :is(.qp, .qty-custom input, .qu-btn) { height: 44px; }
+.shop-meat :is(.qp,.qty-custom input,.qty-unit-toggle,.estimate,.neg-row,.neg-input-wrap,.add-btn) { border-radius: var(--meat-edge); }
+.meat-picker .qty-presets { gap: 7px; }
+.meat-picker .qp { min-width: 0; background: #fffaf4; }
+.meat-picker .qp.on { background: #f7ded7; color: var(--R); box-shadow: inset 0 0 0 1px var(--R); }
+.meat-picker .qp:hover { border-color: var(--R); }
+.meat-picker .qty-custom { gap: 8px; flex-wrap: wrap; }
+.shop-meat .qty-custom-label { flex-basis: 100%; max-width: none; font-size: .78rem; font-weight: 700; white-space: normal; }
+.meat-picker .qu-btn { min-width: 38px; }
+.shop-meat .qty-custom input, .shop-meat .qty-unit-toggle { border-color: var(--meat-control); }
+.shop-meat .qty-custom input, .shop-meat .neg-input, .shop-meat .neg-input-wrap { background: var(--meat-field); }
+.meat-picker-footer { flex: none; display: grid; grid-template-columns: minmax(0, 1fr) minmax(148px, .72fr); gap: 14px; align-items: center; padding: 12px 20px; border-top: 1px solid #e5cfc3; background: #f8ebe0; }
+.meat-picker .estimate { margin: 0; padding: 4px 0; border: 0; background: transparent; text-align: left; font-size: .82rem; }
+.meat-picker .estimate b { font-size: .94rem; }
+.meat-picker .estimate.muted { font-style: normal; }
+.meat-offer { margin-top: 16px; padding: 0 11px; border: 1px solid #e5cfc3; border-radius: var(--meat-edge); background: #fffaf4; }
+.meat-offer summary { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; color: var(--T2); font: 650 .8rem var(--F); cursor: pointer; list-style: none; }
+.meat-offer summary::-webkit-details-marker { display: none; }
+.meat-offer summary::after { content: ""; width: 6px; height: 6px; margin-right: 3px; border: solid var(--R); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.meat-offer[open] summary::after { transform: rotate(225deg); }
+.shop-meat .neg-row { gap: 7px; margin-bottom: 8px; padding: 8px; }
+.shop-meat .neg-label-s { margin: 0; }
+.shop-meat .neg-input { width: 66px; }
+.shop-meat .add-btn { min-height: 46px; height: auto; margin: 0; border: 1px solid var(--R); background: var(--R); color: #fff; }
+.shop-meat .add-btn:hover { filter: brightness(.92); }
+.shop-meat .list .empty { margin-top: 22px; padding: 36px 20px; border: 1px solid var(--LINE); border-radius: var(--meat-edge); background: var(--W); }
+.shop-meat .list .empty p { margin-top: 7px; color: var(--T3); }
+
+.shop-meat .ft { width: 100%; padding: 22px max(24px, calc((100% - 1248px) / 2)) calc(75px + env(safe-area-inset-bottom)); border: 0; border-top: 1px solid var(--meat-dark-rule); background: #2d090a; }
+.shop-meat .ft-card { padding-inline: 0; text-align: left; border: 0; border-radius: 0; background: transparent; }
+.shop-meat .ft-name { color: var(--meat-on-wine); }
+.shop-meat .ft-addr { color: var(--meat-muted-on-wine); }
+.shop-meat .ft-line { width: 100%; height: 1px; background: #f5ccd037; }
+.shop-meat .ft-pw { text-align: left; }
+.shop-meat .ft-contacts { flex-flow: row wrap; justify-content: flex-start; }
+.shop-meat .ft-c:is(.c-email,.c-web) { background: var(--Rbg); color: var(--R); }
+.shop-meat .ft-c { border-radius: var(--meat-edge); }
+.shop-meat .ft-pw, .shop-meat .ft-pw b { color: var(--meat-muted-on-wine); }
+.shop-meat .storefront-state { background: radial-gradient(ellipse at 50% 5%, #f1d7dd, transparent 64%), var(--BG); color: var(--T1); }
+.shop-meat .storefront-state-card { border-color: var(--Rlt); background: var(--W); }
+.shop-meat .storefront-state-card p { color: var(--T2); }
+.shop-meat .storefront-state-actions :is(a,button) { border-color: var(--meat-control); background: var(--meat-field); color: var(--R); }
+.shop-meat .storefront-state-actions :is(a,button):first-child { border-color: var(--R); background: var(--R); color: #fff; }
+.shop-meat .cbar-inner { max-width: 560px; padding: 0 12px calc(11px + env(safe-area-inset-bottom)); }
+.shop-meat .cbar:not(.show) { visibility: hidden; }
+.shop-meat .drawer:not(.open) { opacity: 0; pointer-events: none; }
+.shop-meat .cbar-card { width: 100%; min-height: 59px; border: 0; border-radius: var(--meat-edge); font-family: var(--F); }
+.shop-meat .cbar-cta, .shop-meat .cbar-n { border-radius: var(--meat-edge); white-space: nowrap; }
+.shop-meat.meat-cart-open { overflow: hidden; }
+.shop-meat .overlay { background: #2b142681; }
+.shop-meat .drawer { border: 1px solid var(--LINE); max-height: min(90dvh, 860px); overflow: hidden; }
+.shop-meat .drawer-hdr { min-height: 59px; padding: 9px 18px; border-color: var(--meat-wine-raised); background: var(--meat-wine); color: var(--meat-on-wine); }
+.shop-meat .drawer-title { font: 700 1.13rem/1.2 var(--F); letter-spacing: -.025em; }
+.shop-meat .drawer-close { width: 44px; height: 44px; border-radius: var(--meat-edge); background: var(--meat-wine-raised); color: var(--meat-on-wine); }
+.shop-meat .drawer-knob { background: var(--meat-control); }
+.shop-meat .drawer-body { min-height: 0; padding: 15px 18px; overscroll-behavior: contain; }
+.shop-meat .drawer-ft { padding-inline: 18px; }
+.shop-meat .co-input, .shop-meat .co-textarea, .shop-meat .co-note-input { border-color: var(--meat-control); background: var(--meat-field); }
+.shop-meat .co-label { display: block; }
+.shop-meat .df-btn { min-height: 46px; white-space: normal; }
+.shop-meat :is(.co-input,.co-textarea,.co-note-input,.co-items,.co-mode-btn,.co-dt-chip,.co-gps,.df-btn,.ci,.trk-btn,.trk-input) { border-radius: var(--meat-edge); }
+.shop-meat .trk-sheet, .shop-meat .ios-guide { background: var(--W); }
+.shop-meat .trk-hdr { border-color: var(--meat-wine-raised); background: var(--meat-wine); }
+.shop-meat .trk-hdr h2 { color: var(--meat-on-wine); }
+.shop-meat .trk-hdr .trk-close { border-color: #ebc1c84d; background: var(--meat-wine-raised); color: var(--meat-on-wine); }
+.shop-meat #mShopSuccess > div { background: var(--W) !important; }
+
+@media (min-width: 701px) {
+  .shop-meat main { background: #f5ebe0; }
+  .shop-meat .hdr-top { min-height: 64px; }
+  .shop-meat :is(.hdr-back,.meat-lang,.meat-track) { border-color: transparent; }
+  .shop-meat .meat-track { font-weight: 650; }
+  .meat-story { padding: 18px 0 0; background: linear-gradient(var(--meat-wine) 50%, #f5ebe0 50%); }
+  .shop-meat .meat-story .hdr-hero {
+    grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
+    grid-template-rows: minmax(0, 1fr) auto;
+    width: var(--meat-shell);
+    min-height: 0;
+    margin: 0 auto;
+    border: 1px solid #9f6c60;
+    border-radius: 16px;
+    background: linear-gradient(135deg, #5d1819, var(--meat-wine) 74%);
+  }
+  .shop-meat .hdr-hero-in { align-self: center; width: 100%; padding: clamp(25px, 4vw, 60px); }
+  .shop-meat .hdr-hero-name { font-size: clamp(2.5rem, 4.5vw, 4.8rem); max-width: 16ch; line-height: .98; }
+  .shop-meat .hdr-hero-tag { max-width: 38ch; }
+  .shop-meat .hero-badge { background: #f8ece612; border-color: #f8ece64d; }
+  .meat-hero-art { grid-area: 1 / 2; min-height: clamp(276px, 26vw, 365px); }
+  .meat-hero-art::after { background: linear-gradient(0deg, #2f0e0f4d, transparent 36%); }
+  .meat-hero-art img { object-position: center; }
+  .meat-story-frame-cut img { inset: 7% 7%; width: 86%; height: 86%; }
+  .meat-story-dock { grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); padding: 10px clamp(16px, 3vw, 33px); border: 0; border-top: 1px solid #f8ece638; }
+  .meat-story-copy h2 { font: 750 .86rem/1.2 var(--F); }
+  .meat-story-copy p { min-height: 0; font-size: .74rem; }
+  .meat-story-steps { gap: 5px; }
+  .meat-story-steps button { min-height: 43px; border: 1px solid transparent; border-radius: 7px; padding: 4px 7px; }
+  .meat-story-steps button[aria-current="step"] { border-color: #b07d76; }
+  .meat-story-steps button img { width: 26px; height: 26px; }
+  .meat-story-steps button[aria-current="step"]::after { content: none; }
+  .meat-catalogue { margin-top: 31px; }
+  .meat-catalogue-head h2 { color: var(--meat-wine); font-size: clamp(2.35rem, 4vw, 3.35rem); }
+  .meat-catalogue-head p, .shop-meat .sec-title span { color: var(--T3); }
+  .shop-meat .banner { background: #f5e0d5; border-color: #debcad; color: var(--meat-wine); }
+  .shop-meat .banner-btn { background: #fff8ef; border: 1px solid #dcb6aa; }
+  .shop-meat .banner-btn.b-green { background: #fff8ef; color: var(--R); }
+  .shop-meat .banner-btn:hover { border-color: var(--R); }
+  .shop-meat .srch-input, .shop-meat .tbar { background: #fffbf6; border-color: #a98275; }
+  .meat-category-nav { border-color: #d8b7ac; }
+  .meat-category-nav button { color: var(--T2); }
+  .meat-category-nav button[aria-pressed="true"] { color: var(--R); border-bottom-color: var(--R); }
+  .meat-category-nav button[aria-pressed="false"]:hover { color: var(--R); }
+  body.shop-meat .meat-category-nav button:focus-visible { outline-color: var(--R); }
+  .meat-product-group { margin-top: 26px; }
+  .shop-meat .sec-title { color: var(--meat-wine); font: 750 1.22rem/1.25 var(--F); }
+  .shop-meat .sec-title::after { background: #d8b7ac; }
+  .meat-product-grid { gap: 14px; }
+  .shop-meat .item { display: grid; grid-template-columns: minmax(0, 1fr) minmax(60px, 24%); grid-template-rows: 1fr auto; gap: 12px 8px; padding: 14px; border-color: #e0c7ba; border-radius: 12px; background: #fff9f1; }
+  .shop-meat .item-main { grid-area: 1 / 1; padding: 0; }
+  .shop-meat .item-name { font: 750 1.02rem/1.25 var(--F); letter-spacing: -.018em; }
+  .meat-item-art { grid-area: 1 / 2; min-height: 0; aspect-ratio: 1; align-self: start; border-radius: 8px; background: #f3e2d8; }
+  .meat-item-art svg { width: 24px; height: 24px; }
+  .meat-card-actions { grid-area: 2 / 1 / 3 / -1; margin: 0; padding: 10px 0 0; border-color: #ead9cf; }
+  .shop-meat .item-price { font-size: 1.1rem; }
+  .meat-choose { min-height: 42px; }
+  .shop-meat .item:focus-within { border-color: #ae7165; }
+  .shop-meat .drawer {
+    inset: 12px 12px 12px auto;
+    width: min(490px, calc(100% - 24px));
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    border-radius: var(--meat-edge);
+    transform: translateX(calc(100% + 16px));
+  }
+  .shop-meat .drawer.open { transform: translateX(0); }
+  .shop-meat .drawer-knob { display: none; }
+}
+@media (min-width: 920px) {
+  .meat-catalogue { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 24px; align-items: center; }
+  .meat-catalogue > :not(.meat-catalogue-head,.banner) { grid-column: 1 / -1; min-width: 0; }
+  .meat-catalogue-head { justify-content: flex-start; gap: 16px; }
+  .shop-meat .banner { width: auto; margin: 0; gap: 15px; padding-block: 5px; }
+  .shop-meat .list { width: 100%; }
+}
+@media (max-width: 1080px) { .meat-product-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 700px) {
+  body.shop-meat { --meat-shell: calc(100% - 32px); }
+  .shop-meat .hdr-top { min-height: 62px; gap: 5px; }
+  .shop-meat .hdr-name { font-size: 13px; }
+  .shop-meat .hdr-top .tenant-logo { width: 26px !important; height: 26px !important; }
+  .shop-meat .hdr-back, .shop-meat .hdr-cart, .shop-meat .meat-lang { min-width: 38px; height: 44px; padding-inline: 6px; font-size: .69rem; }
+  .shop-meat .hdr-back span:last-child { display: none; }
+  .shop-meat .meat-cart-toggle { padding-inline: 8px; gap: 4px; }
+  .shop-meat .hdr-hero { min-height: 0; }
+  .shop-meat .hdr-hero-in { padding: clamp(132px, 44vw, 232px) 0 22px; }
+  .shop-meat .hdr-hero-name { margin-block: 8px 10px; font-size: clamp(2.55rem, 12.5vw, 4.4rem); }
+  .shop-meat .hdr-hero-tag { max-width: 33ch; }
+  .shop-meat .hdr-hero-badges { margin-top: 12px; }
+  .meat-browse { margin-top: 14px; }
+  .meat-hero-art img { object-position: 60% 50%; }
+  .meat-hero-art::after { background: linear-gradient(0deg, #2f0e0ffa 5%, #2f0e0fd9 40%, #2f0e0f58 69%, transparent 86%); }
+  .meat-hero-art figcaption { inset: 9px 10px auto auto; }
+  .meat-story-frame-cut { background: linear-gradient(165deg, #f0cab5, #bd7369 55%, #601c1e); }
+  .meat-story-frame-cut img { inset: 1% 5% auto; width: 90%; height: 52%; }
+  .meat-story-dock { grid-template-columns: 1fr; gap: 9px; padding: 0 16px 11px; }
+  .meat-story-copy h2 { font-size: 1.22rem; }
+  .meat-story-copy p { font-size: .75rem; }
+  .meat-story-steps { grid-row: 1; border-bottom: 1px solid #fff4; }
+  .meat-story-steps button { justify-content: center; gap: 5px; min-height: 44px; padding: 4px 3px; font-size: .67rem; }
+  .meat-story-steps button:first-child { border-inline-start: 0; }
+  .meat-story-steps button img { width: 24px; height: 24px; }
+  .meat-catalogue { scroll-margin-top: 74px; }
+  .meat-catalogue-tools { gap: 6px; }
+  .shop-meat .srch-input { padding-right: 35px; }
+  .shop-meat .tbar { min-width: 0; gap: 5px; padding-inline: 7px; }
+  .shop-meat .tbar-info { display: block; max-width: 34px; font-size: .68rem; line-height: 1.15; }
+  .shop-meat .tbar-hint { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); }
+  .meat-category-nav { flex-wrap: nowrap; overflow-x: auto; padding-inline: 4px; margin-inline: -4px; scrollbar-width: thin; }
+  .meat-category-nav button { flex: none; white-space: nowrap; }
+  .meat-product-grid { grid-template-columns: 1fr; gap: 9px; }
+  .shop-meat .item { display: grid; grid-template-columns: minmax(0, 1fr) minmax(72px, 31%); column-gap: 10px; align-items: start; padding: 11px; }
+  .meat-item-art { grid-column: 2; grid-row: 1 / span 2; min-height: 0; aspect-ratio: 1; border-radius: var(--meat-edge); }
+  .meat-item-art svg { width: 29px; height: 29px; }
+  .shop-meat .item-main { grid-column: 1; grid-row: 1; min-height: 0; padding: 0; }
+  .meat-card-actions { grid-column: 1; grid-row: 2; margin: 6px 0 0; padding: 3px 0 0; border: 0; }
+  .meat-choose { gap: 4px; padding-inline: 7px; font-size: .72rem; }
+  .meat-picker { inset: auto 0 0; width: 100%; max-width: none; max-height: calc(100dvh - 16px); margin: 0; border-inline: 0; border-radius: 18px 18px 0 0; }
+  .meat-picker-head { padding: 13px 16px; }
+  .meat-picker-photo { width: 46px; height: 46px; }
+  .meat-picker-body { padding: 16px; }
+  .meat-picker-footer { grid-template-columns: minmax(0, 1fr) minmax(122px, .8fr); gap: 8px; padding: 10px 16px calc(12px + env(safe-area-inset-bottom)); }
+  .meat-picker-footer .add-btn { font-size: .88rem; }
+  .shop-meat .drawer { inset: auto 0 0; width: auto; max-width: none; max-height: 88dvh; border-inline: 0; border-radius: var(--meat-edge) var(--meat-edge) 0 0; transform: translateY(calc(100% + 28px)); }
+  .shop-meat .drawer.open { transform: translateY(0); }
+  .shop-meat .drawer-body { padding: 11px 14px; }
+  .shop-meat .drawer-ft { padding: 11px 14px calc(10px + env(safe-area-inset-bottom)); }
+}
+@media (max-width: 700px) and (min-height: 680px) and (prefers-reduced-motion: no-preference) {
+  .shop-meat .meat-story.is-enhanced .hdr-hero { min-height: calc(100svh - var(--meat-pin-top, 72px) - 74px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .shop-meat :is(.item,.cbar,.drawer,.qp,.add-btn,.hdr-cart) { transition: none; }
+  .shop-meat .splash { transition: none; }
+  .shop-meat .splash > div { animation: none; opacity: 1; }
+  .meat-story-frame img { transform: none; }
+}

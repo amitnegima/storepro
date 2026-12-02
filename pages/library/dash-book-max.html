@@ -1,0 +1,592 @@
+<!doctype html>
+<html lang="en" data-layout="bookmax" data-style="teal">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f766e">
+<link rel="icon" type="image/svg+xml" href="logo-study-point-mark.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-study-point-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-study-point-192.png">
+<link rel="apple-touch-icon" href="icon-study-point-180.png">
+<title>Library Dashboard · StorePro</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/library/dashboard.css?v=20261201-9">
+<link rel="stylesheet" href="assets/library/dashboard-book-max.css">
+<link rel="stylesheet" href="assets/library/festival-theme.css">
+<link rel="stylesheet" href="assets/brand/interface.css">
+<link rel="stylesheet" href="assets/brand/workspace.css">
+<link rel="stylesheet" href="assets/library/attendance.css?v=20261130-5">
+</head>
+<body>
+
+<!-- ─── PIN gate ─── -->
+<div class="pinScreen" id="pinScreen" style="display:none">
+  <div class="pinBox">
+    <div class="pin-shop-hero">
+      <div class="pin-logo-row">
+        <div class="pin-logo" id="pinLogo">📚</div>
+        <div style="flex:1;min-width:0">
+          <div class="pin-shop-name" id="pinShopName">Dashboard</div>
+          <div class="pin-shop-tag" id="pinShopTag"></div>
+        </div>
+      </div>
+      <div class="pin-stats-row" id="pinStatsRow" style="display:none">
+        <div class="pin-stat" id="pinStatSeats"><div class="psv" id="pinStatSeatsV">—</div><div class="psl">Seats</div></div>
+        <div class="pin-stat" id="pinStatTiming" style="display:none"><div class="psv" id="pinStatTimingV">—</div><div class="psl">Timing</div></div>
+        <div class="pin-stat" id="pinStatPhone" style="display:none"><div class="psv" id="pinStatPhoneV">—</div><div class="psl">Contact</div></div>
+      </div>
+      <div class="pin-info-chips" id="pinInfoChips"></div>
+    </div>
+    <div class="pin-entry">
+      <div class="pin-entry-label">🔒 Enter PIN to unlock</div>
+      <div class="pinDigits">
+        <input type="password" maxlength="1" id="p1" inputmode="numeric" aria-label="PIN digit 1" oninput="pinNext(this,2)">
+        <input type="password" maxlength="1" id="p2" inputmode="numeric" aria-label="PIN digit 2" oninput="pinNext(this,3)">
+        <input type="password" maxlength="1" id="p3" inputmode="numeric" aria-label="PIN digit 3" oninput="pinNext(this,4)">
+        <input type="password" maxlength="1" id="p4" inputmode="numeric" aria-label="PIN digit 4" oninput="pinNext(this,5)">
+      </div>
+      <div class="pinErr" id="pinErr" role="status"></div>
+      <button type="button" class="pin-bksp" id="pinBackspaceBtn" onclick="pinBackspace()" title="Backspace">⌫</button>
+    </div>
+  </div>
+  <div class="pin-powered">Powered by <a href="https://storepro.in" target="_blank">StorePro</a></div>
+</div>
+
+<!-- ─── Splash ─── -->
+<div class="splash" id="splash" style="display:none">
+  <div class="splash-logo">
+    <svg viewBox="0 0 200 200" aria-hidden="true">
+      <defs><linearGradient id="spl-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--brand)"/><stop offset="1" stop-color="var(--brand-dk)"/></linearGradient></defs>
+      <rect width="200" height="200" rx="46" fill="url(#spl-bg)"/>
+      <g fill="none" stroke="#fff" stroke-linecap="round" stroke-width="7">
+        <path class="spl-arc spl-a1" d="M85.86 69.86 A20 20 0 0 1 114.14 69.86"/>
+        <path class="spl-arc spl-a2" d="M74.54 58.54 A36 36 0 0 1 125.46 58.54"/>
+        <path class="spl-arc spl-a3" d="M63.23 47.23 A52 52 0 0 1 136.77 47.23"/>
+      </g>
+      <circle class="spl-dot" cx="100" cy="84" r="8" fill="#fff"/>
+      <path d="M100 108 C86 98 60 96 40 102 L40 150 C60 144 86 146 100 158 Z" fill="#fff"/>
+      <path d="M100 108 C114 98 140 96 160 102 L160 150 C140 144 114 146 100 158 Z" fill="#fff" opacity=".9"/>
+      <path d="M100 108 L100 158" stroke="#0f766e" stroke-width="3" stroke-linecap="round"/>
+    </svg>
+  </div>
+  <div id="splashFestival" class="splash-festival" hidden><span aria-hidden="true">&#129684;</span> <strong>Happy Diwali</strong> <small>Festival of Lights</small></div>
+  <div class="splash-dots"><span></span><span></span><span></span></div>
+  <div class="msg" id="splashMsg">Loading dashboard…</div>
+  <div style="position:absolute;bottom:24px;font-size:11px;color:var(--ink-4);letter-spacing:.02em">Powered by <a href="https://storepro.in" target="_blank" style="color:var(--brand);font-weight:600;text-decoration:none">StorePro</a></div>
+</div>
+
+<!-- ─── Pull to refresh ─── -->
+<div class="ptr" id="ptr"><div class="ptr-spin"></div></div>
+
+<!-- ─── Header ─── -->
+<header class="hdr" id="hdr" style="display:none">
+  <div class="hdr-row">
+    <div class="hdr-brand">
+      <div class="hdr-logo" id="hdrLogo"><img src="logo-study-point-mark.svg" alt="" style="width:100%;height:100%;object-fit:cover"></div>
+      <div class="hdr-info">
+        <div class="hdr-greeting" id="hdrGreeting">Good morning</div>
+        <div class="hdr-title-row"><div class="hdr-name" id="hdrName">Library</div><svg class="hdr-diwali-diya" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><path fill="#ffb43b" d="M16 2c1 4 6 7 6 12a6 6 0 0 1-12 0c0-4 4-7 6-12Z"/><path fill="#fff1a3" d="M16 10c2 2 3 4 3 6a3 3 0 0 1-6 0c0-2 2-5 3-6Z"/><path fill="#b85229" d="M2 20h28c-1 6-6 9-14 9S3 26 2 20Z"/><path d="M3 20h26" stroke="#ffcf69" stroke-width="2" stroke-linecap="round"/></svg></div>
+        <div class="hdr-context">
+        <span id="festivalGreeting" class="festival-compact" hidden style="color:var(--ink);font-size:12px;font-weight:700"></span>
+        <div class="hdr-meta" id="hdrMeta">—</div>
+        <a class="hdr-phone" id="hdrPhone" style="display:none"></a>
+        <span class="hdr-session" id="hdrSession" hidden title="Activity moves this time.">Auto sign-out at <time id="hdrSignOutTime"></time></span>
+        </div>
+      </div>
+    </div>
+    <div class="hdr-actions">
+      <button class="hdr-btn" id="hdrPendingBtn" onclick="goTab('Active');scrollToPending()" style="display:none" title="Pending approvals">⏳<span class="badge" id="hdrPendingBadge">0</span></button>
+      <button class="hdr-btn" id="hdrMaintBtn" onclick="toggleMaintenanceMode()" title="Toggle maintenance mode" style="font-size:15px">🔧</button>
+      <button class="hdr-btn" id="hdrThemeBtn" onclick="toggleTheme()" title="Toggle dark/light theme" style="font-size:16px">🌙</button>
+      <button class="hdr-btn" onclick="reloadAll()" title="Refresh">↻</button>
+    </div>
+  </div>
+  <nav class="nav-sb" id="navSb" aria-label="Dashboard navigation" inert>
+  <div class="nav-sb-logo" id="navLogo"><img src="logo-study-point-mark.svg" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:11px"></div>
+  <div class="nav-sb-items">
+    <button class="nav-sb-item" onclick="navGoTab('Active')" id="navDash">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/>
+        <rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>
+      </svg>
+      Members
+    </button>
+    <button class="nav-sb-item act" onclick="navGoTab('Seats')" id="navSeats" aria-current="page">
+      <div class="nb-badge" id="navSeatsBadge"></div>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 6h16M4 10h16M6 14v4M18 14v4M4 10v4a2 2 0 002 2h12a2 2 0 002-2v-4"/>
+      </svg>
+      Seats
+    </button>
+    <button class="nav-sb-item" onclick="navGoTab('Insights')" id="navInsights">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>
+        <path d="M6 14l6-6 3 3 5-5"/>
+      </svg>
+      Insights
+    </button>
+    <button class="nav-sb-item" onclick="navGoTab('Analytics')" id="navReports">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 3v18h18"/><path d="M7 16l4-4 4 4 4-5"/>
+      </svg>
+      Reports
+    </button>
+    <button class="nav-sb-item" onclick="navGoTab('Complaints')" id="navIssues">
+      <div class="nb-badge" id="navIssuesBadge"></div>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><circle cx="12" cy="16" r="0.5" fill="currentColor"/>
+      </svg>
+      Issues
+    </button>
+    <button type="button" class="nav-sb-item attendance-nav" onclick="goTab('Attendance')" id="navAttendance" hidden>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4m8-4v4m-7 8 2 2 4-4"/></svg>
+      Attendance
+    </button>
+    <div class="nav-sb-sep"></div>
+    <button class="nav-sb-item" onclick="navGoTab('More')" id="navMore">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="5" r="1" fill="currentColor"/><circle cx="12" cy="12" r="1" fill="currentColor"/><circle cx="12" cy="19" r="1" fill="currentColor"/>
+      </svg>
+      More
+    </button>
+  </div>
+</nav>
+  <div class="hdr-stats" id="hdrStats"></div>
+  <div class="hdr-stats dash-load-stats" aria-hidden="true"><span></span><span></span><span></span></div>
+  <div class="occ" id="occ"></div>
+  <div class="occ dash-load-shifts" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+</header>
+
+
+
+<div class="bookmax-workspace">
+<main id="main" style="display:none" tabindex="-1">
+  <div id="dashLoadStatus" hidden>
+    <div class="premium-hero seat-overview dash-load-overview">
+      <section class="seat-overview-panel">
+        <h2 class="seat-overview-title">Occupancy</h2>
+        <div class="seat-overview-body" aria-hidden="true">
+          <span class="dash-load-ring"></span>
+          <div class="dash-load-lines"><span></span><span></span><span></span></div>
+        </div>
+      </section>
+      <section class="seat-overview-panel">
+        <h2 class="seat-overview-title">Revenue</h2>
+        <div class="dash-load-revenue" aria-hidden="true">
+          <div class="dash-load-lines"><span></span><span></span></div>
+          <div class="dash-load-chart"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+        </div>
+      </section>
+    </div>
+    <section class="card dash-load-seats" aria-labelledby="dashLoadSeatsTitle">
+      <div class="dash-load-seat-head">
+        <div>
+          <h2 id="dashLoadSeatsTitle">Seat map</h2>
+          <p id="dashLoadMessage" role="status"></p>
+        </div>
+        <button type="button" class="btn primary" id="dashLoadRetry" onclick="retryDashboardLoad_()" hidden>Retry</button>
+      </div>
+      <div class="dash-load-toolbar" aria-hidden="true"><span></span><span></span></div>
+      <div class="dash-load-grid" aria-hidden="true">
+        <span></span><span></span><span></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span><span></span><span></span><span></span>
+      </div>
+    </section>
+  </div>
+
+  <div id="pgSeats" class="page act">
+    <div id="seatsHero"></div>
+    <div class="card seats-card">
+      <div class="seats-head">
+        <div><h3 id="seatsTitle">Seat map</h3><div class="seats-sub">Choose a seat and manage its booking</div></div>
+        <div style="display:flex;align-items:center;gap:8px">
+          <div class="util" id="seatsUtil">0 / 0 occupied</div>
+        </div>
+      </div>
+      <div class="seat-grid" id="seatGrid"></div>
+      <div class="seat-legend">
+        <span><span class="sw occupied"></span>Active</span>
+        <span><span class="sw pending"></span>Pending</span>
+        <span><span class="sw expiring"></span>Expiring ≤3d</span>
+        <span><span class="sw expired"></span>Expired</span>
+        <span><span class="sw"></span>Free</span>
+        <span><span class="sw" style="background:repeating-linear-gradient(45deg,#f8fafc 0px,#f8fafc 3px,#e2e8f0 3px,#e2e8f0 6px);border-color:#cbd5e1"></span>Blocked</span>
+      </div>
+      <div class="shift-key" id="shiftKey">
+        <span><span class="sk-icon">🔆</span>Morning</span>
+        <span><span class="sk-icon">🌙</span>Evening</span>
+        <span><span class="sk-icon">🌑</span>Night</span>
+        <span><span class="sk-icon">☀️</span>Full Day</span>
+      </div>
+    </div>
+  </div>
+
+  <div id="pgActive" class="page">
+    <div id="activeHero"></div>
+    <div class="pending-banner" id="pendingBanner">
+      <div class="pending-banner-head">
+        <div class="pending-banner-icon">⏳</div>
+        <div>
+          <div class="pending-banner-title">Awaiting approval<small id="pendingSub"></small></div>
+        </div>
+      </div>
+      <div class="pending-list" id="pendingList"></div>
+    </div>
+
+    <div style="display:flex;align-items:center;gap:6px;margin-bottom:10px">
+      <div class="search" style="flex:1;margin-bottom:0">
+        <input type="text" id="actSearch" placeholder="Search name, phone, seat…" oninput="onSearchInput()">
+
+        <button class="clear-q" id="clearQ" onclick="clearSearch()" aria-label="Clear">✕</button>
+      </div>
+      <button class="view-toggle" id="viewToggle" onclick="toggleActiveView()" title="Switch view"></button>
+      <button class="view-toggle" onclick="exportMembersCSV_()" title="Export to CSV" style="font-size:14px">⬇</button>
+      <select id="actSort" onchange="setActiveSort_(this.value)" style="height:34px;border:1px solid var(--line-dk);border-radius:8px;font:600 11px var(--f);color:var(--ink-2);background:#fff;padding:0 6px;cursor:pointer;flex-shrink:0" title="Sort members">
+        <option value="seat">Seat</option>
+        <option value="expiry">Expiry ↑</option>
+        <option value="name">Name A-Z</option>
+        <option value="amount">Amount ↓</option>
+      </select>
+    </div>
+    <div class="filter-chips" id="filterChips"></div>
+    <div class="shift-legend" id="shiftLegend"></div>
+    <div id="actList"></div>
+  </div>
+
+  <div id="pgAnalytics" class="page"></div>
+
+  <div id="pgInsights" class="page">
+    <div class="ins-cycle" id="insCycle"></div>
+    <div class="ins-kpis" id="insKpis"></div>
+    <div class="ins-collect-card" id="insCollect"></div>
+    <div id="insRevTrend"></div>
+    <section class="xr-panel" id="insExp" aria-labelledby="cycleExpiryHeading"></section>
+  </div>
+
+  <div id="pgComplaints" class="page">
+    <div class="cmp-link-bar">
+      <span>Share this link with members to submit complaints</span>
+      <div style="display:flex;align-items:center;gap:8px">
+        <button onclick="refreshComplaints_()" id="cmpRefreshBtn" style="display:flex;align-items:center;gap:5px;padding:6px 12px;border-radius:8px;border:none;background:rgba(255,255,255,.7);color:var(--brand);font:700 12px var(--f);cursor:pointer;transition:.15s" title="Refresh complaints">
+          <svg id="cmpRefreshIc" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/></svg>
+          Refresh
+        </button>
+        <a id="cmpFormLink" href="complaint.html" target="_blank">Open Form ↗</a>
+      </div>
+    </div>
+    <div class="cmp-stats-row">
+      <div class="cmp-stat"><div class="cmp-stat-n" id="cmpStTotal">—</div><div class="cmp-stat-l">Total</div></div>
+      <div class="cmp-stat"><div class="cmp-stat-n" id="cmpStOpen" style="color:#1d4ed8">—</div><div class="cmp-stat-l">Open</div></div>
+      <div class="cmp-stat"><div class="cmp-stat-n" id="cmpStHigh" style="color:var(--err-dk)">—</div><div class="cmp-stat-l">High</div></div>
+      <div class="cmp-stat"><div class="cmp-stat-n" id="cmpStResolved" style="color:var(--ok-dk)">—</div><div class="cmp-stat-l">Resolved</div></div>
+    </div>
+    <input class="cmp-search" id="cmpSearchInp" type="text" placeholder="Search by name, subject, category…" oninput="renderCmpList_()">
+    <div class="cmp-toolbar">
+      <button class="cmp-filter on" data-f="all" onclick="setCmpFilter_(this,'all')">All</button>
+      <button class="cmp-filter rose" data-f="open" onclick="setCmpFilter_(this,'open')">🔴 Open</button>
+      <button class="cmp-filter amber" data-f="in progress" onclick="setCmpFilter_(this,'in progress')">🟡 In Progress</button>
+      <button class="cmp-filter ok" data-f="resolved" onclick="setCmpFilter_(this,'resolved')">✓ Resolved</button>
+      <button class="cmp-filter" data-f="high" onclick="setCmpFilter_(this,'high')">⚠️ High Priority</button>
+    </div>
+    <div id="cmpList"></div>
+  </div>
+
+  <section id="pgAttendance" class="page" aria-labelledby="attendancePageTitle"></section>
+  <div id="pgMore" class="page">
+    <h2>Settings</h2>
+    <div id="attendanceSetting"></div>
+    <button type="button" class="attendance-entry" id="attendanceQuickView" onclick="openAttendanceToday_()">Today’s attendance <span aria-hidden="true">→</span></button>
+
+    <div class="card" style="display:flex;align-items:center;justify-content:space-between;padding:14px 16px;margin-bottom:12px">
+      <div style="display:flex;align-items:center;gap:10px">
+        <div style="width:34px;height:34px;border-radius:10px;background:var(--brand-bg);display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0" id="themeIconCard">🌙</div>
+        <div>
+          <div style="font-size:13.5px;font-weight:600;color:var(--ink)">Dark Theme</div>
+          <div style="font-size:11px;color:var(--ink-3);margin-top:1px">Switch between light and dark mode</div>
+        </div>
+      </div>
+      <button onclick="toggleTheme()" id="themeToggleBtn" style="padding:7px 16px;border-radius:10px;border:1.5px solid var(--line-dk);background:var(--card);color:var(--ink);font:600 12px var(--F);cursor:pointer;transition:.15s;min-width:64px">Light</button>
+    </div>
+
+    <div class="card" style="display:flex;align-items:center;justify-content:space-between;padding:14px 16px;margin-bottom:12px;gap:10px;flex-wrap:wrap">
+      <div style="display:flex;align-items:center;gap:10px">
+        <div style="width:34px;height:34px;border-radius:10px;background:var(--brand-bg);display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0">🎨</div>
+        <div>
+          <div style="font-size:13.5px;font-weight:600;color:var(--ink)">Dashboard style</div>
+          <div style="font-size:11px;color:var(--ink-3);margin-top:1px">Saved on this device</div>
+        </div>
+      </div>
+      <div class="bookmax-style-options" role="group" aria-label="Dashboard style">
+        <button id="styleBtnTeal" onclick="setStyle_('')" style="padding:7px 14px;border-radius:10px;border:1.5px solid var(--line-dk);font:600 12px var(--F);cursor:pointer">Classic Teal</button>
+        <button id="styleBtnBookMax" onclick="setStyle_('bookmax')" style="padding:7px 14px;border-radius:10px;border:1.5px solid var(--line-dk);font:600 12px var(--F);cursor:pointer">Book Max Blue</button>
+        <button id="styleBtnBlue" onclick="setStyle_('blue')" style="padding:7px 14px;border-radius:10px;border:1.5px solid var(--line-dk);font:600 12px var(--F);cursor:pointer">Blue &amp; White</button>
+      </div>
+    </div>
+
+    <details open>
+      <summary>
+        <div style="display:flex;align-items:center;gap:10px">
+          <div style="width:34px;height:34px;border-radius:10px;background:var(--brand-bg);display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0">🪑</div>
+          <div>
+            <div>Shifts &amp; seating</div>
+            <div style="font-size:11px;font-weight:400;color:var(--ink-3);margin-top:1px">Split each seat into multiple bookable time-of-day shifts.</div>
+          </div>
+        </div>
+      </summary>
+      <div id="setShifts"></div>
+    </details>
+    <details>
+      <summary><div class="sum-wrap"><div class="sum-ic">&#10024;</div><div><div>Appearance</div><div class="sum-sub">Festival greetings on the dashboard and enrollment page</div></div></div></summary>
+      <div class="festival-settings">
+        <div id="festivalPreview" class="festival-settings-preview" data-theme-option="off">
+          <span id="festivalPreviewIcon" class="festival-preview-icon" aria-hidden="true">&#10024;</span>
+          <div><small>Greeting preview</small><strong id="festivalPreviewTitle">Theme off</strong><span id="festivalPreviewStatus">Pages use their regular appearance.</span></div>
+        </div>
+        <div class="festival-settings-fields">
+          <label for="festivalTheme"><span>Festival theme</span>
+            <select id="festivalTheme" onchange="saveFestivalSetting_('FestivalTheme',this.value)">
+              <option value="auto">Automatic</option><option value="off">Off</option><option value="diwali">Diwali</option><option value="newyear">New Year</option>
+            </select>
+          </label>
+          <label for="festivalEndDate"><span>End date <small>Optional</small></span>
+            <input id="festivalEndDate" type="date" aria-describedby="festivalEndHint" onchange="saveFestivalSetting_('FestivalEndDate',this.value)">
+          </label>
+          <p id="festivalEndHint">The greeting stays visible through the selected date.</p>
+        </div>
+      </div>
+    </details>
+    <details><summary><div class="sum-wrap"><div class="sum-ic">📝</div><div><div>Enrollment fields &amp; approval</div><div class="sum-sub">Required fields, approval, maintenance, facilities banner</div></div></div></summary><div id="setEnroll"></div></details>
+    <details><summary><div class="sum-wrap"><div class="sum-ic">🎫</div><div><div>Library Pass</div><div class="sum-sub">Optional add-on shown on the enrollment page</div></div></div></summary><div id="setLibraryPass"></div></details>
+    <details><summary><div class="sum-wrap"><div class="sum-ic">⏰</div><div><div>Expiry reminders</div><div class="sum-sub">Email, SMS and WhatsApp templates</div></div></div></summary><div id="setReminders"></div></details>
+    <details><summary><div class="sum-wrap"><div class="sum-ic">🗄️</div><div><div>History &amp; archive</div><div class="sum-sub">Keep or move deleted and expired members</div></div></div></summary><div id="setHistory"></div></details>
+    <details><summary><div class="sum-wrap"><div class="sum-ic">⭐</div><div><div>Google Reviews</div><div class="sum-sub">Review link and QR for students</div></div></div></summary><div id="setGoogleReviews"></div></details>
+    <details><summary><div class="sum-wrap"><div class="sum-ic">🔐</div><div><div>Dashboard PIN</div><div class="sum-sub">Change the PIN that unlocks this dashboard</div></div></div></summary><div id="setPinSection"></div></details>
+
+    <h2>Tests &amp; tools</h2>
+    <div class="tool-list">
+      <button type="button" class="tool-row" onclick="showCycleRevenuePrompt_(true)"><span class="tool-ic" aria-hidden="true">&#8595;</span><span class="tool-tx"><b>Test revenue download prompt</b><i>Use the current billing cycle only</i></span><span class="tool-go" aria-hidden="true">&#8250;</span></button>
+      <button class="tool-row" onclick="testEmail()"><span class="tool-ic">✉️</span><span class="tool-tx"><b>Send test email</b><i>Sends a sample reminder to your email</i></span><span class="tool-go">›</span></button>
+      <button class="tool-row" onclick="testSms()"><span class="tool-ic">💬</span><span class="tool-tx"><b>Send test SMS</b><i>Sends a sample reminder to your phone</i></span><span class="tool-go">›</span></button>
+      <button class="tool-row" onclick="testWA()"><span class="tool-ic">🟢</span><span class="tool-tx"><b>Open test WhatsApp</b><i>Opens a sample message in WhatsApp</i></span><span class="tool-go">›</span></button>
+      <button class="tool-row hot" onclick="runRemindersNow()"><span class="tool-ic">🔔</span><span class="tool-tx"><b>Send reminders now</b><i>Sends expiry reminders to eligible members</i></span><span class="tool-go">›</span></button>
+      <button class="tool-row" onclick="archiveOld()"><span class="tool-ic">🗄️</span><span class="tool-tx"><b>Archive old members</b><i>Expired or deleted for more than <span id="archDays">365</span> days</i></span><span class="tool-go">›</span></button>
+    </div>
+
+    <div id="pgHistoryBlock" style="display:none">
+      <h2>History</h2>
+      <div id="histList"></div>
+    </div>
+
+    <div style="margin-top:20px"><button class="btn danger" onclick="logout()">Sign out</button></div>
+    <div style="text-align:center;color:var(--ink-3);font-size:11px;margin-top:14px;font-weight:500">StorePro · Library Dash</div>
+  </div>
+
+</main>
+<div class="bookmax-rail">
+<aside class="ds-left" id="dsLeft" style="display:none" inert>
+  <div class="ds-card dash-load-rail" aria-hidden="true">
+    <div class="ds-card-title">Expired members</div>
+    <div class="dash-load-rows"><span></span><span></span><span></span></div>
+  </div>
+  <div class="ds-card dash-load-rail" aria-hidden="true">
+    <div class="ds-card-title">Fee due</div>
+    <div class="dash-load-rows"><span></span><span></span></div>
+  </div>
+  <div class="ds-card" id="dsExpiredCard"></div>
+  <div class="ds-card" id="dsFeeDueCard"></div>
+  <div class="ds-card" id="dsPendingCard"></div>
+  <div class="ds-card" id="dsAlertCard"></div>
+  <div class="ds-card" id="dsBdayCard"></div>
+</aside>
+<aside class="ds-right" id="dsRight" style="display:none" inert>
+  <div class="ds-card dash-load-rail" aria-hidden="true">
+    <div class="ds-card-title">Expiring soon</div>
+    <div class="dash-load-rows"><span></span><span></span></div>
+  </div>
+  <div class="ds-card dash-load-rail" aria-hidden="true">
+    <div class="ds-card-title">Recent enrollments</div>
+    <div class="dash-load-rows"><span></span><span></span><span></span></div>
+  </div>
+  <div class="ds-card ds-search-card">
+    <input class="ds-search" id="dsSearch" type="search" placeholder="🔍  Search members…" oninput="dsMemberSearch(this.value)">
+    <div id="dsSearchResults"></div>
+  </div>
+  <div class="ds-card" id="dsExpiringCard"></div>
+  <div class="ds-card" id="dsRecentCard"></div>
+</aside>
+</div>
+</div>
+
+<!-- ─── WhatsApp Preview Sheet ─── -->
+<div id="waPreviewBg" onclick="if(event.target===this)closeWAPreview()">
+  <div id="waPreviewSheet">
+    <div class="handle-zone" onclick="closeWAPreview()"><div class="handle"></div></div>
+    <div class="wap-header">
+      <div class="wap-icon">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="#25d366"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.136.558 4.14 1.535 5.879L.057 23.057a.75.75 0 00.918.918l5.178-1.478A11.954 11.954 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 22a9.956 9.956 0 01-5.148-1.43l-.369-.21-3.073.877.877-3.073-.21-.369A9.956 9.956 0 012 12C2 6.477 6.477 2 12 2s10 4.477 10 10-4.477 10-10 10z"/></svg>
+      </div>
+      <div>
+        <div class="wap-title">WhatsApp Message</div>
+        <div class="wap-sub" id="wapRecipient"></div>
+      </div>
+    </div>
+    <div class="wap-phone-row" id="wapPhoneRow"></div>
+    <div class="wap-bubble-wrap">
+      <div class="wap-bubble">
+        <textarea class="wap-textarea" id="wapText" rows="8" placeholder="Message…"></textarea>
+      </div>
+    </div>
+    <div class="wap-actions">
+      <button class="wap-cancel" onclick="closeWAPreview()">Cancel</button>
+      <button class="wap-send" onclick="sendWAPreview()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+        Send via WhatsApp
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ─── FAB: Add member ─── -->
+<button class="fab" id="fab" onclick="openEnrollSheet()" title="Add member" style="display:none">＋</button>
+
+<!-- ─── Tab bar ─── -->
+<div class="tabs" id="tabs" style="display:none" role="tablist" aria-label="Main sections" inert>
+  <div class="tab act" onclick="goTab('Seats')" id="tabSeats">
+    <span class="ic"><svg viewBox="0 0 24 24"><path d="M3 9h18M3 5h18M5 13v6M19 13v6M5 19h4m10 0h-4"/><rect x="3" y="9" width="18" height="4" rx="1.5"/></svg></span>
+    <span class="tab-lbl">Seats</span>
+    <span class="dot" id="tabSeatsDot"></span>
+  </div>
+  <div class="tab" onclick="goTab('Active')" id="tabActive">
+    <span class="ic"><svg viewBox="0 0 24 24"><circle cx="9" cy="7" r="3.5"/><path d="M2 21c0-3.5 3.1-6 7-6s7 2.5 7 6"/><path d="M17 11c1.7 0 3 1.3 3 3"/><path d="M22 21c0-2-1.3-3.7-3-4.3"/></svg></span>
+    <span class="tab-lbl">Active</span>
+    <span class="dot" id="tabActiveDot"></span>
+  </div>
+  <div class="tab" onclick="goTab('Insights')" id="tabInsights">
+    <span class="ic"><svg viewBox="0 0 24 24"><rect x="2" y="13" width="5" height="8" rx="1"/><rect x="9.5" y="8" width="5" height="13" rx="1"/><rect x="17" y="3" width="5" height="18" rx="1"/></svg></span>
+    <span class="tab-lbl">Insights</span>
+  </div>
+  <div class="tab" onclick="goTab('Analytics')" id="tabAnalytics">
+    <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 16l4-4 4 4 4-5"/></svg></span>
+    <span class="tab-lbl">Reports</span>
+  </div>
+  <div class="tab" onclick="goTab('Complaints')" id="tabComplaints">
+    <span class="ic"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg></span>
+    <span class="tab-lbl">Issues</span>
+    <span class="dot" id="tabComplaintsDot"></span>
+  </div>
+  <div class="tab attendance-nav" onclick="goTab('Attendance')" id="tabAttendance" hidden>
+    <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4m8-4v4m-7 8 2 2 4-4"/></svg></span>
+    <span class="tab-lbl">Attendance</span>
+  </div>
+  <div class="tab" onclick="goTab('More')" id="tabMore">
+    <span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1" fill="currentColor" stroke="none"/><circle cx="5" cy="12" r="1" fill="currentColor" stroke="none"/></svg></span>
+    <span class="tab-lbl">More</span>
+  </div>
+</div>
+
+<!-- ─── Bottom sheet ─── -->
+<div class="sheet-bg" id="sheetBg" onclick="closeSheet()"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Details">
+  <div class="handle-zone" onclick="closeSheet()" title="Tap to close"><div class="handle"></div></div>
+  <button class="sheet-close-btn" onclick="closeSheet()" aria-label="Close">✕</button>
+  <div id="sheetBody"></div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+
+<!-- ─── New complaints popup ─── -->
+<!-- ─── Fee Receipt modal ─── -->
+<div id="receiptModal" style="display:none;position:fixed;inset:0;z-index:10002;background:rgba(15,23,42,.6);align-items:center;justify-content:center;padding:16px;backdrop-filter:blur(2px)">
+  <div style="background:#fff;border-radius:18px;width:100%;max-width:360px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.25)">
+    <div id="receiptContent"></div>
+    <div style="display:flex;gap:8px;padding:12px 16px;border-top:1px solid #f1f5f9">
+      <button onclick="closeReceipt_()" style="flex:1;padding:10px;border:1.5px solid #e5e7eb;border-radius:10px;background:#fff;font-size:13px;font-weight:600;cursor:pointer;color:#64748b">Close</button>
+      <button onclick="printReceipt_()" style="flex:1;padding:10px;border:none;border-radius:10px;background:#f1f5f9;font-size:13px;font-weight:600;cursor:pointer;color:#334155">🖨 Print</button>
+      <button id="receiptWaBtn" style="flex:1;padding:10px;border:none;border-radius:10px;background:#25d366;color:#fff;font-size:13px;font-weight:700;cursor:pointer">💬 WhatsApp</button>
+    </div>
+  </div>
+</div>
+
+
+<div id="cmpPopup" style="display:none;position:fixed;inset:0;z-index:10001;background:rgba(15,23,42,.55);align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(2px)">
+  <div style="background:#fff;border-radius:22px;width:100%;max-width:380px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.22),0 4px 16px rgba(0,0,0,.1);animation:cmpPopIn .35s cubic-bezier(.34,1.56,.64,1)">
+    <div style="background:linear-gradient(135deg,#dc2626 0%,#ef4444 100%);padding:28px 24px 22px;text-align:center;position:relative;overflow:hidden">
+      <div style="position:absolute;right:-18px;top:-18px;width:100px;height:100px;border-radius:50%;background:rgba(255,255,255,.08)"></div>
+      <div style="position:absolute;left:-12px;bottom:-12px;width:70px;height:70px;border-radius:50%;background:rgba(255,255,255,.06)"></div>
+      <div style="position:relative">
+        <div style="width:64px;height:64px;background:rgba(255,255,255,.15);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 14px;backdrop-filter:blur(4px)">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        </div>
+        <div id="cmpPopupCount" style="font-size:28px;font-weight:900;color:#fff;line-height:1;letter-spacing:-.03em">1</div>
+        <div style="font-size:13px;color:rgba(255,255,255,.8);margin-top:4px;font-weight:500">New Complaint<span id="cmpPopupPlural"></span> Received</div>
+      </div>
+    </div>
+    <div style="padding:18px 20px 6px">
+      <div id="cmpPopupList" style="display:flex;flex-direction:column;gap:8px;max-height:180px;overflow-y:auto"></div>
+    </div>
+    <div style="padding:16px 20px 20px;display:flex;gap:10px">
+      <button onclick="closeCmpPopup()" style="flex:1;padding:11px;border:1.5px solid #e5e7eb;border-radius:11px;background:#fff;font-size:13px;font-weight:600;cursor:pointer;color:#64748b;transition:.15s">Later</button>
+      <button onclick="viewCmpPopup()" style="flex:2;padding:11px;border:none;border-radius:11px;background:#dc2626;color:#fff;font-size:13px;font-weight:700;cursor:pointer;transition:.15s">View Complaints →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ─── Welcome message modal (shown after approving an online enrollment) ─── -->
+<div id="welcomeModal" style="display:none;position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,.45);align-items:flex-end;justify-content:center">
+  <div style="background:#fff;border-radius:22px 22px 0 0;width:100%;max-width:480px;padding:24px 20px 32px;box-shadow:0 -4px 32px rgba(0,0,0,.18)">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+      <div style="font:700 16px var(--F)">📩 Send Welcome Message</div>
+      <button onclick="closeWelcomeModal()" style="appearance:none;border:none;background:none;font-size:22px;cursor:pointer;color:var(--ink-2)">✕</button>
+    </div>
+    <div style="font-size:13px;color:var(--ink-2);margin-bottom:14px">Share plan details &amp; group link with the student via WhatsApp.</div>
+    <textarea id="welcomeMsg" rows="9" style="width:100%;border:1.5px solid var(--line-dk);border-radius:12px;padding:12px;font:13px var(--F);resize:vertical;outline:none;box-sizing:border-box"></textarea>
+    <div style="margin-top:14px;display:flex;gap:10px">
+      <button onclick="sendWelcomeWA()" style="flex:1;appearance:none;border:none;background:#25d366;color:#fff;padding:13px;border-radius:12px;font:700 14px var(--F);cursor:pointer">💬 Send via WhatsApp</button>
+      <button onclick="closeWelcomeModal()" style="appearance:none;border:none;background:var(--line);color:var(--ink-1);padding:13px 18px;border-radius:12px;font:700 14px var(--F);cursor:pointer">Skip</button>
+    </div>
+  </div>
+</div>
+
+<dialog id="cycleRevenuePrompt" class="cycle-revenue-prompt" aria-labelledby="cycleRevenueTitle">
+  <span class="rev-cycle-kicker" id="cycleRevenueMode">New billing cycle</span>
+  <h2 id="cycleRevenueTitle">Download current revenue</h2>
+  <p id="cycleRevenueRange"></p>
+  <p>Export the current cycle so far using your revenue export settings.</p>
+  <div class="cycle-revenue-actions">
+    <form method="dialog"><button class="rev-export-btn" type="submit" autofocus>Later</button></form>
+    <button type="button" class="rev-export-btn" onclick="downloadPromptRevenue_(false)">PDF</button>
+    <button type="button" class="rev-export-btn" onclick="downloadPromptRevenue_(true)">Excel</button>
+  </div>
+</dialog>
+<dialog id="revenueExportOptions" class="cycle-revenue-prompt revenue-export-dialog" aria-labelledby="revenueExportTitle">
+  <h2 id="revenueExportTitle">Revenue export settings</h2>
+  <p>Saved for this library in this browser.</p>
+  <form onsubmit="saveRevenueExportOptions_(event)">
+    <label class="revenue-export-field">Brand name
+      <input name="brand" type="text" maxlength="80" aria-describedby="revenueBrandHelp">
+    </label>
+    <small id="revenueBrandHelp">Leave blank to use the library name.</small>
+    <label class="revenue-export-field">Confidentiality label
+      <input name="classification" type="text" maxlength="40" aria-describedby="revenueClassificationHelp">
+    </label>
+    <small id="revenueClassificationHelp">Leave blank to omit the label.</small>
+    <label class="revenue-export-field">PDF footer note
+      <textarea name="footerNote" rows="2" maxlength="140" placeholder="e.g. Internal use only"></textarea>
+    </label>
+    <label class="revenue-export-check"><input name="includeMembers" type="checkbox"> Include member payment details in PDF and Excel</label>
+    <div class="cycle-revenue-actions">
+      <button type="button" class="rev-export-btn" onclick="this.closest('dialog').close()">Cancel</button>
+      <button type="submit" class="rev-export-btn revenue-export-save">Save settings</button>
+    </div>
+  </form>
+</dialog>
+<script src="assets/library/festival-theme.js"></script>
+<script src="assets/library/revenue-report.js?v=20261201-4"></script>
+<script src="vendor/qrcode-generator-2.0.4.js"></script>
+<script src="assets/library/attendance.js?v=20261130-5"></script>
+<script src="assets/library/dashboard.js?v=20261201-12"></script>
+</body>
+</html>

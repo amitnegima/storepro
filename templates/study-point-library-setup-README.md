@@ -21,8 +21,8 @@ Tenant onboarding pack for **The Study Point Library** (Srinagar Garhwal, Uttara
 
 This is the first **Library** tenant. To support it, three things changed in the codebase:
 
-1. **New template:** [library.html](../library.html) — purpose-built enrollment storefront with plan cards + booking form. Same plumbing as fastfood/meatshop (sendCmd via `<img>`, Apps Script lands the enrollment as an `Order` row).
-2. **Routing:** `Type=Library` in the registry → `library.html`. Wired into both [store.html](../store.html) (when slug lands generically) and [home.html](../home.html)'s "Enroll Now" CTA.
+1. **Original template:** `library.html` — purpose-built enrollment storefront with plan cards + booking form. Same plumbing as fastfood/meatshop (sendCmd via `<img>`, Apps Script lands the enrollment as an `Order` row).
+2. **Routing:** `Type=Library` in the registry → `library.html`. Wired into both [store.html](../pages/retail/store.html) (when slug lands generically) and [home.html](../pages/website/home.html)'s "Enroll Now" CTA.
 3. **Type emoji + label:** 📚 "Library" added to home.html's typeEmoji/typeLabel maps.
 
 ## Files in this pack

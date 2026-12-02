@@ -337,6 +337,107 @@ export default {
     }
 
     // ──────────────────────────────────────────────────────────────
+    // ADMIN: REGISTER TELEGRAM TENANT
+    //
+    // POST /admin/register-tg
+    // Body: { slug, secret, botToken, execUrl, secretToken?, forwardOnly? }
+    //
+    // Authenticated by per-store derived secret — same model as /send.
+    // The tenant's PushSecret = HMAC(master, slug) proves they own the slug.
+    //
+    // Writes to KV:
+    //   tg:<botToken>          = <execUrl>           (where to forward updates)
+    //   tg-secret:<botToken>   = <secretToken>       (optional shared secret with Telegram)
+    //   tg-cfg:<botToken>      = JSON config         (optional, e.g. forward=callback_query only)
+    //
+    // After successful registration, the tenant calls Telegram's setWebhook
+    // with `https://<this-worker>/telegram/<botToken>` + the secretToken.
+    // ──────────────────────────────────────────────────────────────
+    if (url.pathname === '/admin/register-tg' && request.method === 'POST') {
+      if (!env.PUSH_SECRET) {
+        return json({ error: 'worker not configured: PUSH_SECRET missing' }, 500, headers);
+      }
+      let body;
+      try { body = await request.json(); }
+      catch (e) { return json({ error: 'bad json' }, 400, headers); }
+
+      const slug = String(body.slug || '').toLowerCase().trim();
+      const secret = String(body.secret || '');
+      const botToken = String(body.botToken || '');
+      const execUrl = String(body.execUrl || '');
+      const secretToken = body.secretToken ? String(body.secretToken) : '';
+      const forwardOnly = body.forwardOnly ? String(body.forwardOnly) : '';
+
+      if (!slug || !secret || !botToken || !execUrl) {
+        return json({ error: 'slug, secret, botToken, execUrl all required' }, 400, headers);
+      }
+      if (botToken.indexOf(':') < 0) {
+        return json({ error: 'invalid botToken format' }, 400, headers);
+      }
+      if (!/^https:\/\/script\.google\.com\/.*\/exec/.test(execUrl)) {
+        return json({ error: 'execUrl must be a https://script.google.com/.../exec URL' }, 400, headers);
+      }
+
+      // Auth: tenant's derived secret must match HMAC(master, slug)
+      const expected = await deriveStoreSecret(env.PUSH_SECRET, slug);
+      if (!ctEqual(secret, expected)) {
+        return json({ error: 'forbidden — slug/secret mismatch' }, 403, headers);
+      }
+
+      // Write the routing entry
+      try {
+        await env.SUBS.put('tg:' + botToken, execUrl);
+        if (secretToken) {
+          await env.SUBS.put('tg-secret:' + botToken, secretToken);
+        } else {
+          // Clear any previous secret if not provided this time
+          try { await env.SUBS.delete('tg-secret:' + botToken); } catch (e) {}
+        }
+        if (forwardOnly) {
+          // forwardOnly is a comma-separated list, e.g. "callback_query" or "callback_query,message"
+          const types = forwardOnly.split(',').map(s => s.trim()).filter(Boolean);
+          await env.SUBS.put('tg-cfg:' + botToken, JSON.stringify({ forward: types }));
+        } else {
+          try { await env.SUBS.delete('tg-cfg:' + botToken); } catch (e) {}
+        }
+      } catch (e) {
+        return json({ error: 'KV write failed: ' + e.message }, 500, headers);
+      }
+
+      return json({
+        ok: true,
+        message: 'Registered. Now call Telegram setWebhook with https://<worker>/telegram/' + botToken,
+        webhookUrl: url.origin + '/telegram/' + botToken,
+        secretToken: secretToken ? '(set)' : '(none)',
+        forwardOnly: forwardOnly || '(all)'
+      }, 200, headers);
+    }
+
+    // ──────────────────────────────────────────────────────────────
+    // ADMIN: UNREGISTER TELEGRAM TENANT
+    // POST /admin/unregister-tg
+    // Body: { slug, secret, botToken }
+    // Removes all tg:* / tg-secret:* / tg-cfg:* entries for this bot.
+    // ──────────────────────────────────────────────────────────────
+    if (url.pathname === '/admin/unregister-tg' && request.method === 'POST') {
+      if (!env.PUSH_SECRET) return json({ error: 'worker not configured' }, 500, headers);
+      let body;
+      try { body = await request.json(); } catch (e) { return json({ error: 'bad json' }, 400, headers); }
+      const slug = String(body.slug || '').toLowerCase().trim();
+      const secret = String(body.secret || '');
+      const botToken = String(body.botToken || '');
+      if (!slug || !secret || !botToken) return json({ error: 'slug, secret, botToken required' }, 400, headers);
+      const expected = await deriveStoreSecret(env.PUSH_SECRET, slug);
+      if (!ctEqual(secret, expected)) return json({ error: 'forbidden' }, 403, headers);
+      try {
+        await env.SUBS.delete('tg:' + botToken);
+        await env.SUBS.delete('tg-secret:' + botToken);
+        await env.SUBS.delete('tg-cfg:' + botToken);
+      } catch (e) {}
+      return json({ ok: true, message: 'Unregistered. Telegram webhook still points here — call deleteWebhook to fully unwire.' }, 200, headers);
+    }
+
+    // ──────────────────────────────────────────────────────────────
     // TELEGRAM WEBHOOK PROXY
     //
     // Why this exists: Apps Script Web Apps return a 302 redirect to

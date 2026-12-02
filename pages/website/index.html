@@ -1,0 +1,943 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<script src="assets/site/directory/entity-config.js?v=5"></script>
+<script>
+// ════════════════════════════════════════════════════════════════════
+// FAST-PATH TENANT ROUTER — runs BEFORE any CSS/font/image loads.
+// ════════════════════════════════════════════════════════════════════
+// Old chain for a subdomain hit was 3 page loads + 1 round-trip:
+//   study-point-library.localhost/  →  index.html  →  store.html
+//   →  master-registry gviz  →  home.html (or library.html / etc.)
+//
+// New chain on a WARM cache (≤1 hour old): one page load + one redirect,
+// total ~10ms — index.html never paints.
+//   study-point-library.localhost/  →  cached redirect  →  home.html
+//
+// New chain on a COLD cache: one page load + one gviz + one redirect.
+// We hit the registry from HERE, skipping the store.html intermediate.
+// Body stays hidden during the brief gviz wait so the visitor doesn't
+// see the directory landing flash.
+// ════════════════════════════════════════════════════════════════════
+(function(){
+  var qs=new URLSearchParams(location.search);
+  var host=location.hostname.toLowerCase();
+  var hosted=/(?:^|\.)storepro\.in$|\.vercel\.app$/.test(host);
+  var adminPath=hosted?'/admin':'admin.html';
+  if(hosted){
+    document.addEventListener('DOMContentLoaded',function(){
+      document.getElementById('adminEntryLink').href=adminPath;
+    });
+  }
+  var slug=String(qs.get('store')||qs.get('shop')||'').toLowerCase().trim();
+  if(!slug){
+    var m=host.match(/^([a-z0-9-]+)\.(?:storepro\.in|localhost)$/);
+    if(m){
+      var sub=m[1];
+      var reserved={www:1,app:1,admin:1,dashboard:1,api:1,mail:1,support:1,cdn:1,push:1,status:1,docs:1,blog:1,help:1,beta:1,staging:1,test:1,dev:1};
+      if(!reserved[sub])slug=sub;
+    }
+  }
+  // The admin subdomain opens the admin workspace at its entry path.
+  if(/^admin\.(?:storepro\.in|localhost)$/.test(host)){
+    var path=location.pathname;
+    if(path===''||path==='/'||/\/index\.html$/i.test(path)){
+      location.replace(adminPath+location.search+location.hash);return;
+    }
+    return;
+  }
+  if(!slug)return; // Apex domain → render the directory landing
+  var entitySlug=window.storeProEntitySlug?.(slug);
+  if(entitySlug&&Object.hasOwn(window.StoreProEntities,entitySlug)){
+    var entityQuery=new URLSearchParams(location.search);
+    entityQuery.set('store',entitySlug);
+    document.documentElement.style.visibility='hidden';
+    location.replace('home.html?'+entityQuery+location.hash);
+    return;
+  }
+  // file:// fallback for tenants using the existing router
+  if(location.protocol==='file:'){
+    var sh=qs.get('shop');
+    if(sh){location.replace('store.html?shop='+sh);return}
+    location.replace('https://rawatgroceryconfectionery.vercel.app/?store='+slug);
+    return;
+  }
+  // From here we WILL redirect — hide the page so the directory landing
+  // doesn't briefly flash before navigation.
+  document.documentElement.style.visibility='hidden';
+  // Preserve whatever query string the user actually typed; do NOT synthesize
+  // ?store=<slug>. The subdomain already carries the slug, and every target
+  // template re-runs resolveTenantSlug() to read it from the hostname, so
+  // appending the param just clutters the URL bar.
+  var qsOut=location.search||'';
+  function openRoute(entry){
+    if(entry.businessSlug){
+      var businessQuery=new URLSearchParams(qsOut);
+      businessQuery.set('store',entry.businessSlug);
+      businessQuery.set('view','business');
+      location.replace('home.html?'+businessQuery+location.hash);
+      return;
+    }
+    location.replace(entry.target+qsOut+location.hash);
+  }
+  // Warm cache — instant redirect, no network at all
+  try{
+    var raw=localStorage.getItem('storepro_route_'+slug);
+    if(raw){
+      var entry=JSON.parse(raw);
+      // Older storefronts cached LibraryV2 as library.html. Resolve that
+      // destination again so existing browsers pick up the correct route.
+      // Older home and meatshop entries need the current category resolution.
+      if(entry&&entry.target&&entry.target!=='library.html'&&entry.t&&(Date.now()-entry.t)<3600000
+        &&(entry.version===2||!['home.html','meatshop.html'].includes(entry.target))){
+        openRoute(entry);
+        return;
+      }
+    }
+  }catch(e){}
+  // Cold cache — fire master-registry gviz directly. Custom responseHandler
+  // so we don't collide with the directory's own setResponse override.
+  // Walks ALL rows (not just our match) and bulk-populates localStorage so
+  // a cold visit to ANY tenant warms the cache for every other tenant too.
+  // Precedence (highest first):
+  //   1. Page / LoadPage  — explicit "load this exact file" column
+  //   2. HomePage = yes   — marketing splash first
+  //   3. Template / UI    — explicit per-row template
+  //   4. Type keyword     — restaurant/library/etc.
+  //   5. Fallback         — store.html (generic)
+  window.__sproSlugTarget=function(r){
+    var fallbackTarget='store.html'+qsOut;
+    if(!r||!r.table||!r.table.rows){location.replace(fallbackTarget);return}
+    var hdr=r.table.rows[0];if(!hdr||!hdr.c){location.replace(fallbackTarget);return}
+    var cols=[];
+    for(var h=0;h<hdr.c.length;h++){var hc=hdr.c[h];cols.push(hc&&hc.v!=null?String(hc.v).toLowerCase().trim().replace(/\s+/g,''):'')}
+    var matchedTarget=null, now=Date.now();
+    for(var i=1;i<r.table.rows.length;i++){
+      var row=r.table.rows[i];if(!row||!row.c)continue;
+      var o={};
+      for(var j=0;j<cols.length;j++){var c=row.c[j];o[cols[j]]=c&&c.v!=null?String(c.v).trim():''}
+      var rs=String(o.slug||o.store||o.name||'').toLowerCase().trim();
+      var rb=String(o.subdomain||'').toLowerCase().trim();
+      if(!rs&&!rb)continue;
+      var page=String(o.page||o.loadpage||'').trim().toLowerCase();
+      var hp=String(o.homepage||o.home||'').toLowerCase().trim();
+      var ovr=String(o.template||o.ui||'').trim().toLowerCase();
+      var type=String(o.type||o.shoptype||o.category||'').toLowerCase().trim();
+      var meatType=window.storeProCategoryType?.(o.shoptype||o.type||o.category)==='meatshop';
+      var rowTarget='store.html';
+      var explicit=page&&/\.html$/.test(page);
+      if(explicit)rowTarget=page;
+      else if(/^(yes|true|1|on|enabled)$/.test(hp))rowTarget='home.html';
+      else if(ovr&&/\.html$/.test(ovr))rowTarget=ovr;
+      else if(/restaurant|cafe|café/.test(type))rowTarget='restaurant.html';
+      else if(/fast.?food|kitchen|tiffin/.test(type))rowTarget='fastfood.html';
+      else if(/dhaba/.test(type))rowTarget='dhaba.html';
+      else if(meatType||/meat|fish|chicken|mutton|butcher/.test(type))rowTarget='meatshop.html';
+      else if(type==='libraryv2')rowTarget='home.html';
+      else if(/library|study|reading.?room|coaching/.test(type))rowTarget='library.html';
+      var route={target:rowTarget,t:now,version:2};
+      var publicShop=!/^(no|false|0|inactive)$/i.test(o.active||'')&&!/^(no|false|0)$/i.test(o.public||'');
+      if(publicShop&&meatType&&(rowTarget==='home.html'||!explicit&&rowTarget==='meatshop.html')){
+        route.target='home.html';
+        route.businessSlug=rs||rb;
+      }
+      // Bulk-cache: every slug + every subdomain alias points at the right page.
+      try{
+        var entry=JSON.stringify(route);
+        if(rs)localStorage.setItem('storepro_route_'+rs,entry);
+        if(rb&&rb!==rs)localStorage.setItem('storepro_route_'+rb,entry);
+      }catch(_){}
+      if(matchedTarget==null&&(rs===slug||(rb&&rb===slug)))matchedTarget=route;
+    }
+    if(matchedTarget==null){location.replace(fallbackTarget);return}
+    clearTimeout(fallbackTimer);
+    openRoute(matchedTarget);
+  };
+  // 4-second fallback — if gviz hangs, hand off to store.html which has its
+  // own resolution + error UI.
+  var fallbackTimer=setTimeout(function(){location.replace('store.html'+qsOut)},4000);
+  var sc=document.createElement('script');
+  sc.src='https://docs.google.com/spreadsheets/d/1U1T-OS6xx3xRRn2O7KoTw8NE6C-IwrQs6r88sACpejo/gviz/tq?tqx=out:json;responseHandler:__sproSlugTarget&sheet=Stores&headers=0&_t='+Date.now();
+  sc.onerror=function(){clearTimeout(fallbackTimer);location.replace('store.html'+qsOut)};
+  document.head.appendChild(sc);
+})();
+</script>
+<link rel="preconnect" href="https://docs.google.com" crossorigin>
+<link rel="icon" type="image/svg+xml" href="assets/brand/storepro-public-mark.svg">
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#204ff5">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Discover local businesses | StorePro</title>
+<meta name="description" content="Explore local shops, food businesses and study spaces on StorePro. Find a business by name, category or city.">
+<meta name="keywords" content="local shops india, kirana online, restaurant near me, fast food delivery, meat shop online, dhaba near me, storepro">
+
+<!-- Open Graph -->
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://storepro.in/">
+<meta property="og:site_name" content="StorePro">
+<meta property="og:title" content="Discover local businesses | StorePro">
+<meta property="og:description" content="Explore local shops, food businesses and study spaces on StorePro.">
+<meta property="og:image" content="https://storepro.in/logo-hero.svg">
+<meta property="og:locale" content="en_IN">
+
+<!-- Twitter -->
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Discover local businesses | StorePro">
+<meta name="twitter:description" content="Find shops, food businesses and study spaces by category or city.">
+<meta name="twitter:image" content="https://storepro.in/logo-hero.svg">
+
+<!-- Schema.org Organization -->
+<script type="application/ld+json">
+{
+  "@context":"https://schema.org",
+  "@type":"Organization",
+  "name":"StorePro",
+  "url":"https://storepro.in",
+  "logo":"https://storepro.in/logo-mark.svg",
+  "description":"Online stores for local Indian shops. WhatsApp orders, UPI payments, zero commission.",
+  "sameAs":[]
+}
+</script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://docs.google.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;600;700&display=swap" rel="stylesheet">
+<script src="assets/site/homepage-modern.config.js"></script>
+<script src="assets/site/homepage-theme.js"></script>
+<script src="assets/site/directory/public-registry.js?v=5"></script>
+<link rel="stylesheet" href="assets/brand/tokens.css">
+<link rel="stylesheet" href="assets/site/public-theme.css">
+<link rel="stylesheet" href="assets/site/directory/index.css">
+<link rel="stylesheet" href="assets/site/directory/directory-refresh.css?v=4">
+<link rel="stylesheet" href="assets/brand/interface.css">
+</head>
+<body class="public-directory">
+
+<a class="skip-link" href="#feed">Skip to shops</a>
+<!-- Top header -->
+<header class="hdr">
+  <div class="hdr-in">
+    <a class="brand" href="index.html"><img src="assets/brand/storepro-public-mark.svg" alt="" width="34" height="34">StorePro</a>
+    <button class="city-pill" onclick="openCityPicker()" id="cityPillBtn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+      <span id="cityPillText">All cities</span>
+      <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+    </button>
+    <div class="hdr-spacer"></div>
+    <a class="hdr-link" href="#feed">Explore shops</a>
+    <a class="hdr-link" href="homepage-modern.html">For libraries</a>
+    <a class="hdr-link" href="#how-it-works">How it works</a>
+    <button class="theme-toggle" type="button" hidden>Dark theme</button>
+    <a class="hdr-cta" href="/signup.html"><span class="hdr-cta-full">Add your business</span><span class="hdr-cta-short">List a business</span> <span aria-hidden="true">↗</span></a>
+  </div>
+</header>
+
+<!-- Hero -->
+<section class="hero">
+  <div class="hero-inner">
+    <div class="hero-copy">
+      <div class="hero-eyebrow"><span></span> YOUR NEIGHBOURHOOD, ONLINE</div>
+      <h1>Good things are <span class="gr">closer than you think.</span></h1>
+      <p class="hero-sub">Discover local shops, food and study spaces, all in one place.</p>
+      <div class="search-wrap">
+        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input class="search-input" id="searchInput" type="search" placeholder="Search shops or cities" autocomplete="off" role="combobox" aria-autocomplete="list" aria-label="Search shops, categories or city" aria-controls="acWrap" aria-expanded="false">
+        <button class="search-clear" id="searchClear" onclick="clearSearch()" aria-label="Clear search">✕</button>
+        <div class="ac-wrap" id="acWrap" role="listbox"></div>
+      </div>
+      <div class="hero-hint"><button type="button" onclick="openCityPicker()">Browse by city <span aria-hidden="true">↗</span></button></div>
+    </div>
+    <div class="hero-art" aria-hidden="true">
+      <img src="assets/site/directory/neighbourhood-market.webp" width="960" height="640" fetchpriority="high" alt="">
+    </div>
+  </div>
+</section>
+
+<!-- Category bar -->
+<nav class="cat-bar" aria-label="Shop categories">
+  <div class="cat-heading">
+    <h2>Explore by category</h2>
+    <button class="cat-toggle" id="openNowToggle" onclick="toggleOpenNow(this)" aria-pressed="false">
+      Accepting orders
+    </button>
+  </div>
+  <div class="cat-scroll" id="catScroll">
+    <button class="cat-chip active" aria-pressed="true" data-cat="all" onclick="setCat('all',this)">
+      <svg class="cat-chip-icon" aria-hidden="true"><use href="assets/site/business-icons.svg#other"></use></svg> All shops
+    </button>
+    <button class="cat-chip" aria-pressed="false" data-cat="essentials" onclick="setCat('essentials',this)">
+      <svg class="cat-chip-icon" aria-hidden="true"><use href="assets/site/business-icons.svg#grocery"></use></svg> Essentials
+    </button>
+    <button class="cat-chip" aria-pressed="false" data-cat="grocery" onclick="setCat('grocery',this)">
+      <svg class="cat-chip-icon" aria-hidden="true"><use href="assets/site/business-icons.svg#grocery"></use></svg> Grocery
+    </button>
+    <button class="cat-chip" aria-pressed="false" data-cat="restaurant" onclick="setCat('restaurant',this)">
+      <svg class="cat-chip-icon" aria-hidden="true"><use href="assets/site/business-icons.svg#restaurant"></use></svg> Restaurant
+    </button>
+    <button class="cat-chip" aria-pressed="false" data-cat="fastfood" onclick="setCat('fastfood',this)">
+      <svg class="cat-chip-icon" aria-hidden="true"><use href="assets/site/business-icons.svg#fastfood"></use></svg> Fast food
+    </button>
+    <button class="cat-chip" aria-pressed="false" data-cat="dhaba" onclick="setCat('dhaba',this)">
+      <svg class="cat-chip-icon" aria-hidden="true"><use href="assets/site/business-icons.svg#dhaba"></use></svg> Dhaba
+    </button>
+    <button class="cat-chip" aria-pressed="false" data-cat="library" onclick="setCat('library',this)">
+      <svg class="cat-chip-icon" aria-hidden="true"><use href="assets/site/business-icons.svg#library"></use></svg> Study libraries
+    </button>
+    <button class="cat-chip" aria-pressed="false" data-cat="meatshop" onclick="setCat('meatshop',this)">
+      <svg class="cat-chip-icon" aria-hidden="true"><use href="assets/site/business-icons.svg#meat"></use></svg> Meat shop
+    </button>
+    <button class="cat-chip" aria-pressed="false" data-cat="bakery" onclick="setCat('bakery',this)">
+      <svg class="cat-chip-icon" aria-hidden="true"><use href="assets/site/business-icons.svg#bakery"></use></svg> Bakery
+    </button>
+    <button class="cat-chip" aria-pressed="false" data-cat="pharmacy" onclick="setCat('pharmacy',this)">
+      <svg class="cat-chip-icon" aria-hidden="true"><use href="assets/site/business-icons.svg#pharmacy"></use></svg> Pharmacy
+    </button>
+    <button class="cat-chip" aria-pressed="false" data-cat="cafe" onclick="setCat('cafe',this)">
+      <svg class="cat-chip-icon" aria-hidden="true"><use href="assets/site/business-icons.svg#cafe"></use></svg> Café
+    </button>
+    <button class="cat-chip" aria-pressed="false" data-cat="hardware" onclick="setCat('hardware',this)">
+      <svg class="cat-chip-icon" aria-hidden="true"><use href="assets/site/business-icons.svg#hardware"></use></svg> Hardware
+    </button>
+  </div>
+  <div class="directory-filters">
+    <label>Rating
+      <select id="ratingFilter">
+        <option value="0">Any rating</option>
+        <option value="4">4 stars &amp; up</option>
+        <option value="4.5">4.5 stars &amp; up</option>
+      </select>
+    </label>
+    <label>Order options
+      <select id="fulfillmentFilter">
+        <option value="">Any option</option>
+        <option value="delivery">Delivery</option>
+        <option value="pickup">Pickup</option>
+      </select>
+    </label>
+    <label>Sort
+      <select id="sortFilter">
+        <option value="recommended">Recommended</option>
+        <option value="rating">Highest rated</option>
+        <option value="name">Name A–Z</option>
+      </select>
+    </label>
+  </div>
+</nav>
+
+<!-- Main feed -->
+<main class="feed" id="feed" tabindex="-1" aria-live="polite">
+  <div class="section">
+    <div class="section-hdr"><div class="section-h">Loading shops near you...</div></div>
+    <div class="h-scroll" id="initSkel"></div>
+  </div>
+</main>
+
+<!-- A quick route into the right setup for business owners. -->
+<section class="owner-start" aria-labelledby="ownerStartTitle">
+  <div class="owner-start-inner">
+    <div class="owner-start-intro">
+      <span class="owner-start-mark" aria-hidden="true"><svg><use href="assets/site/business-icons.svg#other"></use></svg></span>
+      <div><h2 id="ownerStartTitle">Start a business online</h2></div>
+    </div>
+    <nav class="owner-start-types" aria-label="Choose a business to start">
+      <a href="signup.html?type=library"><svg aria-hidden="true"><use href="assets/site/business-icons.svg#library"></use></svg>Study library</a>
+      <a href="signup.html?type=Grocery"><svg aria-hidden="true"><use href="assets/site/business-icons.svg#grocery"></use></svg>Grocery</a>
+      <a href="signup.html?type=Restaurant"><svg aria-hidden="true"><use href="assets/site/business-icons.svg#restaurant"></use></svg>Restaurant</a>
+      <a href="signup.html?type=FastFood"><svg aria-hidden="true"><use href="assets/site/business-icons.svg#fastfood"></use></svg>Fast food</a>
+      <a href="signup.html?type=MeatShop"><svg aria-hidden="true"><use href="assets/site/business-icons.svg#meat"></use></svg>Meat shop</a>
+    </nav>
+    <a class="owner-start-all" href="signup.html">All types <span aria-hidden="true">→</span></a>
+  </div>
+</section>
+
+<!-- Shopkeeper band -->
+<aside class="kk-band">
+  <div class="kk-card">
+    <div class="kk-text">
+      <div class="kk-kicker">FOR BUSINESS OWNERS</div>
+      <div class="kk-h">Give your business a place online.</div>
+      <div class="kk-p">Bring your products, orders and customers together with a storefront made for your business.</div>
+    </div>
+    <div class="kk-actions">
+      <a class="kk-btn-primary" href="/signup.html">Start free →</a>
+      <a class="kk-btn-ghost" href="#how-it-works">How it works</a>
+    </div>
+  </div>
+</aside>
+
+<!-- How it works (compressed) -->
+<section class="about" id="how-it-works">
+  <h2 class="about-h">How StorePro works</h2>
+  <p class="about-sub">A simple path from your business to your customers.</p>
+  <div class="steps">
+    <div class="step">
+      <div class="step-ic">📝</div>
+      <div class="step-name">Sign up your shop</div>
+      <div class="step-desc">Choose your business type and tell us a little about your shop.</div>
+    </div>
+    <div class="step">
+      <div class="step-ic">📦</div>
+      <div class="step-name">Add your products</div>
+      <div class="step-desc">Set up your products and details so customers can explore what you offer.</div>
+    </div>
+    <div class="step">
+      <div class="step-ic">🚀</div>
+      <div class="step-name">Share your link</div>
+      <div class="step-desc">Share your storefront with customers wherever they already find you.</div>
+    </div>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer>
+  <div class="ftr">
+    <div>
+      <div class="ftr-brand"><img src="assets/brand/storepro-public-mark.svg" width="34" height="34" alt=""> StorePro</div>
+      <div class="ftr-tag">Online stores for local shops. Built for Indian retailers — kiranas, fast food, restaurants, dhabas, meat shops and more.</div>
+    </div>
+    <div class="ftr-col">
+      <h4>For shoppers</h4>
+      <a href="#" onclick="document.getElementById('searchInput').focus();return false">Find a shop</a>
+      <a href="#" onclick="openCityPicker();return false">Change city</a>
+      <a href="/contact.html">Get help</a>
+    </div>
+    <div class="ftr-col">
+      <h4>For shopkeepers</h4>
+      <a href="/signup.html">Sign up free</a>
+      <a href="/homepage-modern.html">For libraries</a>
+      <a href="#how-it-works">How it works</a>
+      <a href="/contact.html">Talk to us</a>
+    </div>
+    <div class="ftr-col">
+      <h4>StorePro</h4>
+      <a href="/about.html">About</a>
+      <a href="admin.html" id="adminEntryLink">Admin</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+    </div>
+  </div>
+  <div class="ftr-bottom">© 2026 StorePro · Built with ❤️ for local shopkeepers · storepro.in · <a href="/privacy.html" style="color:inherit;opacity:.7">Privacy</a> · <a href="/terms.html" style="color:inherit;opacity:.7">Terms</a></div>
+</footer>
+
+<!-- City picker modal -->
+<div class="modal-bg" id="cityModal" onclick="if(event.target===this)closeCityPicker()">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="cityModalTitle">
+    <div class="modal-hdr">
+      <h3 id="cityModalTitle">Choose your city</h3>
+      <button class="modal-close" onclick="closeCityPicker()" aria-label="Close">✕</button>
+    </div>
+    <div style="padding:10px 16px 6px;border-bottom:1px solid var(--line)">
+      <button onclick="detectCity()" id="geoBtn" style="display:flex;align-items:center;gap:8px;width:100%;padding:11px 14px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2);color:var(--ink);cursor:pointer;font:600 13px var(--f);transition:.15s">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 1v6m0 10v6m11-11h-6m-10 0H1"/></svg>
+        <span id="geoBtnText">Use my current location</span>
+      </button>
+    </div>
+    <div class="modal-body" id="cityList"></div>
+  </div>
+</div>
+
+<script>
+
+// Tenant slug source: ?store=<slug> wins (back-compat with every existing
+// share link); falls back to <slug>.storepro.in subdomain (production) OR
+// <slug>.localhost (local dev — modern browsers auto-resolve any
+// *.localhost to 127.0.0.1 per RFC 6761). Returns '' for the apex domain
+// (storepro.in / 127.0.0.1) and reserved subdomains (www, app, etc.).
+function resolveTenantSlug(){
+  try{
+    var qs=new URLSearchParams(location.search);
+    var s=qs.get('store');
+    if(s)return String(s).toLowerCase().trim();
+    var m=location.hostname.toLowerCase().match(/^([a-z0-9-]+)\.(?:storepro\.in|localhost)$/);
+    if(m){
+      var sub=m[1];
+      var reserved={www:1,app:1,admin:1,dashboard:1,api:1,mail:1,support:1,cdn:1,push:1,status:1,docs:1,blog:1,help:1,beta:1,staging:1,test:1,dev:1};
+      if(!reserved[sub])return sub;
+    }
+    return '';
+  }catch(e){return ''}
+}
+
+// NOTE: subdomain + slug routing has moved to the inline <script> at the
+// top of <head> for fastest possible redirect (warm-cache hits redirect in
+// ~10ms with zero network calls; cold-cache hits skip the store.html hop).
+// resolveTenantSlug() above is kept for use by other directory code paths.
+
+function esc(s){var d=document.createElement('div');d.textContent=s==null?'':s;return d.innerHTML}
+function escAttr(s){return esc(s).replace(/"/g,'&quot;').replace(/'/g,'&#39;')}
+function safeShopUrl_(value){try{var u=new URL(String(value||''),location.href);return /^(https?:)$/.test(u.protocol)?String(value):'#'}catch(e){return '#'}}
+function $(id){return document.getElementById(id)}
+
+var allStores=[],allCities=[];
+var state={cat:'all',city:'all',q:'',openNow:false,rating:0,fulfillment:'',sort:'recommended'};
+var acIdx=-1; // autocomplete keyboard selection
+var registryState='loading';
+
+var TYPE_ICONS={grocery:'🛒',pharmacy:'💊',restaurant:'🍽️',fastfood:'🍔',dhaba:'🥘',meatshop:'🥩',bakery:'🍰',hardware:'🔧',clothing:'👕',electronics:'📱',flowers:'🌸',salon:'💇',cafe:'☕',library:'📚',study:'📚',coaching:'🎓'};
+var TYPE_LABELS={grocery:'Grocery',pharmacy:'Pharmacy',restaurant:'Restaurant',fastfood:'Fast food',dhaba:'Dhaba',meatshop:'Meat shop',bakery:'Bakery',hardware:'Hardware',clothing:'Clothing',electronics:'Electronics',flowers:'Flowers',salon:'Salon',cafe:'Café',library:'Library',study:'Study space',coaching:'Coaching'};
+var TYPE_PLURAL={essentials:'Essentials',grocery:'Grocery & kirana',pharmacy:'Pharmacies',restaurant:'Restaurants',fastfood:'Fast food',dhaba:'Dhabas',meatshop:'Meat shops',bakery:'Bakeries',hardware:'Hardware',clothing:'Clothing',electronics:'Electronics',flowers:'Flowers',salon:'Salons',cafe:'Cafés',library:'Study libraries',study:'Study spaces',coaching:'Coaching centres',other:'Other businesses'};
+var SECTION_ORDER=['restaurant','fastfood','dhaba','meatshop','grocery','bakery','cafe','library','study','coaching','pharmacy','hardware','clothing','electronics','flowers','salon'];
+
+function typeIcon(t){return TYPE_ICONS[t]||'🏪'}
+function typeLabel(t){return TYPE_LABELS[t]||'Shop'}
+function typePlural(t){return TYPE_PLURAL[t]||(typeLabel(t)+'s')}
+function typeSymbol(t){
+  var symbols={library:'library',study:'library',coaching:'library',grocery:'grocery',restaurant:'restaurant',cafe:'restaurant',fastfood:'fastfood',dhaba:'dhaba',meatshop:'meat',bakery:'bakery',pharmacy:'pharmacy',hardware:'hardware'};
+  return symbols[t]||'other';
+}
+
+function showInitialSkeleton(){
+  var html='';
+  for(var i=0;i<6;i++){
+    html+='<div class="skel-card"><div class="skel skel-card-thumb"></div><div style="padding:14px"><div class="skel" style="height:14px;width:65%;margin-bottom:7px"></div><div class="skel" style="height:11px;width:42%;margin-bottom:9px"></div><div class="skel" style="height:11px;width:88%"></div></div></div>';
+  }
+  $('initSkel').innerHTML=html;
+}
+showInitialSkeleton();
+
+function loadStores(){
+  window.StoreProPublicRegistry.load().then(function(stores){
+    allStores=stores;
+    registryState="ready";
+    buildCityList();
+    var savedCity=localStorage.getItem("storepro_city");
+    if(savedCity&&savedCity!=="all"&&allCities.includes(savedCity))state.city=savedCity;
+    if(localStorage.getItem("storepro_open_now")==="1"){
+      state.openNow=true;
+      var toggle=$("openNowToggle");
+      toggle.classList.add("active");
+      toggle.setAttribute("aria-pressed","true");
+    }
+    updateCityPill();
+    renderFeed();
+  },function(){
+    registryState="failed";
+    renderEmpty("Could not load shops","Check your connection and try again.");
+  });
+}
+
+function buildCityList(){
+  var counts=new Map();
+  allStores.forEach(function(store){
+    if(store.city)counts.set(store.city,(counts.get(store.city)||0)+1);
+  });
+  allCities=Array.from(counts.keys()).sort(function(a,b){return counts.get(b)-counts.get(a)||a.localeCompare(b)});
+  $("cityList").innerHTML=["all"].concat(allCities).map(function(city){
+    var selected=state.city===city;
+    return `<button type="button" class="city-item${selected?" active":""}" aria-pressed="${selected}" data-city="${escAttr(city)}">`
+      +`<span class="city-item-name">${city==="all"?"All cities":esc(city)}</span>`
+      +`<span class="city-item-count">${city==="all"?allStores.length:counts.get(city)}</span></button>`;
+  }).join("");
+}
+$("cityList").addEventListener("click",function(event){
+  var item=event.target.closest("[data-city]");
+  if(item)setCity(item.dataset.city);
+});
+
+function updateCityPill(){
+  $('cityPillText').textContent=state.city==='all'?'All cities':state.city;
+}
+var cityPickerOpener=null;
+function openCityPicker(){
+  buildCityList();
+  cityPickerOpener=document.activeElement;
+  document.body.classList.add('city-modal-open');
+  $('cityModal').classList.add('open');
+  $('cityModal').querySelector('.modal-close').focus();
+}
+function closeCityPicker(){
+  if(!$('cityModal').classList.contains('open'))return;
+  $('cityModal').classList.remove('open');
+  document.body.classList.remove('city-modal-open');
+  if(cityPickerOpener&&document.contains(cityPickerOpener))cityPickerOpener.focus();
+  cityPickerOpener=null;
+}
+document.addEventListener('keydown',function(e){
+  var modal=$('cityModal');
+  if(!modal.classList.contains('open'))return;
+  if(e.key==='Escape'){e.preventDefault();closeCityPicker();return}
+  if(e.key!=='Tab')return;
+  var controls=Array.from(modal.querySelectorAll('button:not(:disabled),a[href],input,select,textarea'));
+  if(!controls.length)return;
+  var first=controls[0],last=controls[controls.length-1];
+  if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}
+  else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}
+});
+function setCity(city){
+  state.city=city;
+  localStorage.setItem('storepro_city',city);
+  updateCityPill();
+  closeCityPicker();
+  renderFeed();
+}
+
+function setCat(cat,el){
+  state.cat=cat;
+  document.querySelectorAll('.cat-chip').forEach(function(chip){
+    var active=chip.dataset.cat===cat;
+    chip.classList.toggle('active',active);
+    chip.setAttribute('aria-pressed',String(active));
+  });
+  if(el){
+    var nav=$('catScroll');
+    nav.scrollTo({left:el.offsetLeft-nav.clientWidth/2+el.clientWidth/2,behavior:'smooth'});
+  }
+  renderFeed();
+}
+
+['rating','fulfillment','sort'].forEach(function(filter){
+  $(filter+'Filter').addEventListener('change',function(event){
+    state[filter]=filter==='rating'?Number(event.target.value):event.target.value;
+    renderFeed();
+  });
+});
+
+// ─── Search ────────────────────────────────────────────────────────
+$('searchInput').addEventListener('input',function(e){
+  state.q=e.target.value.toLowerCase().trim();
+  $('searchClear').classList.toggle('show',!!state.q);
+  renderAutocomplete();
+  renderFeed();
+});
+$('searchInput').addEventListener('focus',function(){
+  if(state.q)renderAutocomplete();
+});
+$('searchInput').addEventListener('keydown',function(e){
+  var ac=$('acWrap');
+  if(!ac.classList.contains('open'))return;
+  if(e.key==='Escape'){e.preventDefault();closeAutocomplete();return}
+  var items=ac.querySelectorAll('.ac-item');
+  if(!items.length)return;
+  if(e.key==='ArrowDown'){e.preventDefault();acIdx=Math.min(items.length-1,acIdx+1);updateAcSelection(items)}
+  else if(e.key==='ArrowUp'){e.preventDefault();acIdx=Math.max(0,acIdx-1);updateAcSelection(items)}
+  else if(e.key==='Enter'){e.preventDefault();if(acIdx>=0&&items[acIdx])items[acIdx].click()}
+});
+document.addEventListener('click',function(e){
+  if(!e.target.closest('.search-wrap'))closeAutocomplete();
+});
+function renderAutocomplete(){
+  var ac=$('acWrap');acIdx=-1;
+  $('searchInput').removeAttribute('aria-activedescendant');
+  if(!state.q||state.q.length<2){closeAutocomplete();return}
+  var matches=getFiltered().sort(sortByScore).slice(0,6);
+  if(!matches.length){
+    ac.innerHTML='<div class="ac-empty">No shops match "'+esc(state.q)+'"</div>';
+    ac.classList.add('open');$('searchInput').setAttribute('aria-expanded','true');return;
+  }
+  ac.innerHTML=matches.map(function(s,i){
+    var icon=typeIcon(s.type);
+    var logo=s.logo?safeShopUrl_(s.logo):'#';
+    return '<a class="ac-item" id="ac-option-'+i+'" role="option" aria-selected="false" data-slug="'+escAttr(s.slug)+'" href="'+escAttr(s.url)+'">'
+      +'<div class="ac-icon">'+(logo==='#'?icon:'<img src="'+escAttr(logo)+'" alt="" onerror="this.replaceWith(document.createTextNode(this.dataset.fallback))" data-fallback="'+escAttr(icon)+'">')+'</div>'
+      +'<div class="ac-text">'
+        +'<div class="ac-name"><span class="ac-name-text">'+esc(s.shop)+'</span>'+(s.verified?'<span class="card-verified" title="Verified">✓</span>':'')+'</div>'
+        +'<div class="ac-sub">'+esc(typeLabel(s.type))+(s.city?' · '+esc(s.city):'')+(s.rating?' · ★ '+s.rating.toFixed(1):'')+'</div>'
+      +'</div>'
+      +'<div class="ac-arrow">→</div>'
+      +'</a>';
+  }).join('');
+  ac.classList.add('open');
+  $('searchInput').setAttribute('aria-expanded','true');
+}
+function updateAcSelection(items){
+  items.forEach(function(it,i){it.classList.toggle('selected',i===acIdx);it.setAttribute('aria-selected',String(i===acIdx))});
+  if(items[acIdx])$('searchInput').setAttribute('aria-activedescendant',items[acIdx].id);
+  if(items[acIdx])items[acIdx].scrollIntoView({block:'nearest'});
+}
+function closeAutocomplete(){$('acWrap').classList.remove('open');$('searchInput').setAttribute('aria-expanded','false');$('searchInput').removeAttribute('aria-activedescendant');acIdx=-1}
+$('acWrap').addEventListener('click',function(e){var item=e.target.closest('.ac-item[data-slug]');if(item)trackView(item.dataset.slug)});
+$('feed').addEventListener('click',function(e){
+  var card=e.target.closest('.card[data-slug]');
+  if(card)trackView(card.dataset.slug);
+  var sectionLink=e.target.closest('[data-section-category]');
+  if(sectionLink){
+    var cat=sectionLink.dataset.sectionCategory;
+    setCat(cat,document.querySelector('.cat-chip[data-cat="'+cat+'"]'));
+    $('feed').focus();
+  }
+});
+function clearSearch(){
+  $('searchInput').value='';state.q='';
+  $('searchClear').classList.remove('show');
+  closeAutocomplete();
+  $('searchInput').focus();
+  renderFeed();
+}
+
+// ─── Open now toggle ───────────────────────────────────────────────
+function toggleOpenNow(el){
+  state.openNow=!state.openNow;
+  el.classList.toggle('active',state.openNow);
+  el.setAttribute('aria-pressed',state.openNow?'true':'false');
+  localStorage.setItem('storepro_open_now',state.openNow?'1':'0');
+  renderFeed();
+}
+
+// ─── Recently viewed (localStorage) ────────────────────────────────
+function trackView(slug){
+  if(!slug)return;
+  try{
+    var key='storepro_viewed';
+    var raw=localStorage.getItem(key);
+    var arr=raw?JSON.parse(raw):[];
+    arr=arr.filter(function(s){return s!==slug});
+    arr.unshift(slug);
+    arr=arr.slice(0,8);
+    localStorage.setItem(key,JSON.stringify(arr));
+  }catch(e){}
+}
+function getRecentlyViewed(){
+  try{
+    var raw=localStorage.getItem('storepro_viewed');
+    var slugs=raw?JSON.parse(raw):[];
+    var byslug={};allStores.forEach(function(s){byslug[s.slug]=s});
+    var list=[];slugs.forEach(function(sl){if(byslug[sl])list.push(byslug[sl])});
+    return list;
+  }catch(e){return []}
+}
+
+// ─── Geolocation city detection ────────────────────────────────────
+function detectCity(){
+  var btn=$('geoBtn'),txt=$('geoBtnText');
+  if(!navigator.geolocation){txt.textContent='Geolocation not supported';return}
+  txt.textContent='Detecting...';btn.disabled=true;
+  navigator.geolocation.getCurrentPosition(function(pos){
+    var lat=pos.coords.latitude,lon=pos.coords.longitude;
+    fetch('https://nominatim.openstreetmap.org/reverse?format=json&lat='+lat+'&lon='+lon+'&zoom=10&addressdetails=1',{
+      headers:{'Accept':'application/json'}
+    }).then(function(r){return r.json()}).then(function(data){
+      btn.disabled=false;
+      var addr=data.address||{};
+      var detected=addr.city||addr.town||addr.village||addr.suburb||addr.county||'';
+      if(!detected){txt.textContent='Couldn\'t detect — pick manually';return}
+      // Fuzzy match against known cities
+      var match=null;
+      for(var i=0;i<allCities.length;i++){
+        var c=allCities[i];
+        if(c.toLowerCase()===detected.toLowerCase()||c.toLowerCase().indexOf(detected.toLowerCase())>=0||detected.toLowerCase().indexOf(c.toLowerCase())>=0){match=c;break}
+      }
+      if(match){
+        setCity(match);
+        txt.textContent='✓ Set to '+match;
+      }else{
+        txt.textContent='No shops in '+detected+' yet';
+        setTimeout(function(){txt.textContent='Use my current location'},2400);
+      }
+    }).catch(function(){btn.disabled=false;txt.textContent='Couldn\'t detect — pick manually'});
+  },function(err){
+    btn.disabled=false;
+    if(err.code===1)txt.textContent='Permission denied — pick manually';
+    else txt.textContent='Couldn\'t get location';
+  },{timeout:8000,maximumAge:600000});
+}
+
+function getFiltered(){
+  return allStores.filter(function(s){
+    if(state.city!=='all'&&s.city!==state.city)return false;
+    if(state.cat==='essentials'&&!['grocery','pharmacy','bakery','meatshop','hardware'].includes(s.type))return false;
+    if(state.cat==='other'&&SECTION_ORDER.some(function(type){return s.type.includes(type)}))return false;
+    if(state.cat!=='all'&&state.cat!=='essentials'&&state.cat!=='other'&&!s.type.includes(state.cat))return false;
+    if(state.openNow&&!s.acceptingOrders)return false;
+    if(s.rating<state.rating)return false;
+    if(state.fulfillment&&!s.fulfillment.includes(state.fulfillment))return false;
+    if(state.q){
+      var hay=(s.shop+' '+s.slug+' '+s.city+' '+s.address+' '+typeLabel(s.type)+' '+s.type+' '+s.tagline).toLowerCase();
+      if(hay.indexOf(state.q)<0)return false;
+    }
+    return true;
+  });
+}
+
+// Trending score: rating × log(reviews + 1)
+// Excludes new shops (give them a fair shake before competing on metrics)
+function trendingScore(s){
+  if(!s.rating)return 0;
+  return s.rating*Math.log((s.reviewCount||0)+1)+s.rating*0.1;
+}
+
+function cardHtml(s){
+  var isStudy=/^(library|study|coaching)$/.test(s.type);
+  var symbol=typeSymbol(s.type);
+  var logo=String(s.logo||'').trim();
+  var logoUrl=logo?safeShopUrl_(logo):'#';
+  var brand=/^#[0-9a-f]{6}$/i.test(s.brandColor||'')?s.brandColor:'';
+  var badges='';
+  if(s.featured)badges+='<span class="card-badge b-featured">★ Featured</span>';
+  if(s.verified&&!s.featured)badges+='<span class="card-badge b-verified">✓ Verified</span>';
+  if(s.isNew&&!s.featured)badges+='<span class="card-badge b-new">New</span>';
+  var statusBadge=s.acceptingOrders
+    ? '<span class="card-status">'+(isStudy?'Available':'Accepting orders')+'</span>'
+    : '<span class="card-status closed">'+(isStudy?'Unavailable':'Not accepting orders')+'</span>';
+  return '<a class="card" href="'+escAttr(s.url)+'" data-slug="'+escAttr(s.slug)+'" data-shop-type="'+escAttr(s.type)+'">'
+    +'<div class="card-thumb"'+(brand?' style="--shop-accent:'+brand+'"':'')+'>'
+      +'<div class="card-thumb-icon" aria-hidden="true"><svg><use href="assets/site/business-icons.svg#'+symbol+'"></use></svg></div>'
+      +(logoUrl!=='#'?'<img class="card-logo" src="'+escAttr(logoUrl)+'" alt="" loading="lazy" decoding="async" onload="this.classList.add(\'is-loaded\')" onerror="this.remove()">':'')
+      +(badges?'<div class="card-badges">'+badges+'</div>':'')
+    +'</div>'
+    +'<div class="card-body">'
+      +'<div class="card-name"><span class="card-name-text">'+esc(s.shop)+'</span>'+(s.verified?'<span class="card-verified" title="Verified">✓</span>':'')+'</div>'
+      +'<div class="card-meta"><span>'+esc(typeLabel(s.type))+'</span>'+(s.city?' <span class="dot">·</span> <span>'+esc(s.city)+'</span>':'')+'</div>'
+      +(s.tagline?'<div class="card-tagline">'+esc(s.tagline)+'</div>':'')
+      +'<div class="card-availability">'+statusBadge+s.fulfillment.map(function(option){
+        return '<span class="card-fulfillment">'+(option==='delivery'?'Delivery':'Pickup')+'</span>';
+      }).join('')+'</div>'
+    +'</div>'
+    +'<div class="card-foot'+(s.rating?'':' no-rating')+'">'
+      +(s.rating?'<div class="card-rating"><span class="card-rating-star">★</span> '+s.rating.toFixed(1)+(s.reviewCount?' <span style="color:var(--ink-3);font-weight:500">('+s.reviewCount+')</span>':'')+'</div>':'')
+      +'<div class="card-open">'+(isStudy?'View details':'View shop')+' →</div>'
+    +'</div>'
+    +'</a>';
+}
+
+function sectionHtml(title, emoji, stores, opts){
+  if(!stores.length)return '';
+  opts=opts||{};
+  var layout=opts.layout||'h-scroll';
+  var count=opts.total||stores.length;
+  return '<section class="section">'
+    +'<div class="section-hdr">'
+      +'<h2 class="section-h">'+(emoji?'<span class="section-h-emoji" aria-hidden="true">'+emoji+'</span>':'')+esc(title)+'<span class="section-count">'+count+'</span></h2>'
+      +(opts.category?'<button type="button" class="section-link" data-section-category="'+opts.category+'" aria-label="View all '+escAttr(title)+'">View all →</button>':'')
+    +'</div>'
+    +'<div class="'+layout+'">'+stores.map(cardHtml).join('')+'</div>'
+    +'</section>';
+}
+
+function sortByScore(a,b){
+  if(state.sort==='name')return a.shop.localeCompare(b.shop);
+  if(state.sort==='rating')return b.rating-a.rating||b.reviewCount-a.reviewCount||a.shop.localeCompare(b.shop);
+  // City-affinity boost: when a city is selected, shops in that city win all ties.
+  // This means the homepage feels relevant even within the global "All shops" view.
+  if(state.city&&state.city!=='all'){
+    var aCity=String(a.city||'').toLowerCase()===state.city.toLowerCase();
+    var bCity=String(b.city||'').toLowerCase()===state.city.toLowerCase();
+    if(aCity!==bCity)return aCity?-1:1;
+  }
+  if(a.featured!==b.featured)return (b.featured?1:0)-(a.featured?1:0);
+  if(b.rating!==a.rating)return b.rating-a.rating;
+  if(a.verified!==b.verified)return (b.verified?1:0)-(a.verified?1:0);
+  if(a.acceptingOrders!==b.acceptingOrders)return (b.acceptingOrders?1:0)-(a.acceptingOrders?1:0);
+  return a.shop.localeCompare(b.shop);
+}
+
+function emptyHtml(h,p){
+  return '<div class="empty">'
+    +'<div class="empty-ic">🔍</div>'
+    +'<h3>'+esc(h)+'</h3>'
+    +'<p>'+esc(p)+'</p>'
+    +'<button class="empty-cta" onclick="resetFilters()">Show all shops</button>'
+    +'</div>';
+}
+function renderEmpty(h,p){
+  $('feed').innerHTML='<div class="empty"><div class="empty-ic">⌁</div><h3>'+esc(h)+'</h3><p>'+esc(p)+'</p><button class="empty-cta" onclick="retryLoadStores()">Try again</button></div>';
+}
+function retryLoadStores(){
+  registryState='loading';
+  $('feed').innerHTML='<div class="section"><div class="section-hdr"><div class="section-h">Loading local businesses…</div></div><div class="h-scroll" id="initSkel"></div></div>';
+  showInitialSkeleton();loadStores();
+}
+function resetFilters(){
+  state.q='';state.cat='all';state.city='all';state.openNow=false;
+  state.rating=0;state.fulfillment='';state.sort='recommended';
+  $('ratingFilter').value='0';$('fulfillmentFilter').value='';$('sortFilter').value='recommended';
+  $('searchInput').value='';$('searchClear').classList.remove('show');
+  closeAutocomplete();
+  $('openNowToggle').classList.remove('active');$('openNowToggle').setAttribute('aria-pressed','false');
+  document.querySelectorAll('.cat-chip').forEach(function(chip){
+    var active=chip.dataset.cat==='all';
+    chip.classList.toggle('active',active);
+    chip.setAttribute('aria-pressed',String(active));
+  });
+  localStorage.setItem('storepro_city','all');
+  localStorage.setItem('storepro_open_now','0');
+  updateCityPill();
+  renderFeed();
+}
+
+function renderFeed(){
+  if(registryState!=='ready')return;
+  var feed=$('feed');
+  var list=getFiltered();
+
+  // If user is searching or filtering by category → single result section
+  if(state.q||state.cat!=='all'||state.rating||state.fulfillment||state.sort!=='recommended'){
+    if(!list.length){
+      feed.innerHTML=emptyHtml(
+        state.q?'No shops match "'+state.q+'"':'No businesses match your filters',
+        'Try a different search, city, category or filter.'
+      );
+      return;
+    }
+    list.sort(sortByScore);
+    var title;
+    if(state.q)title='Results for "'+state.q+'"';
+    else if(state.cat!=='all')title=typePlural(state.cat);
+    else title='All shops';
+    if(state.city!=='all')title+=' in '+state.city;
+    feed.innerHTML=sectionHtml(title,(state.cat!=='all'?typeIcon(state.cat):''),list,{layout:'v-grid'});
+    return;
+  }
+
+  // Default home: featured + new + per-category sections
+  if(!list.length){
+    feed.innerHTML=emptyHtml(
+      state.openNow?'No businesses accepting orders right now':state.city!=='all'?'No shops in '+state.city+' yet':'No shops live yet',
+      state.openNow?'Show all businesses or try another city.':state.city!=='all'?'Try All cities or check back soon.':'Check back soon to discover local businesses.'
+    );
+    return;
+  }
+
+  var html='';
+
+  // Recently viewed — only render on return visits with matches in current filter
+  var recent=getRecentlyViewed().filter(function(s){
+    if(state.city!=='all'&&s.city!==state.city)return false;
+    if(state.openNow&&!s.acceptingOrders)return false;
+    return true;
+  });
+  if(recent.length>=2){
+    html+=sectionHtml('Recently viewed','🕘',recent);
+  }
+
+  // Featured (gold star)
+  var featured=list.filter(function(s){return s.featured}).sort(sortByScore);
+  if(featured.length){
+    html+=sectionHtml('Featured',null,featured.slice(0,12));
+  }
+
+  // Trending — rated shops sorted by composite popularity score
+  // Only render when there's enough data (≥4 rated shops) so it doesn't look thin
+  var rated=list.filter(function(s){return s.rating>0&&!s.featured});
+  if(rated.length>=4){
+    rated.sort(function(a,b){return trendingScore(b)-trendingScore(a)});
+    html+=sectionHtml('Trending','🔥',rated.slice(0,10));
+  }
+
+  // New on StorePro
+  var newOnes=list.filter(function(s){return s.isNew&&!s.featured}).sort(function(a,b){
+    return (b.createdAt?b.createdAt.getTime():0)-(a.createdAt?a.createdAt.getTime():0);
+  });
+  if(newOnes.length){
+    html+=sectionHtml('New on StorePro','✨',newOnes.slice(0,12));
+  }
+  SECTION_ORDER.forEach(function(cat){
+    var subset=list.filter(function(s){return s.type.indexOf(cat)>=0}).sort(sortByScore);
+    if(subset.length){
+      html+=sectionHtml(typePlural(cat),typeIcon(cat),subset.slice(0,12),{category:cat,total:subset.length});
+    }
+  });
+  var others=list.filter(function(s){return !SECTION_ORDER.some(function(type){return s.type.includes(type)})}).sort(sortByScore);
+  if(others.length){
+    html+=sectionHtml('Other businesses','🏪',others.slice(0,12),{category:'other',total:others.length});
+  }
+
+  feed.innerHTML=html||emptyHtml('No shops to show','Adjust your filters above.');
+}
+
+loadStores();
+</script>
+</body>
+</html>

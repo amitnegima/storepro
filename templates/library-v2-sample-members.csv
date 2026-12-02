@@ -1,0 +1,3 @@
+MemberID,EnrolledAt,Name,FatherName,Phone,DOB,Email,Aadhar,Preparation,ExamDetails,PhotoURL,Plan,StartDate,ExpiryDate,Seat,Shift,TotalPaid,Discount,PaymentDate,Status,LastReminderSent,Notes,AadharPhotoURL,EnrollmentMode
+DEMO-001,2026-11-01,Demo Member One,,,,,,,,,Monthly Shift,2026-11-01,2026-12-01,S1,S1,600,0,2026-11-01,Active,,,,
+DEMO-002,2026-11-02,Demo Member Two,,,,,,,,,Monthly Full Day,2026-11-02,2026-12-02,S2,FULL,0,0,,Pending,,,,

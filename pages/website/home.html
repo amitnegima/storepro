@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <script src="assets/site/directory/entity-config.js?v=5"></script>
+  <script>
+    (() => {
+      const query = new URLSearchParams(location.search);
+      const subdomain = location.hostname.match(/^([a-z0-9-]+)\.(?:storepro\.in|localhost)$/i)?.[1];
+      const slug = window.storeProEntitySlug?.(query.get('store') || subdomain);
+      const view = query.get('view');
+      if (['business', 'details'].includes(view) || slug) {
+        window.storeProHomeSlug = slug;
+        window.storeProHomeView = ['business', 'details'].includes(view) ? view : 'auto';
+        return;
+      }
+      document.documentElement.style.visibility = 'hidden';
+      location.replace('tenant-home.html' + location.search + location.hash);
+    })();
+  </script>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="Business details and customer services on StorePro.">
+  <title>Business details | StorePro</title>
+  <link rel="icon" href="assets/brand/storepro-public-mark.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@400;500;600;700;800&display=swap">
+  <script src="assets/site/homepage-modern.config.js"></script>
+  <script src="assets/site/homepage-theme.js"></script>
+  <link rel="stylesheet" href="assets/brand/tokens.css">
+  <link rel="stylesheet" href="assets/site/public-theme.css">
+  <link rel="stylesheet" href="assets/site/directory/entity.css?v=5">
+  <link rel="stylesheet" href="assets/site/directory/entity-motion.css?v=4">
+  <link rel="stylesheet" href="assets/site/directory/entity-details.css">
+  <script src="assets/site/directory/public-registry.js?v=5" defer></script>
+  <script src="assets/site/directory/entity-motion.js?v=3" defer></script>
+  <script src="assets/site/directory/entity-details.js" defer></script>
+  <script src="assets/site/directory/entity.js?v=8" defer></script>
+</head>
+<body class="entity-page">
+  <a class="entity-skip" href="#entity-main">Skip to business page</a>
+  <header class="entity-header entity-wrap">
+    <a href="index.html" class="entity-brand" data-directory>
+      <img src="assets/brand/storepro-public-mark.svg" alt="" width="34" height="34">
+      StorePro
+    </a>
+    <a href="index.html#feed" class="entity-back" data-directory>← Explore businesses</a>
+    <button class="theme-toggle" type="button" hidden>Dark theme</button>
+  </header>
+  <main class="entity-wrap" id="entity-main" tabindex="-1">
+    <div id="entity-status" class="entity-status" role="status">
+      <p>Loading business details…</p>
+      <button id="entity-retry" type="button" hidden>Try again</button>
+    </div>
+    <noscript><p>Enable JavaScript to view business details or <a href="index.html">return to StorePro</a>.</p></noscript>
+    <article id="entity-profile" hidden>
+      <header id="entity-info-hero" class="entity-info-hero" hidden>
+        <div>
+          <a id="entity-shop-home" href="home.html">← Shop homepage</a>
+          <p id="entity-info-category"></p>
+          <h1 id="entity-info-name"></h1>
+          <p id="entity-info-summary" hidden></p>
+        </div>
+        <a class="entity-action entity-info-action" data-action hidden></a>
+      </header>
+      <div id="entity-story">
+        <div class="entity-hero" id="entity-stage">
+          <div class="entity-intro">
+            <div class="entity-meta">
+              <img id="entity-logo" width="36" height="36" alt="" hidden>
+              <p id="entity-category"></p>
+            </div>
+            <h1 id="entity-name"></h1>
+            <p id="entity-summary" class="entity-summary" hidden></p>
+            <div id="entity-scene-copy" class="entity-scene-copy" hidden>
+              <h2 id="entity-scene-title"></h2>
+              <p id="entity-scene-description"></p>
+            </div>
+            <div class="entity-intro-actions">
+              <a class="entity-action" data-action hidden></a>
+              <p id="entity-action-note" hidden></p>
+            </div>
+            <a class="entity-info-link" data-details-link hidden>Shop details &amp; reviews ↗</a>
+          </div>
+          <div id="entity-visual" class="entity-visual" aria-hidden="true">
+            <img id="entity-hero-image" alt="" fetchpriority="high" hidden>
+            <svg id="entity-icon" viewBox="0 0 24 24"><use href="assets/site/business-icons.svg#other"></use></svg>
+          </div>
+          <div id="entity-scenes" class="entity-scenes" hidden>
+            <nav id="entity-scene-links" aria-label="Homepage chapters"></nav>
+            <div class="entity-scene-footer">
+              <p>Illustrative imagery</p>
+              <a data-details-link hidden>Shop details &amp; reviews ↗</a>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div id="entity-details" tabindex="-1">
+        <div id="entity-review-panel" class="entity-review-panel" hidden>
+          <section class="entity-review-content" aria-labelledby="entity-review-heading">
+            <h2 id="entity-review-heading">Ratings &amp; reviews</h2>
+            <p id="entity-rating" class="entity-rating" hidden></p>
+            <p id="entity-review-status" role="status"></p>
+            <button id="entity-review-retry" type="button" hidden>Try again</button>
+            <ul id="entity-review-list" class="entity-review-list" hidden></ul>
+            <a id="entity-more-reviews" target="_blank" rel="noopener" hidden>More reviews on Google Maps ↗</a>
+          </section>
+          <section id="entity-contact-panel" class="entity-contact-panel" aria-labelledby="entity-contact-heading" hidden>
+            <h2 id="entity-contact-heading">Hours &amp; contact</h2>
+            <p id="entity-timing" hidden></p>
+            <dl id="entity-hours" class="entity-hours" hidden></dl>
+            <div class="entity-contact-actions">
+              <a id="entity-call" hidden>Call shop</a>
+              <a id="entity-whatsapp" target="_blank" rel="noopener" hidden>WhatsApp ↗</a>
+            </div>
+          </section>
+        </div>
+        <dl id="entity-facts" class="entity-facts" hidden></dl>
+        <section id="entity-highlights" class="entity-highlights" aria-labelledby="entity-section-title" hidden>
+          <h2 id="entity-section-title"></h2>
+          <div id="entity-highlight-list" class="entity-highlight-list"></div>
+        </section>
+        <section id="entity-location" class="entity-location" aria-labelledby="entity-location-title" hidden>
+          <div class="entity-visit">
+            <span class="entity-location-pin" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M20 10c0 5-8 10-8 10S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg></span>
+            <div>
+              <h2 id="entity-location-title">Location</h2>
+              <p id="entity-address"></p>
+            </div>
+          </div>
+          <div class="entity-visit-actions">
+            <a id="entity-directions" target="_blank" rel="noopener" hidden>Get directions ↗</a>
+            <a class="entity-info-link" data-details-link hidden>Shop details &amp; reviews ↗</a>
+            <a class="entity-action entity-visit-action" data-action hidden></a>
+          </div>
+        </section>
+      </div>
+      <div class="entity-mobile-action">
+        <a class="entity-action" data-action hidden></a>
+      </div>
+    </article>
+  </main>
+</body>
+</html>

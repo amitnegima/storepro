@@ -1,0 +1,102 @@
+/* Shared storefront presentation. Tenant colors and existing ordering flows stay in the individual pages. */
+body.storefront-refresh{--f:"Inter","Segoe UI",system-ui,sans-serif;--F:"Inter","Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+body.storefront-refresh :focus-visible{outline:3px solid var(--brand,#204ff5);outline-offset:3px}
+
+/* Customer-facing recovery page, available even without a tenant configuration. */
+.storefront-state-visible > :not(.storefront-state){display:none!important}
+.storefront-state{display:grid;place-items:center;min-height:100vh;min-height:100dvh;padding:20px;background:radial-gradient(ellipse at 50% 5%,#dbe6ff,transparent 64%),#f3f6fb;color:#142139;font:400 15px/1.6 "Inter","Segoe UI",system-ui,sans-serif}
+.storefront-state-card{width:min(100%,540px);padding:clamp(24px,6vw,48px);border:1px solid #d5e0f0;border-radius:var(--sp-radius-feature);background:#fff;box-shadow:var(--sp-shadow-raised)}
+.storefront-state-card h1{margin:18px 0 9px;font-size:clamp(26px,5vw,39px);line-height:1.08;letter-spacing:-.045em}
+.storefront-state-card p{margin:0;color:#52617a;overflow-wrap:anywhere}
+.storefront-state-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px}
+.storefront-state-actions :is(a,button){display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:9px 14px;border:1px solid #c2cfea;border-radius:var(--sp-radius-control);background:#fff;color:#183d9b;font:700 13px/1.4 "Inter","Segoe UI",system-ui,sans-serif;text-align:center;text-decoration:none;cursor:pointer}
+.storefront-state-actions :is(a,button):first-child{background:#204fc4;border-color:#204fc4;color:#fff}
+.storefront-state-actions :is(a,button):hover{filter:brightness(.94)}
+
+/* General shop */
+.shop-generic .hdr{box-shadow:0 4px 18px #1b2b4510}
+.shop-generic .logo-ic{border-radius:12px}
+.shop-generic .hdr-search input,.shop-generic .btn-cart,.shop-generic .btn-call,.shop-generic .lang-btn{border-radius:12px}
+.shop-generic .hero-box{min-height:160px;justify-content:center;border-radius:24px;background:linear-gradient(125deg,var(--brand-dk),var(--brand));padding:30px 34px}
+.shop-generic .hero-box h1{font-size:clamp(22px,3.5vw,34px);letter-spacing:-.035em}
+.shop-generic .cat{height:40px;padding-inline:16px}
+.shop-generic .grid{gap:14px}
+.shop-generic .pc{border-radius:18px;box-shadow:0 4px 18px #192d4d0c}
+.shop-generic .pc-top{margin:6px 6px 0;border-radius:13px}
+.shop-generic .pc-bot{padding:13px 14px 15px}
+.shop-generic .pc-name{font-size:14px}
+.shop-generic .pc-btn,.shop-generic .pc-stepper{height:36px;border-radius:10px}
+.shop-generic .stickybar-card{border-radius:18px;box-shadow:0 10px 30px #15243a35}
+.shop-generic .mbox,.shop-generic .confirm-box,.shop-generic .track-box,.shop-generic .qr-box{border-radius:22px}
+.shop-generic .cd{border-radius:22px 0 0 22px;overflow:hidden}
+
+/* Food storefronts */
+.shop-food .top{box-shadow:0 4px 18px #1726410c}
+.shop-food .top-back,.shop-food .top-cart-icon{border-radius:12px}
+.shop-food .hero{width:calc(100% - 32px);height:auto;min-height:190px;margin:16px auto 0;border-radius:22px;box-shadow:0 9px 26px #18274116}
+.shop-food .hero-content{height:auto;min-height:190px;padding:24px}
+.shop-food .hero-title{font-size:clamp(23px,4vw,30px);letter-spacing:-.035em}
+.shop-food .hero-info span{border:1px solid #ffffff35}
+.shop-food .hero-cta{border-radius:12px;letter-spacing:0}
+.shop-food .cat-nav-btn{padding-inline:16px}
+.shop-food .menu-section{width:calc(100% - 32px);margin:12px auto;padding:20px;border:1px solid var(--line);border-radius:20px;box-shadow:0 5px 20px #192d4d0a}
+.shop-food .menu-section-title{font-size:18px;letter-spacing:-.025em}
+.shop-food .dish{padding-block:18px}
+.shop-food .dish-name{font-size:15px}
+.shop-food .dish-img,.shop-food .dish-img-ph{border-radius:15px}
+.shop-food .dish-add-btn,.shop-food .dish-stepper{border-radius:10px}
+.shop-food .cart-bar-card{border-radius:18px;box-shadow:0 10px 30px #15243a35}
+.shop-food .cart-drawer{border-radius:22px 0 0 22px;overflow:hidden}
+.shop-food .co-input,.shop-food .co-textarea,.shop-food .co-loc-btn,.shop-food .cd-go{border-radius:12px}
+
+/* Meat shop */
+.shop-meat .hdr{box-shadow:0 4px 18px #1726410c}
+.shop-meat .hdr-hero{border-radius:0 0 22px 22px;overflow:hidden;background:linear-gradient(150deg,var(--R),var(--R2))}
+.shop-meat .banner{background:linear-gradient(135deg,var(--R),var(--R2))}
+.shop-meat .item{border-radius:18px;box-shadow:0 4px 18px #192d4d0c}
+.shop-meat .cbar-card{border-radius:18px;box-shadow:0 10px 30px #15243a35}
+.shop-meat .drawer{border-radius:24px 24px 0 0}
+
+/* The tenant landing and alternate fast-food template. */
+.shop-landing .page{box-shadow:0 10px 48px #18274116}
+.shop-landing .hdr{border-bottom-color:var(--line)}
+.shop-landing .stats-bar,.shop-landing .about-card,.shop-landing .loc-card,.shop-landing .menu-item,.shop-landing .contact-btn{border-radius:18px}
+.shop-landing .hdr-cta,.shop-landing .btn,.shop-landing .sticky-cta .btn-fixed{border-radius:12px}
+.shop-fastfood2 .topbar{box-shadow:0 4px 18px #1726410c}
+.shop-fastfood2 .product,.shop-fastfood2 .special,.shop-fastfood2 .bill-card{border-radius:18px}
+.shop-fastfood2 .product-name .veg-d{flex:0 0 14px}
+.shop-fastfood2 .sheet{border-radius:24px 24px 0 0}
+.shop-fastfood2 .btn,.shop-fastfood2 .field-i,.shop-fastfood2 .add-btn{border-radius:12px}
+
+/* Catalog and checkout surfaces. Accent colors continue to come from the tenant. */
+.shop-generic :is(.pc,.cd,.mbox),.shop-meat :is(.item,.drawer),.shop-fastfood2 :is(.product,.sheet),.shop-food:not(.fastfood) :is(.menu-section,.cart-drawer,.co-drawer){box-shadow:var(--sp-shadow-card)}
+.shop-generic .hero-box{background:radial-gradient(ellipse at 86% 0%,#ffffff25,transparent 55%),linear-gradient(125deg,var(--brand-dk),var(--brand));min-height:clamp(155px,19vw,250px)}
+.shop-generic .hero-box h1{max-width:25ch;font-size:clamp(27px,4vw,46px)}
+.shop-generic .pc-name,.shop-meat .item-name,.shop-fastfood2 .product-name,.shop-food:not(.fastfood) .dish-name{line-height:1.3;overflow-wrap:anywhere}
+.shop-food:not(.fastfood) .hero-content{min-height:clamp(185px,24vw,280px)}
+.shop-food:not(.fastfood) .hero-title{font-size:clamp(26px,4.6vw,44px)}
+.shop-food:not(.fastfood) .cat-nav-btn{min-height:44px}
+.shop-food:not(.fastfood) .dish-price{font-variant-numeric:tabular-nums}
+.shop-fastfood2 .hero{box-shadow:var(--sp-shadow-card)}
+.shop-fastfood2 .hero-shop{font-size:clamp(24px,4.2vw,42px);letter-spacing:-.045em}
+.shop-meat .item{border:1px solid var(--Bdr,#e5e7eb)}
+.shop-meat .item-price,.shop-fastfood2 .product-price{font-variant-numeric:tabular-nums}
+.shop-landing .hero-name{font-size:clamp(28px,5vw,48px);letter-spacing:-.044em}
+.shop-landing .hero-actions .btn{min-height:44px}
+.shop-landing :is(.about-card,.loc-card,.stats-bar,.menu-item){box-shadow:var(--sp-shadow-card)}
+.shop-food.fastfood .menu-area .dish{box-shadow:var(--sp-shadow-card)}
+.shop-food.fastfood .store-info-row{border-radius:var(--sp-radius-card)}
+
+@media(max-width:600px){
+  .storefront-state-actions :is(a,button){flex:1 1 100%}
+  .shop-generic .hero-box{min-height:140px;padding:24px 20px;border-radius:20px}
+  .shop-generic .grid{gap:10px}.shop-generic .pc-bot{padding:11px}
+  .shop-food .hero{width:calc(100% - 24px);min-height:170px;margin-top:12px;border-radius:18px}
+  .shop-food .hero-content{min-height:170px;padding:19px}
+  .shop-food .menu-section{width:calc(100% - 24px);padding:16px;border-radius:18px}
+  .shop-food .cart-drawer{top:auto;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));left:10px;width:auto;max-width:none;height:min(82vh,720px);height:min(82dvh,720px);border-radius:24px;transform:translateY(calc(100% + 24px))}
+  .shop-food .cart-drawer.open{transform:translateY(0)}
+  .shop-meat .drawer{right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));left:10px;width:auto;border-radius:24px;transform:translateY(calc(100% + 24px))}
+  .shop-meat .drawer.open{transform:translateY(0)}
+}
+@media(prefers-reduced-motion:reduce){body.storefront-refresh *,body.storefront-refresh *::before,body.storefront-refresh *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}

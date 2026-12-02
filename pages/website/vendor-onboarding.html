@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Set up a study library in StorePro, preview its student page, and download a starter workbook.">
+  <title>Business setup | StorePro</title>
+  <link rel="icon" type="image/svg+xml" href="assets/brand/storepro-mark-light.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="assets/site/onboarding/onboarding.css">
+  <script src="vendor/sheetjs-0.20.3.mini.js" defer></script>
+  <script src="assets/site/library/library-workbook.js" defer></script>
+  <script src="assets/site/onboarding/onboarding.js" defer></script>
+<link rel="stylesheet" href="assets/brand/interface.css">
+</head>
+<body class="owner-workspace">
+  <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 7a6 6 0 0 0-4.5-2H3v13h4.5a6 6 0 0 1 4.5 2 6 6 0 0 1 4.5-2H21V5h-4.5A6 6 0 0 0 12 7Zm0 0v13"/></symbol>
+    <symbol id="i-business" viewBox="0 0 24 24"><path d="m3 9 2-5h14l2 5M3 9h18v1a3 3 0 0 1-5 2.2 3 3 0 0 1-4 0 3 3 0 0 1-4 0A3 3 0 0 1 3 10V9Zm2 4v7h14v-7m-9 7v-4h4v4"/></symbol>
+    <symbol id="i-location" viewBox="0 0 24 24"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></symbol>
+    <symbol id="i-plans" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18m-14 5h4"/></symbol>
+    <symbol id="i-review" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="16" rx="2"/><path d="M9 5V3h6v2m-6 8 2 2 4-4"/></symbol>
+    <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 4 2c-1 .7-1.5 1.2-1.5 2m0 3h.01"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12s3.4-6 9.5-6 9.5 6 9.5 6-3.4 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.5"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="M19 12H5m6-6-6 6 6 6"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24"><path d="M8 16 17 7M8 7h9v9"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-seat" viewBox="0 0 24 24"><path d="M6 13V7a3 3 0 0 1 3-3h6a3 3 0 0 1 3 3v6m-12 0h12a2 2 0 0 1 2 2v2H4v-2a2 2 0 0 1 2-2Zm0 4v3m12-3v3"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24"><path d="m5 3 4 1 1 4-2 2a14 14 0 0 0 6 6l2-2 4 1 1 4c-1 2-3 3-6 2-5-1.7-10.3-7-12-12-1-3 0-5 2-6Z"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-4-4 4 4 4-4M5 16v4h14v-4"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v5m4-5v5"/></symbol>
+  </svg>
+
+  <a class="skip-link" href="#business-setup">Skip to setup</a>
+
+  <div class="workspace">
+    <aside class="sidebar" aria-label="Owner workspace">
+      <a class="brand" href="homepage-modern.html" aria-label="StorePro home">
+        <img src="assets/brand/storepro-mark-light.svg" width="34" height="34" alt="">StorePro
+      </a>
+      <div class="workspace-type">
+        <span class="workspace-icon"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg></span>
+        <span><strong>Study Library</strong><small>Business type</small></span>
+      </div>
+
+      <nav class="step-nav" aria-labelledby="setup-nav-label">
+        <p class="nav-label" id="setup-nav-label">SETUP CHECKLIST</p>
+        <ol>
+          <li><button type="button" data-go-step="business" aria-controls="panel-business" aria-current="step"><svg class="icon" aria-hidden="true"><use href="#i-business"/></svg><span class="step-label"><span class="step-full">Business profile</span><span class="step-short">Business</span></span><span class="step-status" data-step-status="business"></span></button></li>
+          <li><button type="button" data-go-step="location" aria-controls="panel-location"><svg class="icon" aria-hidden="true"><use href="#i-location"/></svg><span class="step-label"><span class="step-full">Location &amp; seats</span><span class="step-short">Location</span></span><span class="step-status" data-step-status="location"></span></button></li>
+          <li><button type="button" data-go-step="plans" aria-controls="panel-plans"><svg class="icon" aria-hidden="true"><use href="#i-plans"/></svg><span class="step-label"><span class="step-full">Membership plans</span><span class="step-short">Plans</span></span><span class="step-status" data-step-status="plans"></span></button></li>
+          <li><button type="button" data-go-step="review" aria-controls="panel-review"><svg class="icon" aria-hidden="true"><use href="#i-review"/></svg><span class="step-label"><span class="step-full">Review &amp; download</span><span class="step-short">Review</span></span><span class="step-status" data-step-status="review"></span></button></li>
+        </ol>
+      </nav>
+
+      <div class="sidebar-footer">
+        <a class="help-link" href="contact.html"><svg class="icon" aria-hidden="true"><use href="#i-help"/></svg><span>Get help</span><svg class="icon outbound"><use href="#i-external"/></svg></a>
+      </div>
+    </aside>
+
+    <header class="topbar">
+      <div class="breadcrumb"><span>Owner workspace</span><span class="breadcrumb-divider" aria-hidden="true">/</span><strong>Business setup</strong></div>
+      <div class="topbar-actions">
+        <span class="save-status" data-save-status role="status">Draft on this device</span>
+        <a class="button button-small button-outline top-preview" href="#site-preview"><svg class="icon" aria-hidden="true"><use href="#i-eye"/></svg><span>View preview</span></a>
+      </div>
+    </header>
+
+    <main class="main" id="business-setup" tabindex="-1">
+      <section class="intro" aria-labelledby="intro-title">
+        <div class="intro-copy">
+          <p class="eyebrow intro-eyebrow"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg> Study Library onboarding</p>
+          <h1 id="intro-title">Set up your study library</h1>
+          <p>Add your details, create membership plans, and preview the page students will see.</p>
+          <button class="button button-demo" type="button" data-action="demo">Load Study Point example <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+        </div>
+        <div class="intro-art" aria-hidden="true">
+          <div class="art-orbit art-orbit-outer"></div><div class="art-orbit art-orbit-inner"></div>
+          <span class="art-spark art-spark-top">✦</span><span class="art-spark art-spark-bottom">✦</span>
+          <div class="art-card art-card-back"><span></span><span></span><span></span></div>
+          <div class="art-card art-card-front"><div class="art-card-icon"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg></div><span></span><span></span><span></span></div>
+          <div class="art-verified"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg></div>
+        </div>
+      </section>
+
+      <div class="content-grid">
+        <section class="setup-card" id="setup-form" aria-label="Business setup form" tabindex="-1">
+          <div class="setup-progress">
+            <div class="progress-heading"><span>Setup progress</span><span data-progress-label>0 of 4 complete</span></div>
+            <progress data-progress-value aria-label="Setup progress" value="0" max="4"></progress>
+          </div>
+          <noscript><p class="form-message">Enable JavaScript to edit and save a draft. You can also <a href="library-setup.html">open the spreadsheet setup</a>.</p></noscript>
+          <form id="onboarding-form" data-vertical="studyLibrary" novalidate>
+            <div class="form-main">
+              <p class="eyebrow panel-kicker" data-step-count>Step 1 of 4</p>
+              <section class="step-panel" id="panel-business" data-step-panel="business" aria-labelledby="business-heading">
+                <div class="panel-heading"><h2 id="business-heading" tabindex="-1">Business profile</h2><p>Add your library’s public information and keep an owner contact in your draft.</p></div>
+                <div class="fields">
+                  <label class="field">
+                    <span>Library name</span><input name="businessName" required maxlength="100" autocomplete="organization" placeholder="e.g. Study Point Library">
+                  </label>
+                  <label class="field">
+                    <span>Preferred web address</span><span class="slug-control"><span aria-hidden="true">/</span><input name="slug" required maxlength="40" pattern="[a-z0-9]+(?:-[a-z0-9]+)*" autocapitalize="off" spellcheck="false" autocomplete="off" placeholder="study-point" aria-describedby="slug-hint"></span><small id="slug-hint">Use up to 40 lowercase letters, numbers, and hyphens. StorePro confirms availability during activation.</small>
+                  </label>
+                  <label class="field field-wide">
+                    <span>About your library <small class="optional">Optional</small></span><textarea name="description" rows="3" maxlength="320" placeholder="What should students know about your study space?"></textarea>
+                  </label>
+                  <label class="field">
+                    <span>Owner or contact name <small class="optional">Optional</small></span><input name="contactName" maxlength="100" autocomplete="name" placeholder="Full name"><small>Private to your draft.</small>
+                  </label>
+                  <label class="field">
+                    <span>Public phone number</span><input type="tel" name="phone" required maxlength="25" autocomplete="tel" placeholder="e.g. +91 98765 43210">
+                  </label>
+                  <label class="field field-wide">
+                    <span>Owner email <small class="optional">Optional</small></span><input type="email" name="email" maxlength="160" autocomplete="email" placeholder="you@example.com"><small>Private to your draft.</small>
+                  </label>
+                </div>
+              </section>
+
+              <section class="step-panel" id="panel-location" data-step-panel="location" aria-labelledby="location-heading" hidden>
+                <div class="panel-heading"><h2 id="location-heading" tabindex="-1">Location &amp; seats</h2><p>Tell students where to find you, when you're open, and what your library offers.</p></div>
+                <div class="fields">
+                  <label class="field field-wide"><span>Street address</span><input name="address" required maxlength="200" autocomplete="street-address" placeholder="Building, street and area"></label>
+                  <label class="field"><span>City</span><input name="city" required maxlength="80" autocomplete="address-level2" placeholder="e.g. Dehradun"></label>
+                  <label class="field"><span>Seat capacity</span><input name="seatCount" type="number" required min="1" max="500" step="1" inputmode="numeric" placeholder="e.g. 40"></label>
+                  <fieldset class="field-wide opening-hours">
+                    <legend>Opening hours</legend>
+                    <label class="option option-standalone"><input name="openAllDay" type="checkbox">Open 24 hours</label>
+                    <div class="fields hour-fields" data-hours-fields>
+                      <label class="field"><span>Opens at</span><input name="openingTime" type="time" required></label>
+                      <label class="field"><span>Closes at</span><input name="closingTime" type="time" required></label>
+                    </div>
+                  </fieldset>
+                  <fieldset class="field-wide facility-fields">
+                    <legend>Facilities <small class="optional">Optional</small></legend>
+                    <div class="facility-options">
+                      <label class="option"><input name="facilities" type="checkbox" value="Wi-Fi">Wi-Fi</label>
+                      <label class="option"><input name="facilities" type="checkbox" value="Power outlets">Power outlets</label>
+                      <label class="option"><input name="facilities" type="checkbox" value="Air conditioning">Air conditioning</label>
+                      <label class="option"><input name="facilities" type="checkbox" value="Parking">Parking</label>
+                      <label class="option"><input name="facilities" type="checkbox" value="Drinking water">Drinking water</label>
+                      <label class="option"><input name="facilities" type="checkbox" value="CCTV">CCTV</label>
+                    </div>
+                  </fieldset>
+                </div>
+              </section>
+
+              <section class="step-panel" id="panel-plans" data-step-panel="plans" aria-labelledby="plans-heading" hidden>
+                <div class="panel-heading"><h2 id="plans-heading" tabindex="-1">Membership plans</h2><p>Add a plan students can choose. Set the price in rupees and the duration in days.</p></div>
+                <div class="plan-list" data-plan-list></div>
+                <button class="button button-outline add-plan" data-action="add-plan" type="button"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>Add a plan</button>
+                <template data-plan-template>
+                  <div class="plan-row">
+                    <label class="field plan-name"><span>Plan name</span><input data-plan-field="name" required maxlength="80" placeholder="Monthly pass"></label>
+                    <label class="field"><span>Price (₹)</span><input data-plan-field="price" type="number" required min="0" max="9999999" step=".01" inputmode="decimal" placeholder="1500"></label>
+                    <label class="field"><span>Days</span><input data-plan-field="duration" type="number" required min="1" max="3650" step="1" inputmode="numeric" placeholder="30"></label>
+                    <button class="button remove-plan" data-remove-plan type="button" aria-label="Remove plan"><svg class="icon" aria-hidden="true"><use href="#i-trash"/></svg></button>
+                  </div>
+                </template>
+              </section>
+
+              <section class="step-panel" id="panel-review" data-step-panel="review" aria-labelledby="review-heading" hidden>
+                <div class="panel-heading"><h2 id="review-heading" tabindex="-1">Review your setup</h2><p>Check your details before downloading your starter workbook.</p></div>
+                <dl class="review-summary" data-review-summary></dl>
+                <div class="handoff"><span class="handoff-icon"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg></span><div><h3>Your spreadsheet starter</h3><p>Open the workbook in Excel or Google Sheets. <a href="contact.html">Contact StorePro</a> to activate student enrollment.</p></div></div>
+              </section>
+
+              <div class="example-note" data-example-note hidden><p>Study Point example loaded. Replace the sample details with your own before using the workbook.</p><button class="button button-plain" data-action="clear-demo" type="button">Start a fresh draft</button></div>
+              <p class="form-message" data-form-status role="status" hidden></p>
+            </div>
+            <div class="form-actions">
+              <button class="button button-plain" type="button" data-action="back" hidden><svg class="icon" aria-hidden="true"><use href="#i-back"/></svg>Back</button>
+              <button class="button button-plain" type="button" data-action="save">Save draft</button>
+              <button class="button button-primary" type="submit" data-action="next">Continue<svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+              <button class="button button-primary" type="button" data-action="export" hidden><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>Download workbook</button>
+            </div>
+          </form>
+        </section>
+
+        <aside class="preview-card" aria-labelledby="preview-heading" id="site-preview" tabindex="-1">
+          <div class="preview-heading">
+            <div><h2 id="preview-heading">Student page preview</h2><p>Updates as you edit</p></div>
+            <span class="preview-icon"><svg class="icon" aria-hidden="true"><use href="#i-eye"/></svg></span>
+          </div>
+          <div class="site-frame">
+            <div class="browser-bar"><span class="browser-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="browser-path">storepro.in/?store=<span data-preview="slug">your-library</span></span></div>
+            <div class="site-cover"><img src="assets/site/onboarding/study-library-cover.jpg" alt="" width="420" height="180"><span>Study Library</span></div>
+            <div class="site-content">
+              <div class="site-profile">
+                <span class="site-icon"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg></span>
+                <div><h3 data-preview="businessName">Your library</h3><p><svg class="icon" aria-hidden="true"><use href="#i-location"/></svg><span data-preview="city">Your city</span></p></div>
+              </div>
+              <p class="site-description" data-preview="description">Your library description will appear here.</p>
+              <ul class="site-facts">
+                <li><svg class="icon" aria-hidden="true"><use href="#i-location"/></svg><span data-preview="address">Address</span></li>
+                <li><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg><span data-preview="hours">Opening hours</span></li>
+                <li><svg class="icon" aria-hidden="true"><use href="#i-seat"/></svg><span data-preview="seatCount">Seat capacity</span></li>
+                <li><svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg><span data-preview="phone">Contact number</span></li>
+              </ul>
+              <ul class="site-facilities" data-preview-facilities></ul>
+              <ul class="site-plans" data-preview-plans></ul>
+            </div>
+          </div>
+          <p class="preview-note">This page is a draft preview. StorePro can activate online enrollment when you're ready.</p>
+          <a class="button button-outline preview-return" href="#setup-form"><svg class="icon" aria-hidden="true"><use href="#i-back"/></svg>Back to setup</a>
+        </aside>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

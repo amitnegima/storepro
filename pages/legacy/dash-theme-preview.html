@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="en" data-palette="bookmax" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Study Point dashboard · Book Max preview</title>
+  <link rel="icon" href="logo-study-point-mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;650;700;750&display=swap">
+  <style>
+    :root {
+      color-scheme: light; --accent:#204ff5; --hover:#123cdb; --accent-soft:#edf2ff; --accent-line:#a9baff;
+      --ink:#172234; --muted:#5f6b80; --line:#e7eaf0; --bg:#f8f9fc; --surface:#fff; --soft:#f3f5f9;
+      --green:#106c51; --green-soft:#eaf7f1; --amber:#855116; --amber-soft:#fff6e7;
+      --red:#a52c37; --red-soft:#fcebed; --unavailable:#eaeef3; --on-accent:#fff;
+      --shadow:0 6px 28px #18346006; --radius:22px;
+      font: 400 14px/1.5 Inter, "Segoe UI", sans-serif;
+    }
+    [data-palette="cobalt"] { --accent:#1d4ed8; --hover:#1e40af; --accent-soft:#eaf0ff; --accent-line:#a9bef6; }
+    [data-palette="ember"] { --accent:#ad411a; --hover:#8d3010; --accent-soft:#fff1e9; --accent-line:#e7b69f; --bg:#fcfaf8; --soft:#f7f3ef; }
+    [data-palette="teal"] { --accent:#0f766e; --hover:#115e59; --accent-soft:#e5f5f2; --accent-line:#92c9c1; }
+    [data-palette="blue"] { --accent:#0866b0; --hover:#07548f; --accent-soft:#e9f4fe; --accent-line:#a0ccef; }
+    [data-theme="dark"] {
+      color-scheme:dark; --ink:#edf2fa; --muted:#aab7cc; --line:#343f55; --bg:#111827; --surface:#192335;
+      --soft:#222e43; --unavailable:#293449; --accent:#9ab3ff; --hover:#b5c8ff; --accent-soft:#253960;
+      --accent-line:#637fcd; --on-accent:#111827; --green:#94dfa9; --green-soft:#1c392d;
+      --amber:#f5cd83; --amber-soft:#43351e; --red:#ffadb4; --red-soft:#462832; --shadow:none;
+    }
+    [data-theme="dark"][data-palette="ember"] { --accent:#ffb18c; --hover:#ffccb4; --accent-soft:#4b2e29; --accent-line:#aa6f59; }
+    [data-theme="dark"][data-palette="teal"] { --accent:#75ded1; --hover:#a2eee4; --accent-soft:#1a3f3c; --accent-line:#569b92; }
+    [data-theme="dark"][data-palette="blue"] { --accent:#8dccff; --hover:#b8e0ff; --accent-soft:#1b3c57; --accent-line:#588fb4; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:var(--bg); color:var(--ink); }
+    h1,h2,h3,p { margin:0; }
+    h1,h2,h3 { line-height:1.2; }
+    h1 { font-size:clamp(26px,4vw,37px); letter-spacing:-.045em; font-weight:750; }
+    h2 { font-size:22px; letter-spacing:-.035em; font-weight:700; }
+    h3 { font-size:15px; }
+    button,select { font:inherit; color:inherit; }
+    button { cursor:pointer; }
+    a { color:inherit; text-decoration:none; }
+    :focus-visible { outline:3px solid var(--accent-line); outline-offset:3px; }
+    [hidden] { display:none !important; }
+    .wrap { width:min(1360px, calc(100% - 64px)); margin-inline:auto; }
+    .icon { width:19px; height:19px; flex:none; fill:none; stroke:currentColor; stroke-width:1.65; stroke-linecap:round; stroke-linejoin:round; vertical-align:middle; }
+    .muted { color:var(--muted); }
+    .utility { background:var(--surface); border-bottom:1px solid var(--line); color:var(--muted); font-size:12px; }
+    .utility-inner,.header-inner { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+    .utility-inner { min-height:42px; flex-wrap:wrap; padding-block:4px; }
+    .setting { display:flex; align-items:center; gap:8px; font-weight:600; }
+    .settings { display:flex; align-items:center; gap:14px; flex-wrap:wrap; }
+    select { background:var(--surface); border:1px solid var(--line); border-radius:8px; padding:5px 7px; }
+    .site-header { background:var(--surface); border-bottom:1px solid var(--line); }
+    .header-inner { min-height:76px; justify-content:flex-start; gap:28px; }
+    .brand { display:flex; align-items:center; gap:10px; white-space:nowrap; font-size:21px; font-weight:750; letter-spacing:-.045em; }
+    .brand-mark { width:35px; height:35px; border-radius:10px; display:grid; place-items:center; background:var(--accent); color:var(--on-accent); }
+    .brand-mark .icon { width:23px; height:23px; }
+    .nav { display:flex; align-items:center; gap:3px; padding:4px; border-radius:30px; background:var(--soft); }
+    .nav a { display:flex; align-items:center; gap:7px; padding:8px 13px; border-radius:24px; color:var(--muted); font-size:13px; font-weight:600; white-space:nowrap; }
+    .nav a[aria-current="location"] { color:var(--ink); background:var(--surface); box-shadow:0 1px 4px #18284010; }
+    .nav a[aria-current="location"] .icon,.nav a:hover { color:var(--accent); }
+    .nav .icon { width:16px; height:16px; }
+    .date { margin-left:auto; display:flex; align-items:center; gap:8px; white-space:nowrap; font-size:13px; }
+    main { padding-block:28px 40px; }
+    .overview { display:flex; align-items:center; justify-content:space-between; gap:14px; margin-bottom:16px; }
+    .overview p { margin-top:5px; }
+    .metrics { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; margin-bottom:18px; }
+    .metric,.card { background:var(--surface); border:1px solid var(--line); box-shadow:var(--shadow); }
+    .metric { display:flex; align-items:center; gap:12px; min-width:0; padding:14px; border-radius:16px; }
+    .metric-icon { align-self:flex-start; display:grid; place-items:center; width:34px; height:34px; flex:none; border-radius:10px; color:var(--accent); background:var(--accent-soft); }
+    .metric-icon.green { color:var(--green); background:var(--green-soft); }
+    .metric-icon.amber { color:var(--amber); background:var(--amber-soft); }
+    .metric strong { display:block; font-size:clamp(19px,2vw,25px); line-height:1.15; letter-spacing:-.045em; white-space:nowrap; font-variant-numeric:tabular-nums; }
+    .metric span:not(.metric-icon) { font-size:12px; }
+    .layout { display:grid; grid-template-columns:minmax(0,1.65fr) minmax(315px,1fr); gap:18px; align-items:start; }
+    .stack { display:grid; gap:18px; min-width:0; }
+    .card { min-width:0; border-radius:var(--radius); padding:22px; scroll-margin-top:14px; }
+    .card-heading,.seat-footer { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; }
+    .card-heading p { margin-top:4px; font-size:13px; }
+    .badge { padding:4px 8px; border-radius:6px; background:var(--soft); color:var(--muted); font-size:11px; font-weight:650; white-space:nowrap; }
+    .badge.live { background:var(--accent-soft); color:var(--accent); }
+    .badge.paid { background:var(--green-soft); color:var(--green); }
+    .badge.due { background:var(--amber-soft); color:var(--amber); }
+    .badge.expired { background:var(--red-soft); color:var(--red); }
+    .cycles { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:clamp(4px,1.4vw,16px); padding-top:15px; }
+    .cycle { display:grid; grid-template-rows:auto 110px auto; align-items:center; justify-items:center; gap:5px; padding:5px 2px; border:1px solid transparent; border-radius:10px; background:none; min-width:0; }
+    .cycle:hover,.cycle[aria-pressed="true"] { background:var(--accent-soft); color:var(--accent); }
+    .cycle[aria-pressed="true"] { border-color:var(--accent-line); }
+    .cycle strong { font-size:12px; white-space:nowrap; font-variant-numeric:tabular-nums; }
+    .cycle small { font-size:11px; }
+    .bar-slot { display:flex; align-items:end; width:68%; max-width:62px; height:100%; }
+    .bar { width:100%; height:var(--amount); min-height:2px; border-radius:7px 7px 2px 2px; background:var(--accent-line); }
+    .cycle[aria-pressed="true"] .bar { background:var(--accent); }
+    .cycle-detail { display:flex; align-items:center; gap:10px; margin-top:14px; padding:11px 12px; background:var(--soft); border-radius:12px; }
+    .cycle-detail .icon { color:var(--accent); }
+    .cycle-detail small { display:block; color:var(--muted); }
+    .detail-value { margin-left:auto; font-size:19px; letter-spacing:-.03em; font-variant-numeric:tabular-nums; }
+    .members { list-style:none; padding:0; margin:10px 0 0; }
+    .members li { display:flex; align-items:center; gap:9px; padding:10px 0; border-top:1px solid var(--line); }
+    .members li:first-child { border-top:0; }
+    .avatar { display:grid; place-items:center; flex:none; width:34px; height:34px; border-radius:50%; background:var(--accent-soft); color:var(--accent); font-size:12px; font-weight:700; }
+    .member-info { flex:1; min-width:0; }
+    .member-info small { display:block; }
+    .seat-filters { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; margin:17px 0 13px; }
+    .floors { display:flex; gap:5px; padding:3px; background:var(--soft); border-radius:10px; }
+    .floor { border:1px solid transparent; padding:5px 8px; border-radius:8px; background:transparent; color:var(--muted); font-size:12px; font-weight:600; }
+    .floor:hover,.floor[aria-pressed="true"] { background:var(--surface); color:var(--accent); border-color:var(--line); }
+    .floor .icon { width:13px; height:13px; }
+    .seat-board { padding:12px; border:1px solid var(--line); border-radius:18px; }
+    .seat-rows { display:grid; gap:10px; }
+    .seat-row h3 { margin-bottom:5px; color:var(--muted); font-size:11px; font-weight:600; }
+    .seat-row-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:7px; }
+    .seat { display:grid; justify-items:center; align-content:center; gap:2px; min-height:53px; padding:3px; border:1px solid var(--accent-line); border-radius:10px; background:var(--surface); color:var(--accent); font-size:11px; font-weight:650; text-align:center; }
+    .seat .icon { width:23px; height:23px; }
+    .seat:hover { background:var(--accent-soft); }
+    .seat:disabled { background:var(--unavailable); border-color:var(--line); color:var(--muted); cursor:default; }
+    .seat[aria-pressed="true"] { background:var(--accent); color:var(--on-accent); border-color:var(--accent); box-shadow:0 4px 12px #204ff530; }
+    .legend { display:flex; gap:5px 13px; flex-wrap:wrap; margin:11px 0; color:var(--muted); font-size:11px; }
+    .legend span { display:inline-flex; align-items:center; gap:5px; }
+    .legend i { width:9px; height:9px; border-radius:3px; border:1px solid var(--accent-line); }
+    .legend .occupied { background:var(--unavailable); border-color:var(--line); }
+    .legend .selected { background:var(--accent); border-color:var(--accent); }
+    .locked { display:grid; justify-items:center; text-align:center; gap:7px; padding:27px 8px; background:var(--soft); border-radius:12px; }
+    .locked .icon { width:27px; height:27px; color:var(--accent); }
+    .seat-footer { padding-top:12px; border-top:1px solid var(--line); }
+    .seat-footer small { display:block; color:var(--muted); }
+    .primary { display:flex; justify-content:center; align-items:center; gap:8px; padding:10px 14px; border:1px solid var(--accent); border-radius:11px; background:var(--accent); color:var(--on-accent); font-weight:650; }
+    .primary:hover { background:var(--hover); }
+    .primary:disabled { background:var(--soft); border-color:var(--line); color:var(--muted); cursor:default; }
+    dialog { width:min(410px,calc(100% - 32px)); background:var(--surface); color:var(--ink); border:1px solid var(--line); border-radius:var(--radius); padding:24px; box-shadow:var(--shadow); }
+    dialog::backdrop { background:#101d38a0; }
+    dialog p { margin-block:10px 16px; }
+    dialog .primary { margin-left:auto; }
+    @media (max-width:800px) {
+      .wrap { width:calc(100% - 32px); }
+      .layout { grid-template-columns:1fr; }
+      .card { padding:17px; }
+      .date { display:none; }
+    }
+    @media (max-width:560px) {
+      .header-inner { flex-wrap:wrap; gap:10px; padding-block:12px; }
+      .metrics { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+      .metric { padding:10px; gap:7px; }
+      .metric-icon { width:27px; height:27px; }
+      main { padding-block:18px; }
+      .settings { gap:8px; }
+      .utility-inner { gap:5px; }
+      .layout,.stack { gap:12px; }
+    }
+  </style>
+<link rel="stylesheet" href="assets/brand/interface.css">
+<link rel="stylesheet" href="assets/brand/workspace.css">
+</head>
+<body class="theme-preview">
+  <svg width="0" height="0" aria-hidden="true" style="position:absolute">
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6c-3-2-6-2-9-1v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1v14"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 3v17h17M8 15l4-4 3 2 5-6"/></symbol>
+    <symbol id="i-seat" viewBox="0 0 24 24"><path d="M6 15V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v10M3 10v8h18v-8M3 15h18M6 18v3m12-3v3"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3m-4 4v3"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></symbol>
+  </svg>
+  <div class="utility">
+    <div class="wrap utility-inner">
+      <span>Dashboard theme preview · Sample data</span>
+      <div class="settings">
+        <label class="setting">Style
+          <select id="palette">
+            <option value="bookmax">Book Max</option>
+            <option value="cobalt">Cobalt Blue</option>
+            <option value="ember">Ember</option>
+            <option value="teal">Classic Teal</option>
+            <option value="blue">Existing Blue</option>
+          </select>
+        </label>
+        <label class="setting">Appearance
+          <select id="mode"><option value="light">Light</option><option value="dark">Dark</option><option value="system">System</option></select>
+        </label>
+      </div>
+    </div>
+  </div>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="#overview"><span class="brand-mark"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg></span>Study Point</a>
+      <nav class="nav" aria-label="Dashboard sections">
+        <a href="#overview" aria-current="location"><svg class="icon" aria-hidden="true"><use href="#i-grid"/></svg>Overview</a>
+        <a href="#seat-map"><svg class="icon" aria-hidden="true"><use href="#i-seat"/></svg>Seats</a>
+        <a href="#revenue"><svg class="icon" aria-hidden="true"><use href="#i-chart"/></svg>Revenue</a>
+      </nav>
+      <span class="date muted"><svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg>7 November 2026</span>
+    </div>
+  </header>
+  <main class="wrap" id="overview">
+    <div class="overview">
+      <div><h1>The Study Point Library</h1><p class="muted">6 AM–10 PM · 2 floors</p></div>
+    </div>
+    <section class="metrics" aria-label="Library metrics">
+      <div class="metric"><span class="metric-icon"><svg class="icon" aria-hidden="true"><use href="#i-seat"/></svg></span><div><strong>47 / 48</strong><span class="muted">Seats occupied</span></div></div>
+      <div class="metric"><span class="metric-icon green"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg></span><div><strong>1</strong><span class="muted">Full-day seat free</span></div></div>
+      <div class="metric"><span class="metric-icon amber"><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg></span><div><strong>8</strong><span class="muted">Expiring in 3 days</span></div></div>
+      <div class="metric"><span class="metric-icon"><svg class="icon" aria-hidden="true"><use href="#i-chart"/></svg></span><div><strong>₹23,700</strong><span class="muted">Cycle received</span></div></div>
+    </section>
+    <div class="layout">
+      <div class="stack">
+        <section class="card" id="revenue" aria-labelledby="revenue-title">
+          <div class="card-heading"><div><h2 id="revenue-title">Revenue trend</h2><p class="muted">Received by billing cycle</p></div><span class="badge live" id="cycle-status">In progress</span></div>
+          <div class="cycles" role="group" aria-label="Billing cycles">
+            <button class="cycle" data-range="Jun 26–Jul 25" aria-pressed="false"><strong>₹51k</strong><span class="bar-slot" aria-hidden="true"><span class="bar" style="--amount:100%"></span></span><small>Jul</small></button>
+            <button class="cycle" data-range="Jul 26–Aug 25" aria-pressed="false"><strong>₹46k</strong><span class="bar-slot" aria-hidden="true"><span class="bar" style="--amount:90%"></span></span><small>Aug</small></button>
+            <button class="cycle" data-range="Aug 26–Sep 25" aria-pressed="false"><strong>₹49k</strong><span class="bar-slot" aria-hidden="true"><span class="bar" style="--amount:96%"></span></span><small>Sep</small></button>
+            <button class="cycle" data-range="Sep 26–Oct 25" aria-pressed="false"><strong>₹46k</strong><span class="bar-slot" aria-hidden="true"><span class="bar" style="--amount:90%"></span></span><small>Oct</small></button>
+            <button class="cycle" data-range="Oct 26–Nov 25" data-current aria-pressed="true"><strong>₹23.7k</strong><span class="bar-slot" aria-hidden="true"><span class="bar" style="--amount:46.5%"></span></span><small>Nov</small></button>
+          </div>
+          <div class="cycle-detail" aria-live="polite">
+            <svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg>
+            <div><strong id="cycle-range">Oct 26–Nov 25</strong><small>Received</small></div>
+            <strong class="detail-value" id="cycle-value">₹23,700</strong>
+          </div>
+        </section>
+        <section class="card" aria-labelledby="members-title">
+          <div class="card-heading"><h2 id="members-title">Member activity</h2></div>
+          <ul class="members">
+            <li><span class="avatar" aria-hidden="true">AM</span><div class="member-info"><strong>Aarav Mehta</strong><small class="muted">S12 · Morning</small></div><span class="badge paid">Paid</span></li>
+            <li><span class="avatar" aria-hidden="true">IS</span><div class="member-info"><strong>Isha Sharma</strong><small class="muted">S4 · Full day</small></div><span class="badge due">Due soon</span></li>
+            <li><span class="avatar" aria-hidden="true">NM</span><div class="member-info"><strong>Nikhil Malik</strong><small class="muted">S9 · Evening</small></div><span class="badge expired">Expired</span></li>
+          </ul>
+        </section>
+      </div>
+      <section class="card" id="seat-map" aria-labelledby="seat-title">
+        <div class="card-heading"><div><h2 id="seat-title">Seat map</h2><p class="muted">Select seats to review availability</p></div></div>
+        <div class="seat-filters">
+          <div class="floors" role="group" aria-label="Floors">
+            <button class="floor" data-floor="1" aria-pressed="true">Floor 1</button>
+            <button class="floor" data-floor="2" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg> Floor 2</button>
+          </div>
+          <label class="setting">Shift <select id="shift"><option value="morning">Morning</option><option value="evening">Evening</option><option value="full">Full day</option></select></label>
+        </div>
+        <div class="seat-board">
+          <div class="seat-rows" id="seat-rows"></div>
+          <div class="locked" id="locked" hidden>
+            <svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg>
+            <h3>Floor 2 is coming soon</h3><p class="muted">60 seats planned</p>
+          </div>
+        </div>
+        <div class="legend" id="legend" aria-label="Seat states">
+          <span><i aria-hidden="true"></i>Available</span><span><i class="occupied" aria-hidden="true"></i>Occupied</span><span><i class="selected" aria-hidden="true"></i>Selected</span>
+        </div>
+        <div class="seat-footer" id="seat-footer">
+          <div aria-live="polite"><strong id="selection-count">No seats selected</strong><small id="selection-ids"></small></div>
+          <button class="primary" id="review" disabled>Review seats<svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+        </div>
+      </section>
+    </div>
+  </main>
+  <dialog id="review-dialog" aria-labelledby="review-title">
+    <h2 id="review-title">Selected seats</h2>
+    <p id="review-details" class="muted"></p>
+    <form method="dialog"><button class="primary">Done</button></form>
+  </dialog>
+  <script>
+    const root = document.documentElement;
+    const palette = document.querySelector('#palette');
+    const mode = document.querySelector('#mode');
+    const system = matchMedia('(prefers-color-scheme: dark)');
+
+    function applyTheme() {
+      root.dataset.palette = palette.value;
+      root.dataset.theme = mode.value === 'system' ? (system.matches ? 'dark' : 'light') : mode.value;
+    }
+
+    palette.addEventListener('change', applyTheme);
+    mode.addEventListener('change', applyTheme);
+    system.addEventListener('change', applyTheme);
+    applyTheme();
+
+    const navLinks = [...document.querySelectorAll('.nav a')];
+    function updateNavigation() {
+      navLinks.forEach(link => {
+        if (link.hash === (location.hash || '#overview')) link.setAttribute('aria-current', 'location');
+        else link.removeAttribute('aria-current');
+      });
+    }
+    window.addEventListener('hashchange', updateNavigation);
+    updateNavigation();
+
+    const cycles = [...document.querySelectorAll('.cycle')];
+    const amounts = ['₹51,000', '₹46,000', '₹49,000', '₹46,000', '₹23,700'];
+    const cycleStatus = document.querySelector('#cycle-status');
+    const cycleRange = document.querySelector('#cycle-range');
+    const cycleValue = document.querySelector('#cycle-value');
+    cycles.forEach((cycle, index) => {
+      cycle.addEventListener('click', () => {
+        cycles.forEach(button => button.setAttribute('aria-pressed', button === cycle));
+        const current = cycle.hasAttribute('data-current');
+        cycleStatus.classList.toggle('live', current);
+        cycleStatus.textContent = current ? 'In progress' : 'Completed';
+        cycleRange.textContent = cycle.dataset.range;
+        cycleValue.textContent = amounts[index];
+      });
+    });
+
+    const rows = [
+      { name: 'Window row', seats: [1, 2, 3, 4] },
+      { name: 'Middle row', seats: [5, 6, 7, 8] },
+      { name: 'Back row', seats: [9, 10, 11, 12] }
+    ];
+    const available = { morning: [2, 7, 10], evening: [5, 7, 11], full: [7] };
+    const selected = new Set([7]);
+    const shift = document.querySelector('#shift');
+    const seatRows = document.querySelector('#seat-rows');
+    const floors = [...document.querySelectorAll('.floor')];
+    const locked = document.querySelector('#locked');
+    const legend = document.querySelector('#legend');
+    const seatFooter = document.querySelector('#seat-footer');
+    const count = document.querySelector('#selection-count');
+    const ids = document.querySelector('#selection-ids');
+    const review = document.querySelector('#review');
+    const reviewDialog = document.querySelector('#review-dialog');
+
+    function updateSelection() {
+      count.textContent = selected.size ? `${selected.size} ${selected.size === 1 ? 'seat' : 'seats'} selected` : 'No seats selected';
+      ids.textContent = [...selected].map(number => `S${number}`).join(', ');
+      review.disabled = selected.size === 0;
+    }
+
+    function renderSeats() {
+      const freeSeats = available[shift.value];
+      seatRows.innerHTML = rows.map(row => `
+        <div class="seat-row">
+          <h3>${row.name}</h3>
+          <div class="seat-row-grid">
+            ${row.seats.map(number => {
+              const free = freeSeats.includes(number);
+              const state = free ? `aria-pressed="${selected.has(number)}"` : 'disabled';
+              return `<button class="seat" data-seat="${number}" ${state} aria-label="Seat S${number}${free ? '' : ', occupied'}">
+                <svg class="icon" aria-hidden="true"><use href="#i-seat"/></svg>S${number}
+              </button>`;
+            }).join('')}
+          </div>
+        </div>`).join('');
+      updateSelection();
+    }
+
+    seatRows.addEventListener('click', event => {
+      const seat = event.target.closest('button[data-seat]');
+      if (!seat || seat.disabled) return;
+      const number = Number(seat.dataset.seat);
+      if (selected.has(number)) selected.delete(number);
+      else selected.add(number);
+      seat.setAttribute('aria-pressed', selected.has(number));
+      updateSelection();
+    });
+
+    shift.addEventListener('change', () => {
+      selected.clear();
+      renderSeats();
+    });
+
+    floors.forEach(floor => {
+      floor.addEventListener('click', () => {
+        floors.forEach(button => button.setAttribute('aria-pressed', button === floor));
+        const isLocked = floor.dataset.floor === '2';
+        locked.hidden = !isLocked;
+        seatRows.hidden = isLocked;
+        legend.hidden = isLocked;
+        seatFooter.hidden = isLocked;
+        shift.disabled = isLocked;
+      });
+    });
+
+    review.addEventListener('click', () => {
+      document.querySelector('#review-details').textContent = `Floor 1 · ${shift.selectedOptions[0].text} · ${ids.textContent}`;
+      reviewDialog.showModal();
+    });
+
+    renderSeats();
+  </script>
+</body>
+</html>

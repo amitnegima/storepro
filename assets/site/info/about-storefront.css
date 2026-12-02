@@ -1,0 +1,145 @@
+.about-storefront {
+  --bg: var(--background);
+  --surface-2: var(--surface);
+  --ink: var(--text);
+  --ink-2: var(--muted);
+  --ink-3: var(--muted);
+  --ink-4: var(--muted);
+  --line: var(--border);
+  --line-2: var(--control-border);
+  --brand: var(--accent);
+  --brand-dk: var(--accent-hover);
+  --brand-bg: var(--accent-soft);
+  --gold: #b66b07;
+  --blue: #2563eb;
+  --wa: #25d366;
+  --r: 8px;
+  --r-2: 14px;
+  --r-3: 20px;
+  --f: var(--font-body);
+  --fh: "Noto Sans Devanagari", sans-serif;
+  --shadow-1: 0 1px 2px var(--shadow);
+  --shadow-2: 0 4px 14px var(--shadow);
+  --shadow-3: 0 10px 32px var(--shadow);
+  margin-top: 24px;
+}
+.about-storefront :where(h2, h3, p, ul) { margin: 0; }
+.about-storefront :where(a) { color: inherit; text-decoration: none; }
+/* Hero */
+.about-storefront .hero{padding:64px 20px 40px;text-align:center;max-width:780px;margin:0 auto}
+.about-storefront .hero-tag{display:inline-flex;padding:5px 14px;border-radius:50px;background:var(--brand-bg);color:var(--brand);font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;margin-bottom:16px}
+.about-storefront .hero h2{font-size:clamp(32px,5.5vw,52px);font-weight:800;line-height:1.08;letter-spacing:-.025em;margin-bottom:14px}
+.about-storefront .hero h2 .gr{color:var(--brand)}
+.about-storefront .hero-hi{font-family:var(--fh);font-size:15px;color:var(--brand);opacity:.75;margin-bottom:14px;font-weight:600}
+.about-storefront .hero-sub{font-size:clamp(15px,1.8vw,18px);color:var(--ink-2);max-width:580px;margin:0 auto 28px;line-height:1.55}
+.about-storefront .hero-btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.about-storefront .btn-big{height:54px;padding:0 28px;border-radius:12px;font-size:15px;font-weight:700;display:inline-flex;align-items:center;gap:7px;transition:.15s;letter-spacing:-.01em}
+.about-storefront .btn-big:active{transform:scale(.98)}
+.about-storefront .btn-brand{background:var(--brand);color:var(--on-accent)}
+.about-storefront .btn-brand:hover{background:var(--brand-dk);box-shadow:0 8px 24px var(--shadow);transform:translateY(-2px)}
+.about-storefront .btn-outline{background:transparent;color:var(--ink-2);border:1.5px solid var(--line)}
+.about-storefront .btn-outline:hover{border-color:var(--brand);color:var(--brand)}
+
+/* Stats strip */
+.about-storefront .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;max-width:780px;margin:32px auto 0;padding:0 12px}
+@media(max-width:560px){.about-storefront .stats{grid-template-columns:repeat(2,1fr)}}
+.about-storefront .stat{text-align:center;padding:14px 8px}
+.about-storefront .stat-n{font-size:clamp(24px,3vw,32px);font-weight:800;color:var(--brand);letter-spacing:-.02em;line-height:1;font-variant-numeric:tabular-nums}
+.about-storefront .stat-l{font-size:11px;color:var(--ink-3);font-weight:600;margin-top:5px;text-transform:uppercase;letter-spacing:.06em}
+
+/* Sections */
+.about-storefront .sec{padding:64px 20px;max-width:1180px;margin:0 auto}
+.about-storefront .sec.alt{background:var(--surface);border-top:1px solid var(--line);border-bottom:1px solid var(--line);max-width:none;padding-left:max(20px,calc((100vw - 1180px)/2));padding-right:max(20px,calc((100vw - 1180px)/2))}
+.about-storefront .sec-tag{display:inline-block;padding:4px 13px;border-radius:50px;background:var(--brand-bg);color:var(--brand);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px}
+.about-storefront .sec-h{font-size:clamp(26px,4vw,36px);font-weight:800;line-height:1.15;letter-spacing:-.025em;margin-bottom:8px}
+.about-storefront .sec-sub{font-size:15px;color:var(--ink-3);max-width:540px;line-height:1.6;margin-bottom:32px}
+.about-storefront .sec-center{text-align:center}
+.about-storefront .sec-center .sec-sub{margin-left:auto;margin-right:auto}
+
+/* Features grid */
+.about-storefront .feat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.about-storefront .feat{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:24px;transition:.18s;position:relative}
+.about-storefront .feat:hover{box-shadow:var(--shadow-3);transform:translateY(-2px);border-color:transparent}
+.about-storefront .feat-ic{width:42px;height:42px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:20px;margin-bottom:12px}
+.about-storefront .fi-green{background:var(--brand-bg)}.fi-blue{background:#dbeafe}.fi-orange{background:#fff7ed}.fi-purple{background:#f3f0ff}.fi-pink{background:#fdf2f8}.fi-yellow{background:#fef3c7}
+.about-storefront .feat h3{font-size:15px;font-weight:700;margin-bottom:5px;letter-spacing:-.01em}
+.about-storefront .feat p{font-size:13px;color:var(--ink-3);line-height:1.55}
+
+/* How it works steps */
+.about-storefront .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;counter-reset:step}
+.about-storefront .step{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:32px 22px 24px;text-align:center;counter-increment:step}
+.about-storefront .step::before{content:counter(step);position:absolute;top:-14px;left:50%;transform:translateX(-50%);width:28px;height:28px;border-radius:50%;background:var(--brand);color:var(--on-accent);font:800 13px var(--f);display:flex;align-items:center;justify-content:center}
+.about-storefront .step-ic{font-size:36px;margin-bottom:10px;line-height:1}
+.about-storefront .step h3{font-size:15px;font-weight:700;margin-bottom:5px;letter-spacing:-.01em}
+.about-storefront .step p{font-size:13px;color:var(--ink-3);line-height:1.5}
+
+/* Pricing */
+.about-storefront .pricing{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;align-items:start}
+.about-storefront .plan{background:var(--surface);border:1.5px solid var(--line);border-radius:18px;padding:32px 26px;position:relative;transition:.2s}
+.about-storefront .plan:hover{box-shadow:var(--shadow-3)}
+.about-storefront .plan.popular{border-color:var(--brand);box-shadow:0 8px 30px var(--shadow)}
+.about-storefront .plan-pop{position:absolute;top:-12px;left:50%;transform:translateX(-50%);padding:4px 14px;border-radius:50px;background:var(--brand);color:var(--on-accent);font:700 10px var(--f);letter-spacing:.04em;text-transform:uppercase}
+.about-storefront .plan-name{font-size:13px;font-weight:700;color:var(--ink-3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:5px}
+.about-storefront .plan-price{display:flex;align-items:baseline;gap:5px;margin-bottom:5px}
+.about-storefront .plan-amt{font-size:36px;font-weight:800;letter-spacing:-.02em}
+.about-storefront .plan-per{font-size:13px;color:var(--ink-3);font-weight:500}
+.about-storefront .plan-desc{font-size:13px;color:var(--ink-3);margin-bottom:20px;line-height:1.5}
+.about-storefront .plan-features{list-style:none;margin-bottom:22px}
+.about-storefront .plan-features li{display:flex;align-items:flex-start;gap:8px;padding:5px 0;font-size:13px;color:var(--ink-2);line-height:1.5}
+.about-storefront .plan-features li::before{content:'✓';color:var(--brand);font-weight:700;flex-shrink:0;margin-top:1px}
+.about-storefront .plan-btn{display:flex;align-items:center;justify-content:center;width:100%;height:46px;border-radius:10px;font:700 14px var(--f);transition:.15s;letter-spacing:-.01em}
+.about-storefront .plan-btn:active{transform:scale(.98)}
+.about-storefront .plan-btn.green{background:var(--brand);color:var(--on-accent)}.plan-btn.green:hover{background:var(--brand-dk)}
+.about-storefront .plan-btn.outline{background:transparent;color:var(--brand);border:1.5px solid var(--brand)}.plan-btn.outline:hover{background:var(--brand-bg)}
+.about-storefront .plan-btn.gray{background:var(--surface-2);color:var(--ink-2)}.plan-btn.gray:hover{background:var(--line)}
+.about-storefront .pricing-note{text-align:center;margin-top:24px;font-size:13px;color:var(--ink-3)}
+
+/* Testimonials */
+.about-storefront .test-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.about-storefront .test{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:24px}
+.about-storefront .test-stars{color:var(--gold);font-size:14px;margin-bottom:8px;letter-spacing:2px}
+.about-storefront .test-q{font-size:14px;color:var(--ink-2);line-height:1.6;margin-bottom:14px}
+.about-storefront .test-q::before{content:'"'}.test-q::after{content:'"'}
+.about-storefront .test-who{display:flex;align-items:center;gap:10px}
+.about-storefront .test-av{width:40px;height:40px;border-radius:50%;background:var(--brand-bg);display:flex;align-items:center;justify-content:center;font:700 14px var(--f);color:var(--brand);flex-shrink:0}
+.about-storefront .test-name{font-size:13px;font-weight:700}
+.about-storefront .test-role{font-size:11px;color:var(--ink-3)}
+
+/* Vertical chips (industries we serve) */
+.about-storefront .vert-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.about-storefront .vert{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px 14px;text-align:center;transition:.15s}
+.about-storefront .vert:hover{border-color:var(--brand);box-shadow:0 4px 14px var(--shadow);transform:translateY(-2px)}
+.about-storefront .vert-ic{font-size:28px;margin-bottom:6px;line-height:1}
+.about-storefront .vert h4{font-size:13px;font-weight:700}
+.about-storefront .vert p{font-size:11px;color:var(--ink-3);margin-top:2px}
+
+/* FAQ */
+.about-storefront .faq-list{max-width:720px;margin:0 auto}
+.about-storefront .faq{border-bottom:1px solid var(--line);padding:18px 0}
+.about-storefront .faq-q{display:flex;justify-content:space-between;align-items:center;font-size:15px;font-weight:600;gap:12px;cursor:pointer;letter-spacing:-.01em}
+.about-storefront .faq-q::after{content:'+';font-size:22px;font-weight:300;color:var(--ink-3);transition:.2s;flex-shrink:0;line-height:1}
+.about-storefront .faq.open .faq-q::after{transform:rotate(45deg);color:var(--brand)}
+.about-storefront .faq-a{max-height:0;overflow:hidden;transition:max-height .3s,padding .3s;font-size:14px;color:var(--ink-2);line-height:1.7}
+.about-storefront .faq.open .faq-a{max-height:240px;padding-top:10px}
+
+/* Big CTA */
+.about-storefront .cta-sec{padding:64px 20px}
+.about-storefront .cta-box{max-width:780px;margin:0 auto;background:var(--cta-background);border-radius:24px;padding:56px 36px;color:var(--cta-text);text-align:center;position:relative;overflow:hidden;box-shadow:var(--shadow-3)}
+.about-storefront .cta-box::before{content:'';position:absolute;right:-80px;top:-80px;width:300px;height:300px;border-radius:50%;background:rgba(255,255,255,.06)}
+.about-storefront .cta-box::after{content:'';position:absolute;left:-50px;bottom:-50px;width:220px;height:220px;border-radius:50%;background:rgba(255,255,255,.04)}
+.about-storefront .cta-box>*{position:relative;z-index:1}
+.about-storefront .cta-box h2{font-size:clamp(24px,4vw,36px);font-weight:800;line-height:1.15;letter-spacing:-.02em;margin-bottom:8px}
+.about-storefront .cta-box p{font-size:15px;opacity:.9;margin-bottom:28px;line-height:1.55;max-width:520px;margin-left:auto;margin-right:auto}
+.about-storefront .cta-btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.about-storefront .btn-white{background:var(--background);color:var(--accent);height:50px;padding:0 26px;border-radius:11px;font:700 14px var(--f);display:inline-flex;align-items:center;gap:7px;transition:.15s}
+.about-storefront .btn-white:hover{transform:translateY(-2px);box-shadow:0 10px 28px rgba(0,0,0,.18)}
+.about-storefront .btn-ghost{background:rgba(255,255,255,.15);color:var(--cta-text);height:50px;padding:0 26px;border-radius:11px;font:700 14px var(--f);border:1.5px solid rgba(255,255,255,.3);display:inline-flex;align-items:center;gap:7px;transition:.15s}
+.about-storefront .btn-ghost:hover{background:rgba(255,255,255,.25)}
+
+/* Match the public site's rounded white panels in each appearance. */
+.about-storefront :is(.feat, .step, .plan, .test, .vert) {
+  background: var(--background);
+  border-radius: 20px;
+}
+
+/* Footer */

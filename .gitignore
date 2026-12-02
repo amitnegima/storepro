@@ -1,0 +1,24 @@
+# Apps Script — clasp pulls credentials/state into these
+.clasp.json
+.clasprc.json
+
+# Editor / OS
+.DS_Store
+Thumbs.db
+*.swp
+.vscode/
+.claude/settings.json
+
+# Generated dependencies and worker cache
+node_modules/
+dist/
+push/.wrangler/
+
+# Local debug artifacts
+_dbg.js
+_admin_dbg.js
+
+# Real customer exports (contain Aadhaar, phone numbers, API keys) - never commit
+docs/*.xlsx
+docs/*REAL_DATA*
+Sample/

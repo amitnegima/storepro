@@ -1,0 +1,43 @@
+/* StorePro platform colors. Use the theme attribute on the document root. */
+:root {
+  color-scheme: light;
+  --font-body: "DM Sans", "Segoe UI", system-ui, sans-serif;
+  --font-heading: "Manrope", "Segoe UI", system-ui, sans-serif;
+  --motion-ease: cubic-bezier(.22, 1, .36, 1);
+  --motion-interaction: 180ms;
+  --motion-theme: 200ms;
+  --background: #ffffff;
+  --surface: #f3f6f4;
+  --text: #182820;
+  --muted: #53655a;
+  --border: #d6e1da;
+  --control-border: #768b7f;
+  --accent: #166b50;
+  --accent-hover: #11533e;
+  --on-accent: #ffffff;
+  --accent-soft: #dceee5;
+  --focus: #166b50;
+  --cta-background: #123f30;
+  --cta-text: #ffffff;
+  --cta-accent: #9ae5c4;
+  --shadow: #123f3014;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --background: #101614;
+  --surface: #19221e;
+  --text: #edf5f0;
+  --muted: #acbfb2;
+  --border: #34483c;
+  --control-border: #6e897b;
+  --accent: #76d9b0;
+  --accent-hover: #9ce8c8;
+  --on-accent: #102b20;
+  --accent-soft: #284737;
+  --focus: #76d9b0;
+  --cta-background: #1c3d2e;
+  --cta-text: #edf5f0;
+  --cta-accent: #76d9b0;
+  --shadow: #00000033;
+}

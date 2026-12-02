@@ -15,7 +15,7 @@
 // this via the `version` action and warns the shopkeeper if it's older than
 // expected (so they know to redeploy after pulling new code).
 // ═══════════════════════════════════════════════════════════════════
-var SCRIPT_VERSION = 10;  // 10: Keep at least one floor open.
+var SCRIPT_VERSION = 14;  // 14: Faster attendance date filtering.
 
 var MEMBERS_HEADERS = [
   'MemberID', 'EnrolledAt', 'Name', 'FatherName', 'Phone', 'DOB',
@@ -47,6 +47,17 @@ function doGet(e) {
     var stored = PropertiesService.getScriptProperties().getProperty('DASHBOARD_TOKEN') || '';
     if (!stored) return jsonOut_({ ok: true, legacy: true });
     return jsonOut_({ ok: verifyDashboardToken_(p.token, true) });
+  }
+
+  if (a === 'getAttendance' || a === 'checkInMember') {
+    if (!e.postData || !verifyDashboardToken_(p.token, true)) return forbidden_();
+    try {
+      return jsonOut_(a === 'getAttendance' ? getAttendance_(p.date) :
+        withLibraryWriteLock_(function() { return checkInMember_(p.memberId); }));
+    } catch (err) {
+      console.error(err);
+      return jsonOut_({ error: 'Could not access the attendance sheet. Check its setup and try again.' });
+    }
   }
 
   if (['previewFloorMove', 'applyFloorMove', 'setFloor1Lock'].indexOf(a) >= 0) {
@@ -133,6 +144,95 @@ function doPost(e) {
 function ok(msg)        { return ContentService.createTextOutput(String(msg == null ? '' : msg)); }
 function jsonOut_(obj)  { return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON); }
 function forbidden_()   { return jsonOut_({ error: 'forbidden', hint: 'Re-enter PIN.' }); }
+
+// Attendance lives outside the library workbook, which also serves public sheet reads.
+var ATTENDANCE_PROPERTY = 'ATTENDANCE_SPREADSHEET_ID';
+var ATTENDANCE_HEADERS = ['Checked in at', 'Member ID'];
+
+function setupAttendance() {
+  var result = withLibraryWriteLock_(function() {
+    var props = PropertiesService.getScriptProperties();
+    var sheet = getAttendanceSheet_();
+    if (sheet) return { url: sheet.getParent().getUrl() };
+    var spreadsheet = SpreadsheetApp.create('Attendance - ' + SpreadsheetApp.getActiveSpreadsheet().getName());
+    spreadsheet.setSpreadsheetTimeZone('Asia/Kolkata');
+    sheet = spreadsheet.getSheets()[0];
+    sheet.setName('Attendance');
+    sheet.getRange(1, 1, 1, ATTENDANCE_HEADERS.length).setValues([ATTENDANCE_HEADERS]).setFontWeight('bold');
+    sheet.setFrozenRows(1);
+    sheet.getRange('A:A').setNumberFormat('yyyy-mm-dd hh:mm:ss');
+    sheet.getRange('B:B').setNumberFormat('@');
+    SpreadsheetApp.flush();
+    props.setProperty(ATTENDANCE_PROPERTY, spreadsheet.getId());
+    return { url: spreadsheet.getUrl() };
+  });
+  if (result.error) throw new Error(result.error);
+  Logger.log('Private attendance spreadsheet: ' + result.url);
+  return result.url;
+}
+
+function getAttendanceSheet_() {
+  var id = PropertiesService.getScriptProperties().getProperty(ATTENDANCE_PROPERTY);
+  if (!id) return null;
+  if (id === SpreadsheetApp.getActiveSpreadsheet().getId()) throw new Error('Attendance needs a separate private spreadsheet.');
+  var sheet = SpreadsheetApp.openById(id).getSheetByName('Attendance');
+  if (!sheet || sheet.getRange(1, 1, 1, ATTENDANCE_HEADERS.length).getValues()[0].join('|') !== ATTENDANCE_HEADERS.join('|')) {
+    throw new Error('Attendance sheet has unexpected columns.');
+  }
+  return sheet;
+}
+
+function attendanceRows_(sheet, day) {
+  var count = sheet.getLastRow() - 1;
+  if (count < 1) return [];
+  var start = Date.parse(day + 'T00:00:00+05:30');
+  var end = start + 86400000;
+  return sheet.getRange(2, 1, count, ATTENDANCE_HEADERS.length).getValues().filter(function(row) {
+    return row[0] instanceof Date && row[0].getTime() >= start && row[0].getTime() < end;
+  }).map(function(row) {
+    return { memberId: String(row[1]), time: Utilities.formatDate(row[0], 'Asia/Kolkata', 'HH:mm:ss') };
+  });
+}
+
+function getAttendance_(requestedDate) {
+  var today = fmtDate_(new Date());
+  var day = requestedDate === undefined || requestedDate === '' ? today : String(requestedDate);
+  var date = /^\d{4}-\d{2}-\d{2}$/.test(day) ? new Date(day + 'T00:00:00Z') : null;
+  if (!date || isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== day || day > today) {
+    return { error: 'Choose a valid attendance date on or before today.' };
+  }
+  var sheet = getAttendanceSheet_();
+  if (!sheet) return { error: 'attendance_not_configured' };
+  return { ok: true, date: day, entries: attendanceRows_(sheet, day).sort(function(a, b) { return b.time.localeCompare(a.time); }) };
+}
+
+function membershipDay_(value) {
+  var date = parseDate_(value);
+  return date ? fmtDate_(date) : '';
+}
+
+function checkInMember_(memberId) {
+  memberId = String(memberId || '').trim();
+  if (!/^[a-z0-9][a-z0-9._ -]{0,127}$/i.test(memberId)) return { error: 'Invalid membership card ID.' };
+  var sheet = getAttendanceSheet_();
+  if (!sheet) return { error: 'attendance_not_configured' };
+  var now = new Date(), day = fmtDate_(now);
+  var previous = attendanceRows_(sheet, day).find(function(entry) { return entry.memberId === memberId; });
+  if (previous) return { ok: true, alreadyRecorded: true, date: day, time: previous.time };
+  var member = getMemberRow_(memberId);
+  if (!member) return { error: 'Member not found in this library.' };
+  var row = member.row, idx = member.idx;
+  if (String(row[idx.Status] || '').trim().toLowerCase() !== 'active') return { error: 'Only active members can check in.' };
+  var expiry = membershipDay_(row[idx.ExpiryDate]), start = membershipDay_(row[idx.StartDate]);
+  if (!expiry || (row[idx.StartDate] && !start)) return { error: 'Check the member’s start and expiry dates.' };
+  if (start && day < start) return { error: 'This membership has not started yet.' };
+  if (day > expiry) return { error: 'This membership has expired.' };
+  var next = sheet.getLastRow() + 1;
+  if (next > sheet.getMaxRows()) sheet.insertRowsAfter(next - 1, 100);
+  sheet.getRange(next, 2).setNumberFormat('@');
+  sheet.getRange(next, 1, 1, ATTENDANCE_HEADERS.length).setValues([[now, memberId]]);
+  return { ok: true, alreadyRecorded: false, date: day, time: Utilities.formatDate(now, 'Asia/Kolkata', 'HH:mm:ss') };
+}
 
 // ─── Members sheet helpers ──────────────────────────────────────
 
@@ -650,15 +750,20 @@ function setFloor1Lock_(locked) {
   return result.error ? result : { ok: true };
 }
 
-function buildFloorMovePlan_(info, capacity, blocked) {
+function buildFloorMovePlan_(info, sourceFloor, destination, blocked, keepSeatFree) {
   var idx = info.idx;
   if (['MemberID', 'Seat', 'Shift', 'Status'].some(function(key) { return idx[key] == null; })) {
     return { error: 'The Members sheet needs MemberID, Seat, Shift and Status columns.' };
   }
   var held = new Map(), blocks = new Map(), source = [], memberCounts = new Map();
+  var seats = Array.from({ length: destination.capacity }, function(_, i) { return destination.prefix + (i + 1); });
+  var configured = new Map(seats.map(function(seat) { return [seatKey_(seat), seat]; }));
+  if (seats.some(function(seat) { return seatFloorNumber_(seat) !== destination.number; })) {
+    return { error: 'Review the seat prefix for ' + destination.name + ' before moving members.' };
+  }
   String(blocked || '').split(',').forEach(function(part) {
-    var match = seatKey_(part.split(':')[0]).match(/^(F2_\d+)(?:-(S[1-4]|FULL))?$/);
-    if (!match) return;
+    var match = seatKey_(part.split(':')[0]).match(/^(.+?)(?:-(S[1-4]|FULL))?$/);
+    if (!match || !configured.has(match[1])) return;
     var shifts = blocks.get(match[1]) || new Set();
     shifts.add(match[2] || 'ALL');
     blocks.set(match[1], shifts);
@@ -672,59 +777,82 @@ function buildFloorMovePlan_(info, capacity, blocked) {
     var shift = String(row[idx.Shift] || '');
     var slot = seatShiftKey_(shift);
     var floor = seatFloorNumber_(seat);
-    if (floor === 1) {
+    if (floor === sourceFloor.number) {
       var ordinal = seat.match(/(\d+)$/);
       source.push({ rowIndex: i + 1, memberId: memberId, name: String(row[idx.Name] || ''), from: String(row[idx.Seat]),
-        preferred: ordinal ? 'F2_' + Number(ordinal[1]) : '', shift: shift, slot: slot, status: status });
-    } else if (floor === 2) {
+        preferred: ordinal ? seatKey_(destination.prefix + Number(ordinal[1])) : '', shift: shift, slot: slot, status: status });
+    } else if (floor === destination.number) {
       var slots = held.get(seat) || new Set();
       slots.add(slot);
       held.set(seat, slots);
     }
   });
   if (source.some(function(move) { return !move.memberId || memberCounts.get(move.memberId) !== 1; })) {
-    return { error: 'Each Floor 1 assignment needs a unique Member ID. Check the Members sheet before moving.' };
+    return { error: 'Each ' + sourceFloor.name + ' assignment needs a unique Member ID. Check the Members sheet before moving.' };
   }
-  function canUse(seat, slot) {
-    var occupied = held.get(seat), unavailable = blocks.get(seat);
-    if (slot === 'FULL') return !occupied && !unavailable;
-    return !(occupied && (occupied.has('FULL') || occupied.has(slot))) &&
-      !(unavailable && (unavailable.has('ALL') || unavailable.has(slot)));
+  if (Array.from(held.keys()).some(function(seat) { return !configured.has(seat); })) {
+    return { error: destination.name + ' has assignments outside its configured seats. Review its seat numbering and capacity before moving.' };
   }
-  var seats = Array.from({ length: capacity }, function(_, i) { return 'F2_' + (i + 1); });
-  var configured = new Set(seats);
-  var timedPreferences = new Map();
-  source.forEach(function(move) {
-    if (move.slot !== 'FULL' && configured.has(move.preferred) && canUse(move.preferred, move.slot)) {
-      timedPreferences.set(move.preferred, (timedPreferences.get(move.preferred) || 0) + 1);
+  function allocate(skipSeat) {
+    var used = new Map(held);
+    var moves = source.map(function(move) { return Object.assign({}, move); });
+    var candidates = Array.from(configured.keys()).filter(function(seat) { return seat !== skipSeat; });
+    function canUse(seat, slot) {
+      if (!configured.has(seat) || seat === skipSeat) return false;
+      var occupied = used.get(seat), unavailable = blocks.get(seat);
+      if (slot === 'FULL') return !occupied && !unavailable;
+      return !(occupied && (occupied.has('FULL') || occupied.has(slot))) &&
+        !(unavailable && (unavailable.has('ALL') || unavailable.has(slot)));
     }
-  });
-  var fullDayFallbacks = seats.slice().sort(function(a, b) { return (timedPreferences.get(a) || 0) - (timedPreferences.get(b) || 0); });
-  function assign(move, seat) {
-    move.to = seat;
-    var slots = held.get(seat) || new Set();
-    slots.add(move.slot);
-    held.set(seat, slots);
+    var timedPreferences = new Map();
+    moves.forEach(function(move) {
+      if (move.slot !== 'FULL' && canUse(move.preferred, move.slot)) {
+        timedPreferences.set(move.preferred, (timedPreferences.get(move.preferred) || 0) + 1);
+      }
+    });
+    var fullDayFallbacks = candidates.slice().sort(function(a, b) { return (timedPreferences.get(a) || 0) - (timedPreferences.get(b) || 0); });
+    function assign(move, seat) {
+      move.to = configured.get(seat);
+      var slots = new Set(used.get(seat));
+      slots.add(move.slot);
+      used.set(seat, slots);
+    }
+    // Full-day assignments need a whole seat. Place them before assigning timed shifts.
+    [true, false].forEach(function(fullDay) {
+      var group = moves.filter(function(move) { return (move.slot === 'FULL') === fullDay; });
+      group.forEach(function(move) {
+        if (canUse(move.preferred, move.slot)) assign(move, move.preferred);
+      });
+      group.forEach(function(move) {
+        if (move.to) return;
+        var seat = (fullDay ? fullDayFallbacks : candidates).find(function(candidate) { return canUse(candidate, move.slot); });
+        if (seat) assign(move, seat);
+      });
+    });
+    return { moves: moves, occupiedAfter: used.size, missing: moves.filter(function(move) { return !move.to; }).length };
   }
-  // Every seat eligible for a full-day move is initially available to every timed shift.
-  // Place full-day assignments first, then match timed shifts independently.
-  [true, false].forEach(function(fullDay) {
-    var group = source.filter(function(move) { return (move.slot === 'FULL') === fullDay; });
-    group.forEach(function(move) {
-      if (configured.has(move.preferred) && canUse(move.preferred, move.slot)) assign(move, move.preferred);
+  var plan = allocate();
+  if (plan.missing) return { error: destination.name + ' needs compatible seats for ' + plan.missing + ' more ' +
+    (plan.missing === 1 ? 'assignment.' : 'assignments.') + ' Review its capacity, reservations and shifts.' };
+  if (keepSeatFree && plan.occupiedAfter >= destination.capacity) {
+    // A split-shift move can sometimes leave a seat unassigned by sharing a different seat.
+    var spare = Array.from(configured.keys()).reverse().some(function(seat) {
+      if (held.has(seat)) return false;
+      var alternative = allocate(seat);
+      if (alternative.missing) return false;
+      plan = alternative;
+      return true;
     });
-    group.forEach(function(move) {
-      if (move.to) return;
-      var seat = (fullDay ? fullDayFallbacks : seats).find(function(candidate) { return canUse(candidate, move.slot); });
-      if (seat) assign(move, seat);
-    });
-  });
-  var missing = source.filter(function(move) { return !move.to; }).length;
-  if (missing) return { error: 'Floor 2 needs compatible seats for ' + missing + ' more ' + (missing === 1 ? 'assignment.' : 'assignments.') + ' Review its capacity, reservations and shifts.' };
-  return { moves: source };
+    if (!spare) return { error: destination.name + ' cannot keep an unassigned seat after the move. Occupancy must stay below its ' +
+      destination.capacity + '-seat capacity.' };
+  }
+  return { moves: plan.moves, occupiedBefore: held.size, occupiedAfter: plan.occupiedAfter };
 }
 
 function floorMove_(p, apply) {
+  var legacy = p.sourceFloor == null;
+  var start = legacy ? '1' : String(p.sourceFloor);
+  if (start !== '1' && start !== '2') return { error: 'Choose Floor 1 or Floor 2 as the source.' };
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   var audit = ss.getSheetByName(FLOOR_MOVE_LOG);
   if (apply && !/^[a-f0-9]{32}\.[a-f0-9]{64}$/.test(p.planId || '')) return { error: 'Preview the move before confirming it.' };
@@ -751,20 +879,24 @@ function floorMove_(p, apply) {
   if (second.length !== 1) return { error: 'Configure exactly one Floor 2 in Settings before moving members.' };
   var entry = entries[second[0]].split('~');
   var configuredCapacity = parseInt(entry[2], 10);
-  var capacity = configuredCapacity > 0 ? configuredCapacity : Math.max(1, parseInt(setting('defaultfloorseats'), 10) || 60);
-  var sourceName = setting('floor1name') || 'Floor 1';
-  var destinationName = (entry[1] || '').trim() || 'Floor 2';
+  var firstFloor = { number: 1, name: setting('floor1name') || 'Floor 1', locked: setting('floor1locked') === '1',
+    capacity: Math.max(0, parseInt(setting('seatcapacity'), 10) || 40), prefix: setting('seatprefix') || 'S' };
+  var secondFloor = { number: 2, name: (entry[1] || '').trim() || 'Floor 2', locked: floorEntryLocked_(2, entry, setting('slug')),
+    capacity: configuredCapacity > 0 ? configuredCapacity : Math.max(1, parseInt(setting('defaultfloorseats'), 10) || 60), prefix: 'F2_' };
+  var source = start === '1' ? firstFloor : secondFloor;
+  var destination = start === '1' ? secondFloor : firstFloor;
+  if (destination.capacity < 1) return { error: 'Configure seats on ' + destination.name + ' before moving members.' };
   var members = ss.getSheetByName('Members');
   var info = members ? membersIndex_(members) : { idx: { MemberID: 0, Seat: 1, Shift: 2, Status: 3 }, rows: [] };
-  var plan = buildFloorMovePlan_(info, capacity, setting('blockedseats'));
-  if (plan.error) return plan;
-  var locked = setting('floor1locked') === '1';
-  if (locked && !plan.moves.length && !floorEntryLocked_(2, entry, setting('slug'))) {
-    return { error: 'Floor 1 is already locked and Floor 2 is open.' };
+  var plan = buildFloorMovePlan_(info, source, destination, setting('blockedseats'), !legacy);
+  if (plan.error) return apply ? { error: 'The floor assignments or settings have changed. Preview the move again. ' + plan.error } : plan;
+  if (source.locked && !plan.moves.length && !destination.locked) {
+    return { error: source.name + ' is already locked and ' + destination.name + ' is open.' };
   }
   var nonce = apply ? p.planId.split('.')[0] : Utilities.getUuid().replace(/-/g, '');
-  var planId = nonce + '.' + sha256Hex_(JSON.stringify([nonce, floors, positions.floor1locked, setting('floor1locked'), capacity, sourceName, setting('blockedseats'), plan.moves]));
-  if (!apply) return { ok: true, planId: planId, source: sourceName, destination: destinationName, moves: plan.moves };
+  var planId = nonce + '.' + sha256Hex_(JSON.stringify([nonce, legacy, source, destination, floors, positions.floor1locked, setting('blockedseats'), plan]));
+  if (!apply) return { ok: true, planId: planId, sourceFloor: source.number, source: source.name, destination: destination.name,
+    destinationCapacity: destination.capacity, occupiedBefore: plan.occupiedBefore, occupiedAfter: plan.occupiedAfter, moves: plan.moves };
   if (p.planId !== planId) return { error: 'The floor assignments or settings have changed. Preview the move again.' };
   if (typeof Sheets === 'undefined') return { error: 'Enable the Google Sheets advanced service in Apps Script before moving members.' };
 
@@ -772,7 +904,7 @@ function floorMove_(p, apply) {
   if (moves.length) {
     var formulas = members.getRange(2, info.idx.Seat + 1, info.rows.length, 1).getFormulas();
     if (moves.some(function(move) { return !!formulas[move.rowIndex - 1][0]; })) {
-      return { error: 'Some Floor 1 seat assignments are formulas. Review those seat cells before moving.' };
+      return { error: 'Some ' + source.name + ' seat assignments are formulas. Review those seat cells before moving.' };
     }
   }
   var configId = settings.getSheetId();
@@ -798,10 +930,11 @@ function floorMove_(p, apply) {
   moves.forEach(function(move) {
     requests.push(writeFloorCell_(members.getSheetId(), move.rowIndex, info.idx.Seat, move.to));
   });
-  entry[3] = '0';
+  entry[3] = start === '1' ? '0' : '1';
   entries[second[0]] = entry.map(function(value) { return value == null ? '' : value; }).join('~');
   requests.push(writeFloorCell_(configId, floorRow, 1, entries.join('|')));
-  requests.push(lockRow == null ? appendFloorRows_(configId, [['Floor1Locked', '1']]) : writeFloorCell_(configId, lockRow, 1, '1'));
+  var firstLocked = start === '1' ? '1' : '0';
+  requests.push(lockRow == null ? appendFloorRows_(configId, [['Floor1Locked', firstLocked]]) : writeFloorCell_(configId, lockRow, 1, firstLocked));
 
   try {
     Sheets.Spreadsheets.batchUpdate({ requests: requests }, ss.getId());

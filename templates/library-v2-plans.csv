@@ -1,0 +1,11 @@
+name,hindiname,category,price,mrp,unit,description,image,veg,bestseller,combo,quickqty,rating,prepTime,serves,sizes,addons,stock,duration,shift
+Monthly Shift,मासिक शिफ्ट,Plans,600,700,30 days,One shift per month (Morning or Evening),,yes,yes,no,1,4.7,,1,,,available,30 days,S1|S2
+3-Month Shift,3 माह शिफ्ट,Plans,1600,1800,90 days,Morning or Evening — 3 months at a discount,,yes,no,no,1,4.8,,1,,,available,90 days,S1|S2
+6-Month Shift,6 माह शिफ्ट,Plans,3000,3600,180 days,Morning or Evening — 6 months best value,,yes,yes,no,1,4.8,,1,,,available,180 days,S1|S2
+12-Month Shift,वार्षिक शिफ्ट,Plans,5400,7200,365 days,Morning or Evening — full year lowest per-day cost,,yes,yes,no,1,5.0,,1,,,available,365 days,S1|S2
+Monthly Full Day,मासिक पूरा दिन,Plans,1000,1200,30 days,Full Day 6AM–10PM for the entire month,,yes,yes,no,1,4.9,,1,,,available,30 days,FULL
+3-Month Full Day,3 माह पूरा दिन,Plans,2700,3000,90 days,Full Day 6AM–10PM — 3 months at a discount,,yes,no,no,1,4.8,,1,,,available,90 days,FULL
+6-Month Full Day,6 माह पूरा दिन,Plans,5100,6000,180 days,Full Day 6AM–10PM — 6 months best value,,yes,yes,no,1,4.9,,1,,,available,180 days,FULL
+12-Month Full Day,वार्षिक पूरा दिन,Plans,9000,12000,365 days,Full Day 6AM–10PM — full year lowest per-day cost,,yes,yes,no,1,5.0,,1,,,available,365 days,FULL
+Night Shift Monthly,रात्रि शिफ्ट,Plans,1000,1200,30 days,Night shift 10PM–6AM for the whole month,,yes,no,no,1,4.6,,1,,,available,30 days,S3
+24-Hour Monthly,24 घंटे,Plans,1500,1800,30 days,Round-the-clock access 6AM–5:59AM next day,,yes,no,no,1,4.7,,1,,,available,30 days,FULL

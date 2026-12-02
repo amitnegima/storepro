@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+  <symbol id="library" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"/></symbol>
+  <symbol id="grocery" viewBox="0 0 24 24"><path d="M3 4h2l2 10h11l3-7H6M8 18a1 1 0 1 0 0 2 1 1 0 0 0 0-2Zm9 0a1 1 0 1 0 0 2 1 1 0 0 0 0-2Z"/></symbol>
+  <symbol id="restaurant" viewBox="0 0 24 24"><path d="M5 3v6m-2-6v4a2 2 0 0 0 4 0V3M5 9v12M16 3c-2 2-3 5-3 8h4V3h-1Zm1 8v10"/></symbol>
+  <symbol id="fastfood" viewBox="0 0 24 24"><path d="M3 10c.5-3.5 4-6 9-6s8.5 2.5 9 6H3Zm0 3h18M4 16h16l-1 3H5l-1-3Z"/><path d="M8 7h.01M12 6.5h.01M16 7h.01"/></symbol>
+  <symbol id="dhaba" viewBox="0 0 24 24"><path d="M3 12h18a9 9 0 0 1-18 0Zm2 8h14M7 8c-1-1 1-2 0-4m5 4c-1-1 1-2 0-4m5 4c-1-1 1-2 0-4"/></symbol>
+  <symbol id="meat" viewBox="0 0 24 24"><path d="M14.5 4a6.5 6.5 0 0 0-6.3 8.1l-3.7 3.7a2 2 0 1 0 2.8 2.8l.6-.6.6.6a2 2 0 1 0 2.8-2.8l3.7-3.7A6.5 6.5 0 1 0 14.5 4Z"/><circle cx="16.5" cy="8.5" r="1.5"/></symbol>
+  <symbol id="bakery" viewBox="0 0 24 24"><path d="M4 12h16v8H4v-8Zm2 0V9a3 3 0 0 1 6 0 3 3 0 0 1 6 0v3M8 16h8"/><path d="M12 3v2"/></symbol>
+  <symbol id="pharmacy" viewBox="0 0 24 24"><path d="M9 3h6v4h4v6h-4v4H9v-4H5V7h4V3Z"/><path d="M5 20h14"/></symbol>
+  <symbol id="hardware" viewBox="0 0 24 24"><path d="M14 5a5 5 0 0 0-6 6L3 16l5 5 5-5a5 5 0 0 0 6-6l-3 2-3-3 1-4Z"/></symbol>
+  <symbol id="other" viewBox="0 0 24 24"><path d="M4 10v10h16V10M3 10l2-6h14l2 6M3 10a2.25 2.25 0 0 0 4.5 0 2.25 2.25 0 0 0 4.5 0 2.25 2.25 0 0 0 4.5 0 2.25 2.25 0 0 0 4.5 0M9 20v-6h6v6"/></symbol>
+  <symbol id="cafe" viewBox="0 0 24 24"><path d="M4 9h13v5a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4V9Zm13 1h2a2 2 0 0 1 0 4h-2M3 21h17M8 6V3m5 3V3"/></symbol>
+</svg>

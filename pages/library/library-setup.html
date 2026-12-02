@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Start your library | StorePro</title>
+  <meta name="description" content="Set up your library in three simple steps. Download a personalized Excel starter workbook, free during early access.">
+  <link rel="icon" type="image/svg+xml" href="assets/brand/storepro-public-mark.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="assets/site/homepage-modern.config.js"></script>
+  <script src="assets/site/homepage-theme.js"></script>
+  <link rel="stylesheet" href="assets/brand/tokens.css">
+  <link rel="stylesheet" href="assets/site/public-theme.css">
+  <link rel="stylesheet" href="assets/site/library/library-setup.css">
+  <script src="vendor/sheetjs-0.20.3.mini.js" defer></script>
+  <script src="assets/site/library/library-workbook.js" defer></script>
+  <script src="assets/site/library/library-setup.js" defer></script>
+<link rel="stylesheet" href="assets/site/public-refinements.css">
+<link rel="stylesheet" href="assets/brand/interface.css">
+</head>
+<body class="public-library-setup">
+  <a class="skip-link" href="#setup">Skip to setup</a>
+  <header><div class="wrap topbar">
+    <a class="brand" href="homepage-modern.html"><img src="assets/brand/storepro-public-mark.svg" width="32" height="32" alt="">StorePro</a>
+    <nav aria-label="Setup navigation"><a href="signup.html?type=library">Business types</a><a href="contact.html">Need help?</a><button class="theme-toggle secondary" type="button" hidden>Dark theme</button></nav>
+  </div></header>
+  <main class="wrap">
+    <div class="hero"><span class="eyebrow">A SIMPLE START FOR YOUR LIBRARY</span><h1>Your library starts here.</h1><p class="intro">Add your details, review your plans, and download one personalized workbook.</p></div>
+    <div class="editions" aria-label="Library editions">
+      <div class="edition available"><span class="edition-icon" aria-hidden="true">▦</span><div><div class="edition-heading"><h2>Spreadsheet edition</h2><span class="badge">Free early access</span></div><p>Excel + Google Sheets · Available now</p></div><span class="edition-check" aria-label="Selected">✓</span></div>
+      <div class="edition"><span class="edition-icon" aria-hidden="true">☁</span><div><div class="edition-heading"><h2>Cloud edition</h2><span class="badge quiet">Coming later</span></div><p>Powered by Supabase / Postgres</p></div></div>
+    </div>
+    <p class="edition-note">The spreadsheet edition is free during early access. No card needed. Duration and future pricing are not set yet.</p>
+    <noscript><p class="notice">Enable JavaScript to personalize your workbook, or <a href="templates/library-v2-setup-README.md">read the setup guide</a>.</p></noscript>
+    <form id="setup" novalidate>
+      <ol class="stepper" aria-label="Library setup progress">
+        <li data-step-indicator="1" aria-current="step"><span>1</span>Your library</li>
+        <li data-step-indicator="2"><span>2</span>Make it yours</li>
+        <li data-step-indicator="3"><span>3</span>Get started</li>
+      </ol>
+      <div class="layout">
+        <div class="wizard-card">
+          <section data-setup-step="1" aria-labelledby="basics-title">
+            <p class="eyebrow">STEP 1 OF 3</p><h2 id="basics-title" class="step-title" tabindex="-1">Tell us about your library</h2><p class="section-intro">Just the essentials. We've filled in a starting point for everything else.</p>
+            <div class="fields">
+              <label class="wide">Library name <span class="required">*</span><input name="shopName" placeholder="e.g. Sunrise Study Library" required maxlength="100" autocomplete="organization"></label>
+              <label>City <span class="optional">optional</span><input name="city" placeholder="e.g. Dehradun" maxlength="80" autocomplete="address-level2"></label>
+              <label>Seats on your first floor <span class="required">*</span><input name="capacity" type="number" min="1" max="500" value="40" required><span class="hint">You can add more floors in the next step.</span></label>
+            </div>
+            <fieldset class="template-options"><legend>How does your library run?</legend>
+              <div class="choices">
+                <label><input type="radio" name="preset" value="split" checked><strong>Half-day + full-day</strong><span>Morning, afternoon, and full-day plans</span></label>
+                <label><input type="radio" name="preset" value="full"><strong>Full-day only</strong><span>One schedule. One simple monthly plan.</span></label>
+                <label><input type="radio" name="preset" value="extended"><strong>Extended hours</strong><span>Three shifts plus a full-day option</span></label>
+              </div>
+            </fieldset>
+            <p class="hint" id="preset-status" role="status"></p>
+            <p class="hint">Changing a template replaces the example shifts and plans. Your library details and seat count stay as entered.</p>
+          </section>
+          <section data-setup-step="2" aria-labelledby="customize-title" hidden>
+            <p class="eyebrow">STEP 2 OF 3</p><h2 id="customize-title" class="step-title" tabindex="-1">Make it yours</h2><p class="section-intro">Check your membership prices. Everything below is optional.</p>
+            <h3>Membership plans</h3><p class="hint">These are example prices. Change them to match your library.</p>
+            <div id="plans" class="rows"></div><button type="button" id="add-plan" class="secondary">+ Add a plan</button>
+            <details class="advanced"><summary><span>Seats, floors &amp; opening hours<small>Adjust the schedule or add another floor</small></span><span aria-hidden="true">+</span></summary><div class="detail-content">
+              <div class="fields">
+                <label>First floor name<input name="floorName" required maxlength="50" value="Floor 1"></label>
+                <label>Opening hours<input name="timing" maxlength="60" placeholder="6 AM - 10 PM"></label>
+                <label>Seat prefix<input name="seatPrefix" maxlength="5" pattern="[A-Za-z]{1,5}" value="S" required></label>
+                <label>Seat map columns<input name="gridCols" type="number" min="1" max="20" value="8" required></label>
+                <label class="check"><input name="openAllDay" type="checkbox"> Open 24 hours</label>
+              </div>
+              <div id="floors" class="rows"></div><button type="button" id="add-floor" class="secondary">+ Add floor</button>
+              <label class="shift-select">Shift schedule<select name="shiftCount"><option value="1">1 shift</option><option value="2">2 shifts</option><option value="3">3 shifts</option><option value="4">4 shifts</option></select></label>
+              <div id="shifts" class="rows"></div>
+              <label class="check"><input type="checkbox" name="fullDay"> Offer full-day memberships</label>
+              <div class="fields" id="full-details"><label>Full-day label<input name="fullLabel" value="Full Day" maxlength="50"></label><label>Full-day hours<input name="fullTime" value="6 AM - 10 PM" maxlength="60"></label></div>
+            </div></details>
+            <details class="advanced"><summary><span>Contact details &amp; appearance<small>Add your phone, address, and library color</small></span><span aria-hidden="true">+</span></summary><div class="detail-content fields">
+              <label>Public phone<input name="phone" type="tel" pattern="\+?[0-9]{7,15}" autocomplete="tel" placeholder="e.g. 919876543210"></label>
+              <label>WhatsApp number<input name="whatsapp" type="tel" pattern="\+?[0-9]{7,15}" placeholder="Include country code"></label>
+              <label class="wide">Address<input name="address" maxlength="160" autocomplete="street-address"></label>
+              <label>Brand color<input name="brandColor" type="color" value="#204ff5"></label>
+            </div></details>
+            <details class="advanced"><summary><span>Student enrollment preferences<small>Choose the details you want to collect online</small></span><span aria-hidden="true">+</span></summary><div class="detail-content">
+              <p class="hint">Used when your workbook is connected to the online enrollment page.</p>
+              <label class="check"><input name="approval" type="checkbox" checked> Staff approve new enrollments</label>
+              <div class="fields" id="enrollment-fields"></div>
+              <label class="shift-select">Instructions for students<textarea name="instructions" rows="2" maxlength="350" placeholder="Visit the desk to confirm your start date."></textarea></label>
+            </div></details>
+          </section>
+          <section data-setup-step="3" aria-labelledby="download-title" hidden>
+            <p class="eyebrow">STEP 3 OF 3</p><h2 id="download-title" class="step-title" tabindex="-1">Your library starter pack</h2><p class="section-intro">All your settings and templates in one Excel workbook. No separate files to assemble.</p>
+            <div class="download-card"><span class="file-icon" aria-hidden="true">X</span><div><h3>Your personalized workbook</h3><p>.xlsx · Opens in Excel or Google Sheets</p></div></div>
+            <ul class="included"><li><span>✓</span> Library settings, floors &amp; shifts</li><li><span>✓</span> Your membership plans &amp; prices</li><li><span>✓</span> Empty member register &amp; archive</li><li><span>✓</span> A simple getting-started guide</li></ul>
+            <label class="sample-option"><input type="checkbox" name="includeSamples" checked><span><strong>Include demo members</strong><small>Fictional examples in a separate tab. Your real member register stays empty.</small></span></label>
+            <button type="button" id="download-workbook" class="download-button"><span aria-hidden="true">↓</span> Download Excel workbook</button>
+            <p id="download-result" class="download-result" role="status"></p>
+            <div class="next-options"><h3>What happens next?</h3>
+              <p><strong>Start in Excel.</strong> Open the workbook and manage records manually. Keep a backup of your file.</p>
+              <p><strong>Want online enrollment &amp; a dashboard?</strong> We can help connect your workbook to Google Sheets and activate your library.</p>
+              <a id="request-setup" class="button secondary" href="contact.html">Email for help going online <span aria-hidden="true">↗</span></a>
+              <p class="hint">Opens an email draft with your setup summary. Downloading the workbook does not activate an online account.</p>
+            </div>
+            <details class="advanced"><summary><span>Individual files &amp; setup guide<small>For an existing Google Sheets setup</small></span><span aria-hidden="true">+</span></summary><div class="detail-content file-actions">
+              <button type="button" id="download-config" class="secondary">Config.csv</button><button type="button" id="download-products" class="secondary">Products.csv</button><a href="templates/library-v2-setup-README.md" download>Setup guide ↓</a>
+            </div></details>
+          </section>
+          <p id="export-status" class="form-status" role="status" aria-live="polite"></p>
+          <div class="wizard-actions" id="wizard-actions" data-step="1"><button type="button" id="wizard-back" class="secondary" hidden>← Back</button><span id="step-caption">Step 1 of 3</span><button type="button" id="wizard-next">Continue <span aria-hidden="true">→</span></button></div>
+        </div>
+        <aside><section class="preview" id="preview" aria-labelledby="preview-title"><div class="preview-heading"><span class="eyebrow" id="preview-title">YOUR LIBRARY AT A GLANCE</span><span class="preview-symbol" aria-hidden="true">▤</span></div><p class="library-name" id="library-name">Your library</p><p class="hint" id="library-location"></p><dl id="summary"></dl><p class="hint" id="capacity-note"></p><h3>Your plans</h3><ul id="plan-preview"></ul><div class="preview-footer"><strong>₹0 <span>during early access</span></strong><p>No payment details to enter.</p></div></section></aside>
+      </div>
+    </form>
+    <p class="privacy-note">Your setup is prepared in this browser. Nothing is submitted until you choose to send an email.</p>
+  </main>
+  <footer class="wrap"><span>© StorePro</span><nav aria-label="Footer"><a href="about.html">About</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="contact.html">Contact</a></nav></footer>
+</body>
+</html>

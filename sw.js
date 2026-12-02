@@ -1,4 +1,4 @@
-var CACHE_NAME = 'storepro-v131';
+var CACHE_NAME = 'storepro-v147';
 var SHELL_FILES = [
   '/',
   '/index.html',
@@ -12,9 +12,46 @@ var SHELL_FILES = [
   '/dhaba.html',
   '/store.html',
   '/home.html',
-  '/library.html',
+  '/tenant-home.html',
   '/dashboard.html',
   '/dashboard-library.html',
+  '/assets/brand/interface.css',
+  '/assets/brand/workspace.css',
+  '/assets/brand/tokens.css',
+  '/assets/brand/storepro-public-mark.svg',
+  '/assets/site/public-theme.css',
+  '/assets/site/public-refinements.css',
+  '/assets/site/homepage-modern.config.js',
+  '/assets/site/homepage-theme.js',
+  '/assets/site/business-icons.svg',
+  '/assets/site/directory/index.css',
+  '/assets/site/directory/directory-refresh.css?v=4',
+  '/assets/site/directory/entity-config.js?v=5',
+  '/assets/site/directory/public-registry.js?v=5',
+  '/assets/site/directory/entity.css?v=5',
+  '/assets/site/directory/entity.js?v=8',
+  '/assets/site/directory/entity-details.css',
+  '/assets/site/directory/entity-details.js',
+  '/assets/site/directory/entity-motion.css?v=4',
+  '/assets/site/directory/entity-motion.js?v=3',
+  '/assets/site/directory/scenes/library-desk.webp',
+  '/assets/site/directory/scenes/library-evening.webp',
+  '/assets/site/directory/scenes/food-momos.webp',
+  '/assets/site/directory/scenes/food-noodles.webp',
+  '/assets/site/directory/scenes/food-crispy-plate.webp',
+  '/assets/site/directory/scenes/food-steamed-plate.webp',
+  '/assets/site/directory/scenes/food-noodles-bowl.webp',
+  '/assets/site/directory/scenes/meat-counter.webp',
+  '/assets/site/directory/scenes/meat-order.webp',
+  '/assets/site/onboarding/study-library-cover.jpg',
+  '/assets/retail/storefront/balaji-street-food.webp',
+  '/logo-study-point-mark.svg',
+  '/assets/site/directory/neighbourhood-market.webp',
+  '/assets/retail/storefront/storefront-refresh.css',
+  '/assets/retail/storefront/meatshop.css?v=6',
+  '/assets/retail/storefront/meatshop-motion.js?v=3',
+  '/assets/retail/storefront/meat-cut-layer.webp',
+  '/assets/retail/storefront/storefront-state.js',
   '/manifest.json',
   '/icon-192.png',
   '/icon-512.png'
@@ -109,7 +146,9 @@ self.addEventListener('fetch', function(e) {
         return res;
       }).catch(function() {
         return caches.match(e.request).then(function(r) {
-          return r || caches.match('/index.html');
+          var pathname = new URL(url).pathname;
+          var fallback = pathname === '/home.html' || pathname === '/tenant-home.html' ? pathname : '/index.html';
+          return r || caches.match(fallback);
         });
       })
     );

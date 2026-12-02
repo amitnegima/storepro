@@ -1,0 +1,17 @@
+{
+  "name": "storepro",
+  "private": true,
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "node scripts/build-site.mjs",
+    "check": "npm run check:static && npm run test:built",
+    "check:static": "npm run build && node scripts/check-static.mjs",
+    "test": "npm run build && npm run test:built",
+    "test:built": "node --test tests/library/*.test.cjs tests/registry/*.test.cjs tests/website/*.test.cjs"
+  },
+  "devDependencies": {
+    "parse5": "8.0.1"
+  }
+}
