@@ -2,12 +2,12 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <script src="assets/site/directory/entity-config.js?v=5"></script>
+  <script src="assets/site/directory/entity-config.js?v=8"></script>
   <script>
     (() => {
       const query = new URLSearchParams(location.search);
       const subdomain = location.hostname.match(/^([a-z0-9-]+)\.(?:storepro\.in|localhost)$/i)?.[1];
-      const slug = window.storeProEntitySlug?.(query.get('store') || subdomain);
+      const slug = String(query.get('store') || subdomain || '').trim().toLowerCase();
       const view = query.get('view');
       if (['business', 'details'].includes(view) || slug) {
         window.storeProHomeSlug = slug;
@@ -29,13 +29,14 @@
   <script src="assets/site/homepage-theme.js"></script>
   <link rel="stylesheet" href="assets/brand/tokens.css">
   <link rel="stylesheet" href="assets/site/public-theme.css">
-  <link rel="stylesheet" href="assets/site/directory/entity.css?v=5">
-  <link rel="stylesheet" href="assets/site/directory/entity-motion.css?v=4">
+  <link rel="stylesheet" href="assets/site/directory/entity.css?v=6">
+  <link rel="stylesheet" href="assets/site/directory/entity-motion.css?v=5">
   <link rel="stylesheet" href="assets/site/directory/entity-details.css">
-  <script src="assets/site/directory/public-registry.js?v=5" defer></script>
+  <script src="assets/site/directory/public-registry.js?v=8" defer></script>
   <script src="assets/site/directory/entity-motion.js?v=3" defer></script>
-  <script src="assets/site/directory/entity-details.js" defer></script>
-  <script src="assets/site/directory/entity.js?v=8" defer></script>
+  <script src="assets/site/directory/entity-details.js?v=3" defer></script>
+  <script src="assets/site/directory/entity.js?v=11" defer></script>
+<script defer src="/assets/brand/pull-to-refresh.js"></script>
 </head>
 <body class="entity-page">
   <a class="entity-skip" href="#entity-main">Skip to business page</a>

@@ -91,6 +91,7 @@
 
   function start({ name, slug, listing, matches }) {
     get('review-panel').hidden = false;
+    if (['service', 'person'].includes(listing?.type)) get('call').textContent = 'Call provider';
     const status = get('review-status');
     const retry = get('review-retry');
 
@@ -101,8 +102,11 @@
         const shop = listing || (await window.StoreProPublicRegistry.load()).find(entry =>
           entry.configSlug === slug || entry.slug === slug || entry.subdomain === slug || matches.includes(entry.subdomain));
         displayRating(shop?.rating, shop?.reviewCount);
+        const fallback = ['service', 'person'].includes(shop?.type) ? { hours: [], timing: '', phone: shop.publicPhone, whatsapp: shop.publicWhatsapp, address: shop.address } : null;
+        if (fallback) displayContact(fallback, name);
         const info = await window.StoreProPublicRegistry.loadDetails(shop);
         if (info) {
+          if (fallback) { info.phone = info.phone || fallback.phone; info.whatsapp = info.whatsapp || fallback.whatsapp; info.address = info.address || fallback.address; }
           displayRating(info.rating, info.reviewCount);
           displayReviews(info.reviews);
           displayContact(info, name);

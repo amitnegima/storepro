@@ -63,11 +63,13 @@ test('a registry request shares in-flight results and can recover after a failed
   assert.equal((await retry)[0].slug, 'fixture-shop');
 });
 
-test('a configured business uses the canonical homepage URL from a registry alias', async () => {
+test('a configured business uses the registry slug when matched by an alias', async () => {
   const { load, respond } = registryFixture();
   const pending = load();
   respond(['Slug', 'Subdomain'], [['fixture-library', 'study-point']]);
-  assert.equal((await pending)[0].url, 'home.html?store=study-point-library');
+  const listing = (await pending)[0];
+  assert.equal(listing.configSlug, 'study-point-library');
+  assert.equal(listing.url, 'home.html?store=fixture-library');
 });
 
 test('Meat registry types and related aliases map to the meat shop category', async () => {
@@ -102,4 +104,42 @@ test('shop details request only public Config fields and preserve published revi
   assert.deepEqual(result.reviews.map(review => review.stars), [5, 0]);
   assert.equal(result.reviews[0].text, 'A helpful team.');
   assert.equal(Object.hasOwn(result, 'dashboardpin'), false);
+});
+
+
+test('service providers use explicitly public contact fields and a details page', async () => {
+  const { load, respond } = registryFixture();
+  const pending = load();
+  respond(['Slug', 'ShopType', 'ShopName', 'City', 'ServiceArea', 'PublicPhone', 'PublicWhatsApp', 'OwnerPhone', 'Public'], [
+    ['fixture-electrician', 'Service Provider', 'Example Electrical', 'Example City', 'North district', '9999999999', '919999999999', '8888888888', 'yes'],
+    ['fixture-private-service', 'Service', 'Private', '', '', '', '', '', 'no']
+  ]);
+  const listings = await pending;
+  assert.equal(listings.length, 1);
+  assert.equal(listings[0].type, 'service');
+  assert.equal(listings[0].url, 'home.html?store=fixture-electrician&view=details');
+  assert.equal(listings[0].publicPhone, '9999999999');
+  assert.equal(listings[0].publicWhatsapp, '919999999999');
+  assert.equal(listings[0].serviceArea, 'North district');
+  assert.equal(JSON.stringify(listings[0]).includes('8888888888'), false);
+});
+
+test('community feature requires public visibility and recorded consent', async () => {
+  const { load, respond } = registryFixture();
+  const pending = load();
+  respond(['Slug', 'ShopType', 'Public', 'CommunityFeatured', 'PublicConsent', 'PublicPhoto'], [
+    ['fixture-person', 'Community Person', 'yes', 'yes', 'yes', 'https://example.org/person.jpg'],
+    ['fixture-unconsented', 'Service Provider', 'yes', 'yes', '', 'https://example.org/private.jpg'],
+    ['fixture-unpublished', 'Person', 'no', 'yes', 'yes', ''],
+    ['fixture-shop', 'Grocery', 'yes', 'yes', 'yes', '']
+  ]);
+  const entries = await pending;
+  assert.equal(entries.length, 3);
+  assert.equal(entries[0].type, 'person');
+  assert.equal(entries[0].communityFeatured, true);
+  assert.equal(entries[0].publicPhoto, 'https://example.org/person.jpg');
+  assert.equal(entries[0].url, 'home.html?store=fixture-person&view=details');
+  assert.equal(entries[1].communityFeatured, false);
+  assert.equal(entries[1].publicPhoto, '');
+  assert.equal(entries[2].communityFeatured, false);
 });

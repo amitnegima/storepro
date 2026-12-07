@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0f766e">
 <title>Library Enrollment</title>
+<script src="assets/library/app-identity.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
@@ -373,6 +374,7 @@
 <link rel="stylesheet" href="assets/library/enrollment-standard.css?v=seat-tiles-20261130">
 <link rel="stylesheet" href="assets/brand/interface.css">
 <link rel="stylesheet" href="assets/library/member-interface.css">
+<script defer src="/assets/brand/pull-to-refresh.js"></script>
 </head>
 <body>
 
@@ -380,6 +382,7 @@
   <div class="splash-logo">
     <svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg>
   </div>
+  <div id="appSplashName" style="font-weight:800;font-size:20px;color:#0f172a;margin-bottom:12px;text-align:center">Library Enroll</div>
   <div id="splashFestival" class="splash-festival" hidden><span aria-hidden="true">&#129684;</span> <strong>Happy Diwali</strong> <small>Festival of Lights</small></div>
   <div class="splash-steps" id="splashSteps">
     <div class="splash-step active" id="sStep1"></div>
@@ -390,6 +393,7 @@
     <span></span><span></span><span></span>
   </div>
   <div class="msg" id="splashMsg">Looking up library…</div>
+  <div style="position:absolute;bottom:24px;font-size:11px;color:#64748b">Powered by <a href="https://storepro.in" style="color:var(--brand);font-weight:700">StorePro</a></div>
 </div>
 
 <header class="top booking-header" id="heroTop">

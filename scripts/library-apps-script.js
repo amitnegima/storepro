@@ -1824,82 +1824,12 @@ function snapshotCycle_() {
 }
 
 function forceSnapshotCycle_() {
-  var today=new Date();
-  var day=today.getDate(),m=today.getMonth(),y=today.getFullYear();
-  var prevStart,prevEnd;
-  if(day>=26){prevStart=new Date(y,m-1,26);prevEnd=new Date(y,m,25);}
-  else{prevStart=new Date(y,m-2,26);prevEnd=new Date(y,m-1,25);}
-  prevEnd.setHours(23,59,59,999);
-  if(prevEnd>=today)return{skipped:true,reason:'cycle not yet ended'};
-
-  var label=cycleLabel_(prevStart,prevEnd);
-  var sh=getOrCreateRevenueHistorySheet_();
-  var vals=sh.getDataRange().getValues();
-
-  // Find and delete existing row for this cycle label
-  var deletedOld=false;
-  for(var i=vals.length-1;i>=1;i--){
-    if(String(vals[i][0]).trim()===label){sh.deleteRow(i+1);deletedOld=true;break;}
-  }
-
-  // Re-compute
-  var msh=getMembersSheet_();
-  var info=membersIndex_(msh);
-  var revenue=0,discount=0,count=0;
-  info.rows.forEach(function(row){
-    var status=String(row[info.idx['Status']]||'').toLowerCase();
-    if(status==='rejected')return;
-    var rawPd=info.idx['PaymentDate']!=null?String(row[info.idx['PaymentDate']]||''):'';
-    var sd=parseDate_(rawPd)||parseDate_(String(row[info.idx['StartDate']]||''));
-    if(!sd||sd<prevStart||sd>prevEnd)return;
-    revenue+=parseFloat(String(row[info.idx['TotalPaid']]||'').replace(/[^\d.]/g,''))||0;
-    discount+=parseFloat(String(row[info.idx['Discount']]||'').replace(/[^\d.]/g,''))||0;
-    count++;
-  });
-  var now=new Date().toLocaleString('en-IN',{timeZone:'Asia/Kolkata'});
-  sh.appendRow([label,fmtDate_(prevStart),fmtDate_(prevEnd),revenue,discount,revenue+discount,count,now]);
-  return{updated:true,label:label,revenue:revenue,discount:discount,totalSettled:revenue+discount,memberCount:count,deletedOld:deletedOld};
+  // Keep legacy actions safe for dashboards that have not yet updated.
+  return { skipped: true, reason: 'completed-cycle-locked' };
 }
 
 function resnapshotCycleForDate_(dateStr) {
-  if (!dateStr) return { skipped: true, reason: 'no-date' };
-  var d = parseDate_(dateStr);
-  if (!d) return { skipped: true, reason: 'invalid-date' };
-
-  var today = new Date();
-  var cycle = cycleForDate_(d);
-
-  // Only re-snapshot past cycles, not the current one
-  if (cycle.end >= today) return { skipped: true, reason: 'current-or-future-cycle' };
-
-  var label = cycleLabel_(cycle.start, cycle.end);
-  var sh = getOrCreateRevenueHistorySheet_();
-  var vals = sh.getDataRange().getValues();
-
-  // Delete existing row for this cycle
-  var deleted = false;
-  for (var i = vals.length - 1; i >= 1; i--) {
-    if (String(vals[i][0]).trim() === label) { sh.deleteRow(i + 1); deleted = true; break; }
-  }
-
-  // Re-compute from Members sheet
-  var msh = getMembersSheet_();
-  var info = membersIndex_(msh);
-  var revenue = 0, discount = 0, count = 0;
-  info.rows.forEach(function(row) {
-    var status = String(row[info.idx['Status']] || '').toLowerCase();
-    if (status === 'rejected') return;
-    var rawPd = info.idx['PaymentDate'] != null ? String(row[info.idx['PaymentDate']] || '') : '';
-    var sd = parseDate_(rawPd) || parseDate_(String(row[info.idx['StartDate']] || ''));
-    if (!sd || sd < cycle.start || sd > cycle.end) return;
-    revenue += parseFloat(String(row[info.idx['TotalPaid']] || '').replace(/[^\d.]/g, '')) || 0;
-    discount += parseFloat(String(row[info.idx['Discount']] || '').replace(/[^\d.]/g, '')) || 0;
-    count++;
-  });
-
-  var now = new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' });
-  sh.appendRow([label, fmtDate_(cycle.start), fmtDate_(cycle.end), revenue, discount, revenue + discount, count, now]);
-  return { updated: true, label: label, totalSettled: revenue + discount, memberCount: count, deleted: deleted };
+  return { skipped: true, reason: 'completed-cycle-locked' };
 }
 
 function backfillRevenue_() {

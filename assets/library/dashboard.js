@@ -351,50 +351,54 @@ async function tryAutoUnlock(){
   }
 }
 
+function applyPinBranding_(name,ownerName,tagline,timing,phone,address,logo){
+  var pinAddress=$('pinAddress');
+  pinLibraryName=name;
+  $('pinShopName').textContent=pinAddress?name:name+' Dashboard';
+  if($('main').style.display==='block'&&!document.body.classList.contains('dash-ready'))$('hdrName').textContent=name;
+  $('pinShopTag').textContent=ownerName?(pinAddress?ownerName:'👤 '+ownerName):tagline;
+  $('pinLogo').style.backgroundImage=logo?'url('+JSON.stringify(logo)+')':'';
+  $('pinLogo').textContent=logo?'':(name.match(/[A-Z]/g)||['L']).slice(0,2).join('');
+  $('pinStatTimingV').textContent=timing;
+  $('pinStatTiming').style.display=timing?'block':'none';
+  $('pinStatPhoneV').textContent=phone;
+  $('pinStatPhone').style.display=phone?'block':'none';
+  var visibleStats=Number(!!timing)+Number(!!phone);
+  $('pinStatSeats').style.display='none';
+  $('pinStatsRow').style.display=visibleStats?'grid':'none';
+  $('pinStatsRow').style.gridTemplateColumns=visibleStats===2?'1fr 1fr':'1fr';
+  if(pinAddress){
+    pinAddress.textContent=address;
+    $('pinInfoChips').hidden=!address;
+  }else{
+    $('pinInfoChips').innerHTML=address?'<span class="pin-chip">📍 '+E(address)+'</span>':'';
+  }
+}
+
+function showCachedPinBranding_(){
+  if(!SLUG)return;
+  try{
+    var saved=JSON.parse(localStorage.getItem('dash_branding_v1_'+SLUG));
+    if(!saved||!Array.isArray(saved)||saved.length!==7||!saved.every(function(v){return typeof v==='string'}))return;
+    applyPinBranding_.apply(null,saved);
+  }catch(e){} // Storage may be disabled or contain invalid data.
+}
 function loadPinBranding_(row){
   var ownerName=row.ownername||'';
-  var regName=row.shopname||row.name||pinLibraryName;
+  var regName=row.shopname||row.name||'Library';
   var regPhone=row.ownerphone||row.whatsapp||'';
   var regAddress=row.address||'';
   var regLogo=row.logo||row.logourl||'';
   var regTiming=row.businesshours||row.timing||'';
-
-  function applyPin(name,tagline,timing,phone,address,logo){
-    var pinAddress=$('pinAddress');
-    pinLibraryName=name;
-    $('pinShopName').textContent=pinAddress?name:name+' Dashboard';
-    if($('main').style.display==='block'&&!document.body.classList.contains('dash-ready'))$('hdrName').textContent=name;
-    $('pinShopTag').textContent=ownerName?(pinAddress?ownerName:'👤 '+ownerName):tagline;
-    $('pinLogo').style.backgroundImage=logo?'url('+JSON.stringify(logo)+')':'';
-    $('pinLogo').textContent=logo?'':(name.match(/[A-Z]/g)||['L']).slice(0,2).join('');
-    $('pinStatTimingV').textContent=timing;
-    $('pinStatTiming').style.display=timing?'block':'none';
-    $('pinStatPhoneV').textContent=phone;
-    $('pinStatPhone').style.display=phone?'block':'none';
-    var visibleStats=Number(!!timing)+Number(!!phone);
-    $('pinStatSeats').style.display='none';
-    $('pinStatsRow').style.display=visibleStats?'grid':'none';
-    $('pinStatsRow').style.gridTemplateColumns=visibleStats===2?'1fr 1fr':'1fr';
-    if(pinAddress){
-      pinAddress.textContent=address;
-      $('pinInfoChips').hidden=!address;
-    }else{
-      $('pinInfoChips').innerHTML=address?'<span class="pin-chip">📍 '+E(address)+'</span>':'';
-    }
-  }
-
-  applyPin(regName,'',regTiming,regPhone,regAddress,regLogo);
+  applyPinBranding_(regName,ownerName,'',regTiming,regPhone,regAddress,regLogo);
   pinConfigRequest=readDashboardSheet_('Config').then(function(response){
     if(!response){pinConfigRequest=null;return null;}
     var settings=dashboardConfig_(response);
-    applyPin(
-      settings.shopname||regName,
-      settings.tagline||'',
-      settings.timing||regTiming,
-      settings.phone||settings.whatsapp||regPhone,
-      settings.address||regAddress,
-      settings.logourl||regLogo
-    );
+    var branding=[settings.shopname||regName,ownerName,settings.tagline||'',
+      settings.timing||regTiming,settings.phone||settings.whatsapp||regPhone,
+      settings.address||regAddress,settings.logourl||regLogo];
+    applyPinBranding_.apply(null,branding);
+    try{localStorage.setItem('dash_branding_v1_'+SLUG,JSON.stringify(branding));}catch(e){}
     return response;
   });
 }
@@ -4701,8 +4705,6 @@ function renderSettings(){
     num('ArchiveAfterDays','Auto-archive after (days)','Members deleted/expired more than this many days ago move to Members_Archive when you tap Archive.','365')+
     '<div class="setting"><div class="desc"><div class="lab">Revenue history backfill</div><div class="hint">Scans all members (including archive) and populates the Revenue_History sheet for past cycles. Run once to get historical data.</div></div>'+
     '<button class="btn" onclick="backfillRevenue_()">📊 Backfill</button></div>'+
-    '<div class="setting"><div class="desc"><div class="lab">Re-snapshot last cycle</div><div class="hint">Deletes and re-computes the previous cycle\'s revenue row using current PaymentDates. Run this after updating payment dates for past members.</div></div>'+
-    '<button class="btn" onclick="forceSnapshotCycle_()">🔄 Re-snapshot</button></div>'+
     '<div class="setting"><div class="desc"><div class="lab" style="color:#d97706">Restore wiped payments</div><div class="hint">One-time fix: restores TotalPaid for Active members where it was reset to 0 by a renewal. Reads from Members_Archive.</div></div>'+
     '<button class="btn" style="border-color:#d97706;color:#d97706" onclick="restorePayments_()">🔧 Restore</button></div>';
 
@@ -5362,7 +5364,6 @@ function saveEditMember(memberId){
     examDetails:String(($('ef-exam').value||'').trim()),
     notes:String(($('ef-notes').value||'').trim())
   };
-  var editPayDate=params.paymentDate||'';
   sendCmd(params,function(res){
     if(res!=='updated'){
       status.textContent=res&&res.hint||res&&res.error||'Save could not be confirmed. Please try again.';
@@ -5376,7 +5377,6 @@ function saveEditMember(memberId){
       renderActive();renderPending();renderOccupancy();renderSeats();
       if(editor===$('editMemberForm')&&$('sheet').classList.contains('show'))openMemberSheet(memberId);
     });
-    autoUpdateCycleRevenue_(editPayDate);
   },true);
 }
 
@@ -5413,23 +5413,6 @@ function savePayModal(memberId){
       renderActive();renderPending();renderOccupancy();renderSeats();
       openMemberSheet(memberId);
     });
-    autoUpdateCycleRevenue_(payDate);
-  });
-}
-
-function autoUpdateCycleRevenue_(payDate){
-  if(!payDate)return;
-  var cycle=billingCycle_();
-  // Only re-snapshot if payDate is in a PAST cycle (not current)
-  var pd=new Date(payDate);
-  if(isNaN(pd))return;
-  if(pd>=cycle.start)return; // current or future cycle — snapshotCycle will handle it
-  sendCmd({action:'resnapshotCycleForDate',date:payDate},function(res){
-    if(res&&res.updated){
-      toast('Revenue updated for '+res.label+' ✓','ok');
-      _revHistLoaded=false;
-      loadRevHistory_(function(){renderRevTrend_();});
-    }
   });
 }
 
@@ -5505,6 +5488,7 @@ function openWelcomeModal(snap){
     (feeAmt>0?'💰 *Fee:* '+cur+feeAmt+'\n':'')+
     (expiry?'📅 *Valid till:* '+expiry+'\n':'')+
     '┈┈┈┈┈┈┈┈┈┈┈┈┈┈\n\n'+
+    'Please complete your payment within 24 hours to confirm your seat. If payment is not received within this time, the seat may be offered to another student. Thank you for your understanding.\n\n'+
     (waGroup?'💬 *Join our group:* '+waGroup+'\n\n':'')+
     'See you soon! 😊\n*'+shop+'*'+
     (cfg('googlereviewlink','')?'\n\n⭐ *Enjoying '+shop+'? Leave us a Google Review:*\n'+cfg('googlereviewlink',''):'');
@@ -6529,16 +6513,6 @@ function restorePayments_(){
     gviz(SHEET_ID,'Members',function(rm){if(rm)members=parseRows(rm);renderActive();renderPending();});
   });
 }
-function forceSnapshotCycle_(){
-  toast('Re-computing last cycle…');
-  sendCmd({action:'forceSnapshotCycle'},function(res){
-    if(!res){toast('Failed','err');return;}
-    if(res.skipped){toast('Cycle not ended yet — nothing to re-snapshot','err');return;}
-    toast('Re-snapshotted: '+res.label+' → '+cfg('currency','₹')+Math.round(res.totalSettled||0).toLocaleString('en-IN')+(res.deletedOld?' (replaced old row)':''),'ok');
-    _revHistLoaded=false;
-    loadRevHistory_(function(){renderRevTrend_();});
-  });
-}
 
 // ─── Export Members to CSV ───
 function exportMembersCSV_(){
@@ -6641,22 +6615,6 @@ function onScroll(){
 }
 window.addEventListener('scroll',onScroll,{passive:true});
 
-// ─── Pull-to-refresh ───
-var ptrStartY=0,ptrActive=false;
-document.addEventListener('touchstart',function(e){
-  if(document.body.classList.contains('dash-ready')&&window.scrollY===0&&!$('sheet').classList.contains('show')){ptrStartY=e.touches[0].clientY;ptrActive=true}else{ptrActive=false}
-},{passive:true});
-document.addEventListener('touchmove',function(e){
-  if(!ptrActive)return;
-  var dy=e.touches[0].clientY-ptrStartY;
-  if(dy>60)$('ptr').classList.add('show');
-  else $('ptr').classList.remove('show');
-},{passive:true});
-document.addEventListener('touchend',function(){
-  if($('ptr').classList.contains('show')){reloadAll()}
-  $('ptr').classList.remove('show');ptrActive=false;
-},{passive:true});
-
 // ─── PIN keyboard controls ───
 pinInputs.forEach(function(inp){
   inp.addEventListener('keydown',function(e){
@@ -6688,4 +6646,5 @@ if($('memberActivityToggle')){
   }
 }
 SLUG=resolveSlug();
+showCachedPinBranding_();
 tryAutoUnlock();

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<script src="assets/site/directory/entity-config.js?v=5"></script>
+<script src="assets/site/directory/entity-config.js?v=8"></script>
 <script>
 // ════════════════════════════════════════════════════════════════════
 // FAST-PATH TENANT ROUTER — runs BEFORE any CSS/font/image loads.
@@ -51,7 +51,7 @@
   var entitySlug=window.storeProEntitySlug?.(slug);
   if(entitySlug&&Object.hasOwn(window.StoreProEntities,entitySlug)){
     var entityQuery=new URLSearchParams(location.search);
-    entityQuery.set('store',entitySlug);
+    entityQuery.set('store',slug);
     document.documentElement.style.visibility='hidden';
     location.replace('home.html?'+entityQuery+location.hash);
     return;
@@ -206,12 +206,13 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;600;700&display=swap" rel="stylesheet">
 <script src="assets/site/homepage-modern.config.js"></script>
 <script src="assets/site/homepage-theme.js"></script>
-<script src="assets/site/directory/public-registry.js?v=5"></script>
+<script src="assets/site/directory/public-registry.js?v=8"></script>
 <link rel="stylesheet" href="assets/brand/tokens.css">
 <link rel="stylesheet" href="assets/site/public-theme.css">
 <link rel="stylesheet" href="assets/site/directory/index.css">
-<link rel="stylesheet" href="assets/site/directory/directory-refresh.css?v=4">
+<link rel="stylesheet" href="assets/site/directory/directory-refresh.css?v=8">
 <link rel="stylesheet" href="assets/brand/interface.css">
+<script defer src="/assets/brand/pull-to-refresh.js"></script>
 </head>
 <body class="public-directory">
 
@@ -238,9 +239,9 @@
 <section class="hero">
   <div class="hero-inner">
     <div class="hero-copy">
-      <div class="hero-eyebrow"><span></span> YOUR NEIGHBOURHOOD, ONLINE</div>
-      <h1>Good things are <span class="gr">closer than you think.</span></h1>
-      <p class="hero-sub">Discover local shops, food and study spaces, all in one place.</p>
+      <div class="hero-eyebrow"><span></span> DISCOVER YOUR LOCAL WORLD</div>
+      <h1>Your neighbourhood,<br><span class="gr">at your fingertips.</span></h1>
+      <p class="hero-sub">Find the places you love, from everyday essentials and local food to a quieter place to study.</p>
       <div class="search-wrap">
         <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
         <input class="search-input" id="searchInput" type="search" placeholder="Search shops or cities" autocomplete="off" role="combobox" aria-autocomplete="list" aria-label="Search shops, categories or city" aria-controls="acWrap" aria-expanded="false">
@@ -250,7 +251,10 @@
       <div class="hero-hint"><button type="button" onclick="openCityPicker()">Browse by city <span aria-hidden="true">↗</span></button></div>
     </div>
     <div class="hero-art" aria-hidden="true">
-      <img src="assets/site/directory/neighbourhood-market.webp" width="960" height="640" fetchpriority="high" alt="">
+      <div class="hero-art-main"><img src="assets/site/directory/neighbourhood-market.webp" width="960" height="640" fetchpriority="high" alt=""><span>Discover nearby <b>↗</b></span></div>
+      <div class="hero-art-small hero-art-food"><img src="assets/site/directory/scenes/food-momos.webp" width="480" height="480" alt=""><span>Local food</span></div>
+      <div class="hero-art-small hero-art-study"><img src="assets/site/directory/scenes/library-desk.webp" width="480" height="480" alt=""><span>Study spaces</span></div>
+      <div class="hero-art-badge"><span>✦</span> Made for<br>local discovery</div>
     </div>
   </div>
 </section>
@@ -258,7 +262,7 @@
 <!-- Category bar -->
 <nav class="cat-bar" aria-label="Shop categories">
   <div class="cat-heading">
-    <h2>Explore by category</h2>
+    <div class="cat-heading-copy"><span class="directory-kicker">FIND YOUR FAVOURITES</span><h2>Explore by category</h2><p>There’s something local for every part of your day.</p></div>
     <button class="cat-toggle" id="openNowToggle" onclick="toggleOpenNow(this)" aria-pressed="false">
       Accepting orders
     </button>
@@ -266,6 +270,10 @@
   <div class="cat-scroll" id="catScroll">
     <button class="cat-chip active" aria-pressed="true" data-cat="all" onclick="setCat('all',this)">
       <svg class="cat-chip-icon" aria-hidden="true"><use href="assets/site/business-icons.svg#other"></use></svg> All shops
+    </button>
+    <a class="cat-chip" href="/rides/">🚙 Shared rides</a>
+    <button class="cat-chip" aria-pressed="false" data-cat="service" onclick="setCat('service',this)">
+      <svg class="cat-chip-icon" aria-hidden="true"><use href="assets/site/business-icons.svg#hardware"></use></svg> Services
     </button>
     <button class="cat-chip" aria-pressed="false" data-cat="essentials" onclick="setCat('essentials',this)">
       <svg class="cat-chip-icon" aria-hidden="true"><use href="assets/site/business-icons.svg#grocery"></use></svg> Essentials
@@ -327,6 +335,18 @@
 </nav>
 
 <!-- Main feed -->
+<section class="home-rides" aria-labelledby="homeRidesTitle">
+  <header><h2 id="homeRidesTitle">Shared rides</h2><a href="/rides/">View all rides <span aria-hidden="true">→</span></a></header>
+  <p data-rides-status role="status">Loading upcoming rides…</p>
+  <div class="home-ride-list" data-home-rides></div>
+  <p class="home-ride-notice">StorePro connects passengers and drivers. Confirm your seat and refund terms with the driver before paying a token. The driver handles the booking and payment.</p>
+  <template id="homeRideCard">
+    <article class="home-ride"><p class="home-ride-count"></p><h3></h3><p class="home-ride-when"></p><strong class="home-ride-fare"></strong>
+      <div class="home-ride-actions"><a data-review>Review ride &amp; fare</a><a data-book>Book seats</a></div>
+    </article>
+  </template>
+</section>
+<script type="module" src="/rides/js/home-rides.js"></script>
 <main class="feed" id="feed" tabindex="-1" aria-live="polite">
   <div class="section">
     <div class="section-hdr"><div class="section-h">Loading shops near you...</div></div>
@@ -339,7 +359,7 @@
   <div class="owner-start-inner">
     <div class="owner-start-intro">
       <span class="owner-start-mark" aria-hidden="true"><svg><use href="assets/site/business-icons.svg#other"></use></svg></span>
-      <div><h2 id="ownerStartTitle">Start a business online</h2></div>
+      <div><span class="directory-kicker">MADE FOR LOCAL BUSINESS</span><h2 id="ownerStartTitle">Start a business online</h2><p>Choose your business type to get started.</p></div>
     </div>
     <nav class="owner-start-types" aria-label="Choose a business to start">
       <a href="signup.html?type=library"><svg aria-hidden="true"><use href="assets/site/business-icons.svg#library"></use></svg>Study library</a>
@@ -373,17 +393,17 @@
   <p class="about-sub">A simple path from your business to your customers.</p>
   <div class="steps">
     <div class="step">
-      <div class="step-ic">📝</div>
+      <div class="step-ic" aria-hidden="true">01</div>
       <div class="step-name">Sign up your shop</div>
       <div class="step-desc">Choose your business type and tell us a little about your shop.</div>
     </div>
     <div class="step">
-      <div class="step-ic">📦</div>
+      <div class="step-ic" aria-hidden="true">02</div>
       <div class="step-name">Add your products</div>
       <div class="step-desc">Set up your products and details so customers can explore what you offer.</div>
     </div>
     <div class="step">
-      <div class="step-ic">🚀</div>
+      <div class="step-ic" aria-hidden="true">03</div>
       <div class="step-name">Share your link</div>
       <div class="step-desc">Share your storefront with customers wherever they already find you.</div>
     </div>
@@ -476,16 +496,16 @@ var state={cat:'all',city:'all',q:'',openNow:false,rating:0,fulfillment:'',sort:
 var acIdx=-1; // autocomplete keyboard selection
 var registryState='loading';
 
-var TYPE_ICONS={grocery:'🛒',pharmacy:'💊',restaurant:'🍽️',fastfood:'🍔',dhaba:'🥘',meatshop:'🥩',bakery:'🍰',hardware:'🔧',clothing:'👕',electronics:'📱',flowers:'🌸',salon:'💇',cafe:'☕',library:'📚',study:'📚',coaching:'🎓'};
-var TYPE_LABELS={grocery:'Grocery',pharmacy:'Pharmacy',restaurant:'Restaurant',fastfood:'Fast food',dhaba:'Dhaba',meatshop:'Meat shop',bakery:'Bakery',hardware:'Hardware',clothing:'Clothing',electronics:'Electronics',flowers:'Flowers',salon:'Salon',cafe:'Café',library:'Library',study:'Study space',coaching:'Coaching'};
-var TYPE_PLURAL={essentials:'Essentials',grocery:'Grocery & kirana',pharmacy:'Pharmacies',restaurant:'Restaurants',fastfood:'Fast food',dhaba:'Dhabas',meatshop:'Meat shops',bakery:'Bakeries',hardware:'Hardware',clothing:'Clothing',electronics:'Electronics',flowers:'Flowers',salon:'Salons',cafe:'Cafés',library:'Study libraries',study:'Study spaces',coaching:'Coaching centres',other:'Other businesses'};
-var SECTION_ORDER=['restaurant','fastfood','dhaba','meatshop','grocery','bakery','cafe','library','study','coaching','pharmacy','hardware','clothing','electronics','flowers','salon'];
+var TYPE_ICONS={person:'👤',service:'🔧',grocery:'🛒',pharmacy:'💊',restaurant:'🍽️',fastfood:'🍔',dhaba:'🥘',meatshop:'🥩',bakery:'🍰',hardware:'🔧',clothing:'👕',electronics:'📱',flowers:'🌸',salon:'💇',cafe:'☕',library:'📚',study:'📚',coaching:'🎓'};
+var TYPE_LABELS={person:'Community member',service:'Service provider',grocery:'Grocery',pharmacy:'Pharmacy',restaurant:'Restaurant',fastfood:'Fast food',dhaba:'Dhaba',meatshop:'Meat shop',bakery:'Bakery',hardware:'Hardware',clothing:'Clothing',electronics:'Electronics',flowers:'Flowers',salon:'Salon',cafe:'Café',library:'Library',study:'Study space',coaching:'Coaching'};
+var TYPE_PLURAL={person:'Community people',service:'Local services',essentials:'Essentials',grocery:'Grocery & kirana',pharmacy:'Pharmacies',restaurant:'Restaurants',fastfood:'Fast food',dhaba:'Dhabas',meatshop:'Meat shops',bakery:'Bakeries',hardware:'Hardware',clothing:'Clothing',electronics:'Electronics',flowers:'Flowers',salon:'Salons',cafe:'Cafés',library:'Study libraries',study:'Study spaces',coaching:'Coaching centres',other:'Other businesses'};
+var SECTION_ORDER=['person','service','restaurant','fastfood','dhaba','meatshop','grocery','bakery','cafe','library','study','coaching','pharmacy','hardware','clothing','electronics','flowers','salon'];
 
 function typeIcon(t){return TYPE_ICONS[t]||'🏪'}
 function typeLabel(t){return TYPE_LABELS[t]||'Shop'}
 function typePlural(t){return TYPE_PLURAL[t]||(typeLabel(t)+'s')}
 function typeSymbol(t){
-  var symbols={library:'library',study:'library',coaching:'library',grocery:'grocery',restaurant:'restaurant',cafe:'restaurant',fastfood:'fastfood',dhaba:'dhaba',meatshop:'meat',bakery:'bakery',pharmacy:'pharmacy',hardware:'hardware'};
+  var symbols={service:'hardware',library:'library',study:'library',coaching:'library',grocery:'grocery',restaurant:'restaurant',cafe:'restaurant',fastfood:'fastfood',dhaba:'dhaba',meatshop:'meat',bakery:'bakery',pharmacy:'pharmacy',hardware:'hardware'};
   return symbols[t]||'other';
 }
 
@@ -633,7 +653,7 @@ function renderAutocomplete(){
     return '<a class="ac-item" id="ac-option-'+i+'" role="option" aria-selected="false" data-slug="'+escAttr(s.slug)+'" href="'+escAttr(s.url)+'">'
       +'<div class="ac-icon">'+(logo==='#'?icon:'<img src="'+escAttr(logo)+'" alt="" onerror="this.replaceWith(document.createTextNode(this.dataset.fallback))" data-fallback="'+escAttr(icon)+'">')+'</div>'
       +'<div class="ac-text">'
-        +'<div class="ac-name"><span class="ac-name-text">'+esc(s.shop)+'</span>'+(s.verified?'<span class="card-verified" title="Verified">✓</span>':'')+'</div>'
+        +'<div class="ac-name"><span class="ac-name-text">'+esc(s.shop)+'</span>'+(s.verified&&!isService?'<span class="card-verified" title="Verified">✓</span>':'')+'</div>'
         +'<div class="ac-sub">'+esc(typeLabel(s.type))+(s.city?' · '+esc(s.city):'')+(s.rating?' · ★ '+s.rating.toFixed(1):'')+'</div>'
       +'</div>'
       +'<div class="ac-arrow">→</div>'
@@ -744,7 +764,7 @@ function getFiltered(){
     if(s.rating<state.rating)return false;
     if(state.fulfillment&&!s.fulfillment.includes(state.fulfillment))return false;
     if(state.q){
-      var hay=(s.shop+' '+s.slug+' '+s.city+' '+s.address+' '+typeLabel(s.type)+' '+s.type+' '+s.tagline).toLowerCase();
+      var hay=(s.shop+' '+s.slug+' '+s.city+' '+s.address+' '+(s.serviceArea||'')+' '+typeLabel(s.type)+' '+s.type+' '+s.tagline).toLowerCase();
       if(hay.indexOf(state.q)<0)return false;
     }
     return true;
@@ -759,22 +779,22 @@ function trendingScore(s){
 }
 
 function cardHtml(s){
-  var isStudy=/^(library|study|coaching)$/.test(s.type);
+  var isStudy=/^(library|study|coaching)$/.test(s.type),isService=s.type==='service'||s.type==='person';
   var symbol=typeSymbol(s.type);
-  var logo=String(s.logo||'').trim();
+  var logo=String(s.publicPhoto||s.logo||'').trim();
   var logoUrl=logo?safeShopUrl_(logo):'#';
   var brand=/^#[0-9a-f]{6}$/i.test(s.brandColor||'')?s.brandColor:'';
   var badges='';
   if(s.featured)badges+='<span class="card-badge b-featured">★ Featured</span>';
-  if(s.verified&&!s.featured)badges+='<span class="card-badge b-verified">✓ Verified</span>';
+  if(s.verified&&!s.featured&&!isService)badges+='<span class="card-badge b-verified">✓ Verified</span>';
   if(s.isNew&&!s.featured)badges+='<span class="card-badge b-new">New</span>';
-  var statusBadge=s.acceptingOrders
+  var statusBadge=isService?'':s.acceptingOrders
     ? '<span class="card-status">'+(isStudy?'Available':'Accepting orders')+'</span>'
     : '<span class="card-status closed">'+(isStudy?'Unavailable':'Not accepting orders')+'</span>';
   return '<a class="card" href="'+escAttr(s.url)+'" data-slug="'+escAttr(s.slug)+'" data-shop-type="'+escAttr(s.type)+'">'
     +'<div class="card-thumb"'+(brand?' style="--shop-accent:'+brand+'"':'')+'>'
       +'<div class="card-thumb-icon" aria-hidden="true"><svg><use href="assets/site/business-icons.svg#'+symbol+'"></use></svg></div>'
-      +(logoUrl!=='#'?'<img class="card-logo" src="'+escAttr(logoUrl)+'" alt="" loading="lazy" decoding="async" onload="this.classList.add(\'is-loaded\')" onerror="this.remove()">':'')
+      +(logoUrl!=='#'?'<img class="card-logo'+(s.publicPhoto?' card-portrait':'')+'" src="'+escAttr(logoUrl)+'" alt="" loading="lazy" decoding="async" onload="this.classList.add(\'is-loaded\')" onerror="this.remove()">':'')
       +(badges?'<div class="card-badges">'+badges+'</div>':'')
     +'</div>'
     +'<div class="card-body">'
@@ -787,7 +807,7 @@ function cardHtml(s){
     +'</div>'
     +'<div class="card-foot'+(s.rating?'':' no-rating')+'">'
       +(s.rating?'<div class="card-rating"><span class="card-rating-star">★</span> '+s.rating.toFixed(1)+(s.reviewCount?' <span style="color:var(--ink-3);font-weight:500">('+s.reviewCount+')</span>':'')+'</div>':'')
-      +'<div class="card-open">'+(isStudy?'View details':'View shop')+' →</div>'
+      +'<div class="card-open">'+(isStudy||isService?'View details':'View shop')+' →</div>'
     +'</div>'
     +'</a>';
 }
@@ -866,7 +886,7 @@ function renderFeed(){
   if(state.q||state.cat!=='all'||state.rating||state.fulfillment||state.sort!=='recommended'){
     if(!list.length){
       feed.innerHTML=emptyHtml(
-        state.q?'No shops match "'+state.q+'"':'No businesses match your filters',
+        state.q?'No businesses match "'+state.q+'"':state.cat==='service'?'No services found':'No businesses match your filters',
         'Try a different search, city, category or filter.'
       );
       return;
@@ -891,6 +911,8 @@ function renderFeed(){
   }
 
   var html='';
+  var community=list.filter(function(s){return s.communityFeatured}).sort(sortByScore);
+  if(community.length)html+=sectionHtml('People in your community','',community.slice(0,12));
 
   // Recently viewed — only render on return visits with matches in current filter
   var recent=getRecentlyViewed().filter(function(s){
@@ -903,7 +925,7 @@ function renderFeed(){
   }
 
   // Featured (gold star)
-  var featured=list.filter(function(s){return s.featured}).sort(sortByScore);
+  var featured=list.filter(function(s){return s.featured&&!s.communityFeatured}).sort(sortByScore);
   if(featured.length){
     html+=sectionHtml('Featured',null,featured.slice(0,12));
   }

@@ -252,3 +252,6 @@
   }
   .entity-mobile-action .entity-action { width: 100%; border-radius: 999px; }
 }
+
+:root:not([data-theme="dark"]) .entity-page[data-entity-theme="food"] { --surface: #fffaf6; --accent: #c34e00; --accent-soft: #fff0e5; --focus: #b84700; --entity-action-bg: #e65a00; --entity-action-text: #fff; }
+:root[data-theme="dark"] .entity-page[data-entity-theme="food"] { --accent: #ffac74; --accent-soft: #493024; --focus: #ffac74; --entity-action-bg: #ff8737; --entity-action-text: #241306; }

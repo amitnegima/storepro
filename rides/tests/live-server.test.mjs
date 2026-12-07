@@ -1,0 +1,30 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {spawn} from 'node:child_process';
+import {createHash} from 'node:crypto';
+import {mkdtemp, rm} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {once} from 'node:events';
+
+test('Live Server API bridge handles login and rejects other origins', async t => {
+  const dir = await mkdtemp(join(tmpdir(), 'storepro-rides-'));
+  const key = 'A'.repeat(32);
+  const port = 0;
+  const child = spawn(process.execPath, ['rides/serve.mjs'], {env: {...process.env, BOOKMAX_PORT: String(port), BOOKMAX_DATA_DIR: dir, BOOKMAX_OPERATOR_KEY_HASH: createHash('sha256').update(key).digest('hex')}, stdio: ['ignore', 'pipe', 'pipe']});
+  t.after(async () => { child.kill(); await once(child, 'exit').catch(() => {}); await rm(dir, {recursive: true, force: true}); });
+  const [ready] = await Promise.race([once(child.stdout, 'data'), once(child, 'exit').then(() => {throw new Error('server exited');})]);
+  const url = /http:\/\/127\.0\.0\.1:\d+/.exec(String(ready))[0] + '/rides/api/';
+  const origin = 'http://127.0.0.1:5500';
+  const preflight = await fetch(url + 'auth/login', {method: 'OPTIONS', headers: {Origin: origin, 'Access-Control-Request-Method': 'POST', 'Access-Control-Request-Headers': 'content-type'}});
+  assert.equal(preflight.status, 204);
+  assert.equal(preflight.headers.get('access-control-allow-origin'), origin);
+  const login = await fetch(url + 'auth/login', {method:'POST', headers:{Origin: origin, 'Content-Type':'application/json'}, body:JSON.stringify({mode:'operator', key})});
+  assert.equal(login.status, 200);
+  assert.equal(login.headers.get('access-control-allow-credentials'), 'true');
+  const cookie = login.headers.get('set-cookie').split(';')[0];
+  const session = await fetch(url + 'session', {headers: {Origin: origin, Cookie: cookie}});
+  assert.equal((await session.json()).session.role, 'operator');
+  const blocked = await fetch(url + 'session', {headers: {Origin: 'http://evil.test', Cookie: cookie}});
+  assert.equal(blocked.status, 403);
+});

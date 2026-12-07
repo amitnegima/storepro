@@ -1,0 +1,21 @@
+{
+  "id": "/rides/",
+  "name": "BookMax | Shared Rides",
+  "short_name": "BookMax",
+  "description": "See available seats and arrange shared rides directly with the driver.",
+  "start_url": "/rides/",
+  "scope": "/rides/",
+  "display": "standalone",
+  "background_color": "#f6f8fc",
+  "theme_color": "#204ff5",
+  "lang": "en",
+  "icons": [
+    {"src":"/rides/assets/icon-192.png","sizes":"192x192","type":"image/png","purpose":"any"},
+    {"src":"/rides/assets/icon-512.png","sizes":"512x512","type":"image/png","purpose":"any"},
+    {"src":"/rides/assets/icon-maskable.png","sizes":"512x512","type":"image/png","purpose":"maskable"}
+  ],
+  "shortcuts": [
+    {"name":"Find a ride","url":"/rides/","icons":[{"src":"/rides/assets/icon-192.png","sizes":"192x192"}]},
+    {"name":"Driver workspace","url":"/rides/driver/","icons":[{"src":"/rides/assets/icon-192.png","sizes":"192x192"}]}
+  ]
+}

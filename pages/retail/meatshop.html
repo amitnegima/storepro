@@ -527,6 +527,7 @@ body{font-family:var(--F);background:var(--BG);color:var(--T1);-webkit-font-smoo
 <link rel="stylesheet" href="assets/retail/storefront/meatshop.css?v=6">
 <script src="assets/retail/storefront/storefront-state.js"></script>
 <script src="assets/retail/storefront/meatshop-motion.js?v=3" defer></script>
+<script defer src="/assets/brand/pull-to-refresh.js"></script>
 </head>
 <body class="storefront-refresh shop-meat">
 
@@ -1790,68 +1791,6 @@ setTimeout(function(){
 },3000);
 
 window.addEventListener('appinstalled',function(){dismissInstall();_installPrompt=null});
-
-// ═══ PULL TO REFRESH (works in standalone PWA mode) ═══
-(function(){
-  var ptr=$('ptr'),ptrText=$('ptrText');
-  var startY=0,pulling=false,threshold=80;
-  
-  // Only enable when scrolled to top
-  document.addEventListener('touchstart',function(e){
-    if(window.scrollY>5)return;
-    startY=e.touches[0].clientY;
-    pulling=true;
-  },{passive:true});
-  
-  document.addEventListener('touchmove',function(e){
-    if(!pulling)return;
-    var dy=e.touches[0].clientY-startY;
-    if(dy<0||window.scrollY>5){pulling=false;ptr.style.height='0';return}
-    
-    // Prevent default scroll when pulling
-    if(dy>10&&window.scrollY<=0){
-      var h=Math.min(dy*0.5,100);
-      ptr.style.height=h+'px';
-      
-      if(h>=threshold*0.5){
-        ptrText.textContent='↑ Release to refresh';
-        ptr.classList.add('pulling');
-      }else{
-        ptrText.textContent='↓ Pull to refresh';
-        ptr.classList.remove('pulling');
-      }
-    }
-  },{passive:true});
-  
-  document.addEventListener('touchend',function(){
-    if(!pulling)return;
-    var h=parseInt(ptr.style.height)||0;
-    if(h>=threshold*0.5){
-      ptr.style.height='50px';
-      ptrText.textContent='Refreshing...';
-      ptr.classList.add('pulling');
-      // Reload data (not full page reload)
-      setTimeout(function(){
-        if(SID){
-          loadCfg(function(){loadProd()});
-          ptrText.textContent='✓ Updated';
-          setTimeout(function(){ptr.style.height='0';ptr.classList.remove('pulling')},600);
-        }else{
-          location.reload();
-        }
-      },500);
-    }else{
-      ptr.style.height='0';
-      ptr.classList.remove('pulling');
-    }
-    pulling=false;
-  },{passive:true});
-})();
-
-// Disable browser's default pull-to-refresh in standalone mode (we handle it)
-if(isStandalone){
-  document.body.style.overscrollBehavior='none';
-}
 
 // Service worker (only on http/https, not file://)
 if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('/sw.js').catch(function(){});

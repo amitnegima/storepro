@@ -9,6 +9,7 @@
 | REV-03 | Export revenue to workbook and PDF with detail enabled, then summary-only. | Totals and selected period match the view; member details appear only when enabled and unassigned members do not acquire a floor. |
 | REV-04 | Simulate unavailable revenue history and retry. | The UI identifies unavailable history and allows retry instead of silently treating it as zero. |
 | REV-05 | Compare registry library revenue with controlled tenant member and history rows, including inaccessible and duplicate registry rows. | The aggregate reflects the implemented rules; invalid or inaccessible data is reported for review rather than silently counted as zero. |
+| REV-06 | Save a past payment and invoke legacy re-snapshot actions after a renewal. | Saved history remains unchanged; legacy actions return `completed-cycle-locked`. A new completed cycle can still be saved once. |
 | ATT-01 | Set up a private attendance spreadsheet; sign in, verify an active member in person, and check in using a membership card. | One entry with the correct member ID and India-time day is saved; the UI confirms the result. |
 | ATT-02 | Repeat the same member's check-in on the same day. | The response reports the existing check-in and the sheet still has only one entry for that member and day. |
 | ATT-03 | Attempt check-in for pending, expired, future-start and missing members. | The backend rejects ineligible or missing members and creates no attendance entry. |

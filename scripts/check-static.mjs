@@ -121,7 +121,7 @@ function checkHtml(file) {
         const key = `${target}:${type === 'module' ? 'module' : 'classic'}`;
         if (!checkedScripts.has(key)) {
           checkedScripts.add(key);
-          checkBrowserScript(read(target), target, 1, type);
+          checkBrowserScript(readFileSync(resolve(siteRoot, target), 'utf8'), target, 1, type);
         }
       }
     } else if (isJavaScript) {

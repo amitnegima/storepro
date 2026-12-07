@@ -23,6 +23,15 @@ StorePro serves static HTML. Source pages are grouped under `pages/`; the build 
 | [about.html](../pages/website/about.html), [contact.html](../pages/website/contact.html) | Product information and setup or support contact. |
 | [privacy.html](../pages/website/privacy.html), [terms.html](../pages/website/terms.html) | Policy pages with shared styling and section navigation. |
 
+## Ride booking
+
+| Page | Role |
+| --- | --- |
+| [Ride booking](../rides/public/index.html) | Passenger ride search, seat and fare details, and booking status at `/rides/`. |
+| [Driver workspace](../rides/public/driver/index.html) | Driver and operator sign-in, ride management, and seat confirmation at `/rides/driver/`. |
+
+The ride service requires its own API and database; see [ride booking](rides/CONTEXT.md). The current integration is local only.
+
 ## Study library
 
 | Page | Role |

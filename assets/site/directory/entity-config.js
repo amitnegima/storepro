@@ -58,19 +58,19 @@ window.StoreProEntities = Object.freeze({
       {
         label: 'Street food', title: 'Surat Nagar favourites.',
         description: 'Explore the menu, from crisp fried momos to wok-tossed noodles.',
-        subject: 'assets/site/directory/scenes/food-crispy-plate.webp', tone: '#f5e2cd'
+        subject: 'assets/site/directory/scenes/food-crispy-plate.webp', tone: '#fff4ed'
       },
       {
         label: 'Veg momos', title: 'Steamed veg momos.',
         description: 'Soft, pleated dumplings with a vegetable filling.',
         image: 'assets/site/directory/scenes/food-momos.webp',
-        subject: 'assets/site/directory/scenes/food-steamed-plate.webp', tone: '#f0d8cd'
+        subject: 'assets/site/directory/scenes/food-steamed-plate.webp', tone: '#fff0e5'
       },
       {
         label: 'Hakka noodles', title: 'Hakka-style noodles.',
         description: 'Stir-fried noodles with vegetables. Browse the menu for more noodle dishes.',
         image: 'assets/site/directory/scenes/food-noodles.webp',
-        subject: 'assets/site/directory/scenes/food-noodles-bowl.webp', tone: '#ece3c5'
+        subject: 'assets/site/directory/scenes/food-noodles-bowl.webp', tone: '#fff3de'
       }
     ],
     facts: [
@@ -98,6 +98,8 @@ window.storeProEntitySlug = function (value) {
 window.storeProCategoryType = function (value) {
   const type = String(value || '').trim().toLowerCase();
   const compact = type.replace(/[\s_-]+/g, '');
+  if (/^(service|services|serviceprovider|serviceproviders)$/.test(compact)) return 'service';
+  if (/^(person|communityperson|communityfigure)$/.test(compact)) return 'person';
   if (/^(meat(shops?|stores?)?|butcher(y|shops?)?|(?:fish|chicken|mutton|poultry|seafood)(shops?|stores?)?)$/.test(compact)) return 'meatshop';
   return type === 'libraryv2' ? 'library' : type || 'other';
 };

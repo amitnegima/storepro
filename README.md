@@ -51,9 +51,9 @@ Existing root-URL images are grouped in [public-files](public-files/) by brandin
 
 ## Local development
 
-Run `npm run build`, then serve the generated `dist/` folder over HTTP and open `index.html`, `vendor-onboarding.html`, or `library-setup.html`. Rebuild after changing source files.
+For VS Code Live Server on port 5500, open the parent workspace containing the `storepro` folder and start Live Server. In a terminal in this repository, run `npm run dev:live` and keep it running. Open [StorePro on Live Server](http://127.0.0.1:5500/storepro/dist/index.html), then choose **Shared rides**. This command builds the site, creates public-asset links in the parent workspace and starts the local ride API on port 4173; it refuses to replace existing paths. The site and API must both be running. Use the same hostname (`127.0.0.1` or `localhost`) on both ports.
 
-With Node.js installed, run `npx --yes http-server dist -a 127.0.0.1 -p 5500` from this directory and open [the local onboarding dashboard](http://localhost:5500/vendor-onboarding.html). Select **Load Study Point example** to try the full flow without entering real business details.
+Alternatively, run `npm run dev:rides` and open [StorePro on port 4173](http://127.0.0.1:4173/) to serve the complete site and API from one server. Run `npm run rides:operator-key` in your terminal to issue a replacement local operator key, then use **Operator access → Add driver** to issue a driver key. Restart either command after source changes. The [local onboarding dashboard](http://127.0.0.1:4173/vendor-onboarding.html) offers **Load Study Point example** for the library flow.
 
 Use Node.js 22 or newer. Run `npm ci` once per checkout to install the check tooling, then run the source checks and tests from this directory.
 

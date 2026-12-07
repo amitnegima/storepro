@@ -6,10 +6,15 @@
   },
   "scripts": {
     "build": "node scripts/build-site.mjs",
-    "check": "npm run check:static && npm run test:built",
+    "check": "npm run check:static && npm run test:built && npm run test:rides",
     "check:static": "npm run build && node scripts/check-static.mjs",
     "test": "npm run build && npm run test:built",
-    "test:built": "node --test tests/library/*.test.cjs tests/registry/*.test.cjs tests/website/*.test.cjs"
+    "test:built": "node --test tests/library/*.test.cjs tests/registry/*.test.cjs tests/website/*.test.cjs",
+    "dev:rides": "npm run build && node rides/serve.mjs",
+    "rides:operator-key": "node rides/scripts/operator-key.mjs --local",
+    "rides:sheet-key": "node rides/scripts/sheet-driver-key.mjs",
+    "test:rides": "node --test rides/tests/*.test.mjs",
+    "dev:live": "npm run build && node scripts/setup-live-server.mjs && node rides/serve.mjs"
   },
   "devDependencies": {
     "parse5": "8.0.1"

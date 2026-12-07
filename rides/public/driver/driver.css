@@ -1,0 +1,154 @@
+.driver-page {
+  min-height: 100vh;
+  background: var(--bg);
+  --driver-tint: color-mix(in srgb, var(--soft) 58%, var(--paper));
+}
+
+.driver-page main { max-width: 920px; min-height: 58vh; }
+.driver-page .driver-signin {
+  display: grid;
+  grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
+  max-width: 830px;
+  margin: clamp(28px, 7vh, 70px) auto;
+  overflow: hidden;
+  border-radius: 22px;
+}
+.driver-signin-intro {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: flex-start;
+  padding: clamp(24px, 4vw, 42px);
+  color: #fff;
+  background: radial-gradient(ellipse at 100% 0%, var(--navy-light), transparent 75%), var(--navy);
+  border-top: 5px solid #98dfc5;
+}
+.signin-icon {
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  margin-bottom: auto;
+  color: #a5e6cd;
+  border: 1px solid #ffffff43;
+  border-radius: 50%;
+}
+.driver-signin-intro h1 { font-size: clamp(30px, 4.2vw, 46px); margin-top: 34px; }
+.driver-signin-intro p { max-width: 29ch; margin-top: 10px; color: #d5e2f3; }
+.signin-fields { padding: clamp(22px, 4vw, 38px); }
+.signin-fields form { display: grid; gap: 16px; }
+.signin-fields .fine { margin-top: -8px; }
+.signin-fields .primary { min-height: 48px; }
+.signin-fields > .quiet { margin-top: 12px; padding-inline: 0; }
+.signin-fields > .quiet:hover { background: transparent; text-decoration: underline; }
+.signin-fields > .vertical-actions { margin-top: 10px; }
+.driver-page .driver-intro {
+  min-height: auto;
+  margin: 26px 0 16px;
+  padding: 0 0 17px;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink);
+}
+.driver-page .driver-intro h1 { font-size: clamp(27px, 4vw, 40px); }
+.driver-page .driver-intro p { margin-top: 4px; color: var(--muted); font-size: 14px; }
+.driver-page .driver-tabs {
+  display: inline-flex;
+  gap: 3px;
+  padding: 4px;
+  margin: 0 0 16px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--paper);
+}
+.driver-page .driver-tabs .btn { min-width: 95px; border-radius: 10px; color: var(--muted); }
+.driver-page .driver-tabs .tab-current { border-color: transparent; background: var(--navy); color: white; }
+.driver-page .trip-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: clamp(12px, 2vw, 22px);
+  padding: 18px;
+}
+.trip-booked {
+  display: grid;
+  place-content: center;
+  min-width: 85px;
+  min-height: 80px;
+  padding: 7px 10px;
+  border-radius: 12px;
+  color: var(--accent);
+  background: var(--driver-tint);
+  text-align: center;
+}
+.trip-booked strong, .seat-counts dd { font-size: 29px; font-weight: 750; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.trip-booked span { margin-top: 4px; font-size: 12px; font-weight: 620; }
+.trip-itinerary h3 { font-size: clamp(17px, 2.2vw, 21px); }
+.trip-availability { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin-top: 6px; font-size: 12px; color: var(--muted); }
+.trip-availability strong { color: var(--green); }
+.driver-page .ride-row-actions { align-items: stretch; flex-direction: row; }
+.driver-page .ride-work .section-head h2 { font-size: clamp(21px, 3vw, 28px); }
+.seat-counts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 18px 0;
+  background: var(--driver-tint);
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  overflow: hidden;
+}
+.seat-counts > div { display: flex; flex-direction: column-reverse; padding: 13px clamp(10px, 2.2vw, 23px); }
+.seat-counts > div + div { border-left: 1px solid var(--line); }
+.seat-counts > div:first-child { background: var(--navy); color: #fff; }
+.seat-counts > div:nth-child(2) { color: var(--green); }
+.seat-counts dt { font-size: 13px; font-weight: 590; }
+.seat-counts dd { margin: 0 0 4px; }
+.ride-operations { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); align-items: start; gap: clamp(12px, 3vw, 30px); }
+.driver-page .manage-map { max-width: none; margin: 10px 0; padding: 16px; border-radius: 22px 22px 12px 12px; }
+.driver-page .seat-title { padding-bottom: 6px; border-bottom: 1px dashed var(--line); }
+.driver-page .seat { width: 54px; height: 48px; }
+.driver-page .seat.free { background: var(--green-bg); color: var(--green); border-color: color-mix(in srgb, var(--green) 60%, var(--paper)); }
+.driver-page .seat.occupied { opacity: 1; background: var(--soft); color: var(--accent); border-color: var(--line); }
+.driver-page .seat.blocked { background: var(--paper); color: var(--muted); border-style: dashed; border-color: var(--muted); }
+.driver-page .seat.picked { color: #fff; background: var(--navy-light); border-style: solid; border-color: var(--navy); }
+.seat-instructions { font-size: 13px; }
+.driver-page .seat-actions { justify-content: start; }
+.driver-trip-info { padding: 17px; background: var(--driver-tint); border-radius: 14px; }
+.driver-trip-info dl { margin: 6px 0 12px; }
+.driver-trip-info dl > div { padding: 7px 0; }
+.driver-trip-info dt { font-size: 12px; color: var(--muted); }
+.driver-trip-info dd { margin: 3px 0 0; font-size: 15px; font-weight: 600; overflow-wrap: anywhere; }
+.driver-page .optional { margin: 0; }
+.driver-page .optional summary { color: var(--ink); }
+.driver-page .fare-options .fare-fields { background: transparent; border: 0; padding: 0; }
+.driver-page .fare-options legend { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+.driver-page .form-actions { padding-top: 10px; border-top: 1px solid var(--line); }
+.driver-page .field [readonly] { color: var(--muted); background: var(--bg); }
+#ride-stops-help { margin-top: 5px; }
+.driver-token { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+.driver-token .checkbox { min-height: 42px; font-weight: 650; }
+.token-fields { border: 0; margin: 8px 0 0; padding: 0; min-width: 0; }
+
+@media (max-width: 690px) {
+  .driver-page .driver-signin { grid-template-columns: minmax(0, 1fr); max-width: 440px; margin-block: 22px; }
+  .driver-signin-intro { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 8px 14px; padding: 20px; }
+  .signin-icon { width: 45px; height: 45px; margin: 0; }
+  .driver-signin-intro h1 { margin: 0; }
+  .driver-signin-intro p { grid-column: 1 / -1; max-width: none; margin-top: 0; font-size: 14px; }
+  .driver-page .driver-tabs { display: flex; }
+  .driver-page .driver-tabs .btn { max-width: none; min-width: 0; }
+  .driver-page .trip-row { grid-template-columns: auto minmax(0, 1fr); padding: 14px; }
+  .trip-booked { min-width: 68px; }
+  .driver-page .ride-row-actions { grid-column: 1 / -1; padding-top: 11px; border-top: 1px solid var(--line); }
+  .driver-page .ride-row-actions .btn, .driver-page .seat-actions .btn { flex: 1; }
+  .ride-operations { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 480px) {
+  .driver-page main { width: calc(100% - 24px); }
+  .driver-page .driver-intro { margin-top: 18px; }
+  .driver-page .driver-intro h1 { font-size: 26px; }
+  .driver-page .form-grid { grid-template-columns: minmax(0, 1fr); }
+  .driver-page .dialog-body { padding: 14px; }
+  .driver-page .form-actions .btn { flex: 1; }
+}

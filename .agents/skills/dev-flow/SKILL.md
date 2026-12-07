@@ -5,7 +5,7 @@ description: Run StorePro development work from requirements through design, imp
 
 # Development flow
 
-Follow `AGENTS.md` and `docs/ENGINEERING.md`. For every development change, consider each stage below in order; scale the work to its risk and scope, and explain a skipped or blocked stage when material. Do not deploy merely because the workflow includes deployment: release only when requested or otherwise authorized.
+Follow `AGENTS.md` and `docs/ENGINEERING.md`. For every development change, consider each stage below in order; scale the work to its risk and scope, and explain a skipped or blocked stage when material. The user's standing StorePro preference is to deploy completed changed artifacts to production after required checks pass, unless the user says otherwise. Review all changed artifacts, dependencies and release targets, avoid publishing private data, and report any target blocked by missing credentials or verification. Follow higher-priority authorization and safety requirements.
 
 1. **Requirements and discovery:** Identify the user outcome, acceptance criteria and constraints. Find the relevant specification and test cases via `docs/README.md` and `docs/PAGES.md`, then inspect affected source, callers and tests. Resolve consequential ambiguity before dependent work; proceed on independent work meanwhile.
 2. **Design:** For nontrivial changes, outline the approach, affected interfaces and data, failure and recovery paths, compatibility, security implications, verification and rollout/rollback as relevant. Keep the plan proportional. Identify separate site, registry and tenant-script releases when affected.

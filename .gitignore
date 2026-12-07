@@ -22,3 +22,8 @@ _admin_dbg.js
 docs/*.xlsx
 docs/*REAL_DATA*
 Sample/
+
+# Local ride booking database
+rides/.bookmax-data/
+rides/wrangler.jsonc
+rides/.wrangler/

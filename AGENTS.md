@@ -10,3 +10,5 @@ For software changes, follow the required lifecycle in [dev-flow](.agents/skills
 After each project discussion, add or update a short dated entry in the [discussion log](docs/DISCUSSIONS.md). Capture the request, decision, outcome, and open questions. Put durable behavior and verification in the closest feature guide and link to it with a relative path. Record whether the change was proposed, implemented locally, or verified in a named environment.
 
 Use fictional records in tests and examples. Keep member records, credentials, and private exports out of shared notes and logs.
+
+For StorePro work in every project chat, read and apply the relevant parts of [StorePro standards](.agents/skills/storepro-standards/SKILL.md), alongside dev-flow. Apply the standards to the task at hand and preserve explicit user instructions.

@@ -29,6 +29,8 @@
         .find(key => Object.hasOwn(window.StoreProEntities, key));
       const config = configSlug ? window.StoreProEntities[configSlug] : null;
       const type = window.storeProCategoryType(fields.shoptype || fields.type || fields.category);
+      const isCommunity = type === 'service' || type === 'person';
+      const communityFeatured = isCommunity && /^(yes|true|1)$/i.test(fields.communityfeatured) && /^(yes|true|1)$/i.test(fields.public) && /^(yes|true|1)$/i.test(fields.publicconsent);
       const fallbackUrl = /^[a-z0-9-]+$/.test(subdomain)
         ? 'https://' + subdomain + '.storepro.in/'
         : (document.location?.protocol === 'file:' ? 'https://storepro.in/' : 'index.html') + '?store=' + encodeURIComponent(slug);
@@ -42,6 +44,10 @@
 
       return [{
         slug, subdomain, configSlug, type,
+        publicPhone: isCommunity ? (fields.publicphone || '') : '',
+        publicWhatsapp: isCommunity ? (fields.publicwhatsapp || '') : '',
+        serviceArea: isCommunity ? (fields.servicearea || '') : '',
+        communityFeatured, publicPhoto: communityFeatured ? (fields.publicphoto || '') : '',
         sheetId: /^[a-z0-9_-]+$/i.test(fields.sheetid || '') ? fields.sheetid : '',
         shop: fields.shopname || config?.name || fields.slug,
         city: fields.city || config?.city || '',
@@ -49,7 +55,7 @@
         logo: fields.logo || config?.logo || '',
         tagline: fields.tagline || config?.description || '',
         brandColor: fields.brandcolor || '',
-        url: 'home.html?store=' + encodeURIComponent(configSlug || slug) + (configSlug ? '' : '&view=business'),
+        url: 'home.html?store=' + encodeURIComponent(slug) + (isCommunity ? '&view=details' : configSlug ? '' : '&view=business'),
         actionUrl: fields.url || fallbackUrl,
         verified: /^(yes|true)$/i.test(fields.verified),
         featured: /^(yes|true)$/i.test(fields.featured),

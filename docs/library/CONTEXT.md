@@ -2,6 +2,8 @@
 
 For individual feature specifications and shared sheet and script contracts, start with the [specification index](EXISTING_FEATURE_SPEC.md).
 
+The standard dashboard and enrollment pages create separate install manifests using the subdomain or `?store=` tenant and the page path. Their names are derived from the URL, and each role has a transparent book icon; the loading screen includes the app name and StorePro attribution. The browser controls the native launch splash and installation experience. Deployed on 2 December 2026; installation and update behavior on actual devices still need verification. Other page types retain their existing installation behavior. [Identity script](../../assets/library/app-identity.js) · [Identity test](../../tests/library/app-identity.test.cjs) · [Release evidence](../DISCUSSIONS.md#2-december-2026)
+
 ## Product decisions
 
 - Study Point is the first reported library using StorePro. The founder reported that the owner is happy with the enrollment page and dashboard. Staff rely on manual enrollment, returning-member renewals, fee balances, revenue reporting and availability by seat and shift. A second library is the next test of repeatable setup and day-to-day usefulness. [Google Sheets onboarding plan](GOOGLE_SHEETS_ONBOARDING_PLAN.md)

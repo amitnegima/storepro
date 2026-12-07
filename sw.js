@@ -1,4 +1,4 @@
-var CACHE_NAME = 'storepro-v147';
+var CACHE_NAME = 'storepro-v148';
 var SHELL_FILES = [
   '/',
   '/index.html',
@@ -72,7 +72,7 @@ self.addEventListener('activate', function(e) {
   e.waitUntil(
     caches.keys().then(function(names) {
       return Promise.all(
-        names.filter(function(n) { return n !== CACHE_NAME; })
+        names.filter(function(n) { return n.indexOf('storepro-') === 0 && n !== CACHE_NAME; })
              .map(function(n) { return caches.delete(n); })
       );
     }).then(function(){
@@ -91,6 +91,8 @@ self.addEventListener('fetch', function(e) {
   if (e.request.method !== 'GET') return;
 
   var url = e.request.url;
+  // Ride API responses include live availability and private account data.
+  if (new URL(url).origin === self.location.origin && new URL(url).pathname.startsWith('/rides/api/')) return;
 
   // Cache API only supports http(s) requests. Browser-extension URLs
   // (chrome-extension://, moz-extension://) and data:/blob: throw on cache.put.
@@ -155,7 +157,22 @@ self.addEventListener('fetch', function(e) {
     return;
   }
   
-  // Everything else — cache first, fallback to network
+  // Revalidate same-origin assets and keep the last successful response for offline use.
+  if (new URL(url).origin === self.location.origin) {
+    e.respondWith(
+      fetch(e.request, { cache: 'no-cache' }).then(function(res) {
+        if (res.status === 200) {
+          var clone = res.clone();
+          return caches.open(CACHE_NAME).then(function(c) { return c.put(e.request, clone); })
+            .catch(function() {}).then(function() { return res; });
+        }
+        return res;
+      }).catch(function() { return caches.match(e.request); })
+    );
+    return;
+  }
+
+  // Other resources — cache first, fallback to network
   e.respondWith(
     caches.match(e.request).then(function(r) {
       return r || fetch(e.request).then(function(res) {

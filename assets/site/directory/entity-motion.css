@@ -313,3 +313,16 @@
     rotate: none;
   }
 }
+
+/* Food profile: energetic orange, strong type, and food-led cards. */
+[data-entity-theme="food"] .entity-story { --scene-foreground: #282c3f; --scene-action: #e65a00; --scene-action-text: #fff; }
+[data-entity-theme="food"] .entity-story .entity-hero { background: #fff4ed; border: 1px solid #f4e3d8; border-radius: 24px; }
+[data-entity-theme="food"] .entity-story h1 { color: #686b78; font-weight: 800; }
+[data-entity-theme="food"] .entity-scene-copy h2 { font-family: var(--font-body); font-weight: 850; letter-spacing: -.05em; }
+[data-entity-theme="food"] .entity-story .entity-action { border-radius: 12px; box-shadow: 0 6px 18px #e65a0026; }
+[data-entity-theme="food"] .entity-scenes button { border-radius: 12px; }
+[data-entity-theme="food"] .entity-scenes button[aria-current="step"] { border-color: #e65a00; color: #b84700; }
+:root[data-theme="dark"] [data-entity-theme="food"] .entity-story { --scene-foreground: #fff4eb; --scene-action: #ff8737; --scene-action-text: #241306; }
+:root[data-theme="dark"] [data-entity-theme="food"] .entity-story .entity-hero { background: #30231f; border-color: #594138; }
+:root[data-theme="dark"] [data-entity-theme="food"] .entity-story h1 { color: #f5c7a9; }
+:root[data-theme="dark"] [data-entity-theme="food"] .entity-scenes button[aria-current="step"] { color: #ffac74; }

@@ -2,7 +2,67 @@
 
 This log summarizes the project discussions available in this chat. Related refinements are grouped together. See the [documentation index](README.md) for the current implementation and older design documents.
 
+## 8 December 2026
+
+- Added a local demo driver and a pending seat request list to the driver’s trip screen. The passenger review names the seats requested and the seat map uses confirmed seat IDs to display Booked. The demo uses fictional details and suppresses driver contact actions. [Tracking and driver keys](rides/SHEETS_LISTINGS.md#booking-requests-and-driver-keys)
+
+- Added a final Book action, private Sheets tracking, driver-key confirmation and booked-seat labels. Verified a fictional request from port 5500 in the live Book_Ride workbook. A signed request verified the workspace tracking connection. [Setup and driver keys](rides/SHEETS_LISTINGS.md#booking-requests-and-driver-keys)
+
+- Published version 3 of the existing **Book Ride** Apps Script feed. Verified the two sample counts through the anonymous endpoint, the local API and the StorePro homepage on port 5500. The homepage booking button opened the matching ride, where selecting F2 displayed its ₹350 fare. All 76 automated tests passed. [Sheets rollout](rides/SHEETS_LISTINGS.md#verified-feed)
+
+- **Driver workspace, booking review and tokens.** Added booked-first seat counts, mobile trip editing and an optional booking token with refund terms. Published driver trips now appear alongside Sheets listings. StorePro home cards link directly to review and booking. A fictional driver signed in with an operator-issued key, published a ride and edited its token from a phone-width workspace. The passenger review showed ₹650 fare, ₹120 token and ₹530 balance for two seats. Ownership tests cover cross-driver actions and key rotation. The local SQLite directory was moved outside the served workspace. Production still requires ride API routing. [Driver and passenger workflows](rides/CONTEXT.md)
+
+## 7 December 2026
+
+- **Book seats and ride itineraries.** Made the departure, ordered intermediate stops and destination prominent on each card. **Book seats** takes passengers from seat selection to details and a request preview. Drivers can enter stops in the trip editor. Added `ViaStops` to both fictional `PublicRides` rows, verified the owner-only feed, and published version 2 on the existing Apps Script URL. Verified the public feed, port 5500 on desktop and phone, a fictional WhatsApp draft, and a version 1 SQLite upgrade with a booked seat. `npm run check` passed all 68 tests. Production StorePro still needs the ride API route. [Ride context](rides/CONTEXT.md) · [Sheets rollout](rides/SHEETS_LISTINGS.md#verified-feed)
+
+- **Passenger trip details.** Added a distinct request form beside the seat map for name, preferred pickup, and a trip note. Seat and name checks precede the preview, which clears on edits. Verified the sample form and a fictional live listing’s WhatsApp draft in local desktop and phone browsers. All 67 automated tests passed. Production still needs the ride API route. [Ride context](rides/CONTEXT.md)
+
+- **Passenger seat selection.** Available seats now toggle in Seats & fares and update the fare total. Live listings can open a WhatsApp draft with the selected seats, and sample listings support selection without contact. Verified the actual sheet samples locally for selection, keyboard input and fare totals, and used a fictional listing to verify the WhatsApp draft without sending a message. Checked the phone layout. All 67 tests passed. [Ride context](rides/CONTEXT.md)
+
+- **Passenger ride design.** Redesigned route cards and Seats & fares with StorePro navy and blue, mint available seats and slate unavailable seats. Verified with two sheet-backed sample rides on the local site in light and dark modes, desktop and phone layouts, including filtering, 3D preview and keyboard dismissal. All 67 repository checks passed. Production still needs the ride API route. [Ride context](rides/CONTEXT.md)
+
+- **Sample rides.** Added two fictional, clearly marked `sample-` rows to the separate ride sheet. The public feed and local API returned both; local browser verification covered the listings, filters and seat details. Local UI hides contact actions for sample IDs. The sample dates expire on 8 and 9 December; remove the rows after testing. `npm run check` passed locally (67 tests). [Sheets listing setup](rides/SHEETS_LISTINGS.md)
+
+- **Ride feed access verified.** The deployed Apps Script returned an empty listing without sign-in, and the local ride API returned the same empty result. Populated listing verification and the private booking backend remain outstanding. [Sheets listing setup](rides/SHEETS_LISTINGS.md)
+
+- **Sheet-backed ride cards.** The local ride API reads the feed URL from master Settings. Removed hard-coded examples; filters derive from returned listings, and errors do not fall back to samples. Local checks passed (67 tests); the browser showed a connection error because the current deployment requires Google sign-in. Feed access, real-sheet verification, private booking migration and production remain outstanding. [Sheets listing setup](rides/SHEETS_LISTINGS.md)
+
+- **Ride feed master setting.** Added the user-provided public-listing web app URL to the master registry Settings tab under `RideListingsScriptURL`; Google Sheets reported it saved. The web app currently requires sign-in from an unauthenticated request. The application does not yet read this master setting automatically; public feed access, wiring and end-to-end verification are outstanding. [Sheets listing setup](rides/SHEETS_LISTINGS.md)
+
+- **Google Sheets ride backend.** Chose a separate private ride spreadsheet linked from the master sheet. Implemented a local, read-only Apps Script public listing feed with consent filtering and a configurable local API proxy; sheet availability is manually updated. Tests use fictional data. The master reference, private driver and booking operations, real test-sheet verification, and production routing remain outstanding; SQLite/D1 still handles driver operations. [Sheets listing setup](rides/SHEETS_LISTINGS.md)
+
+- **Ride booking on Live Server.** Added a local setup command that exposes the built public assets to the parent VS Code workspace and connects port 5500 to the ride API on port 4173. Restricted the bridge to the matching local Live Server origin, kept authenticated cookies and validated writes, and fixed driver photo/document URLs. Verified directory-to-ride navigation and driver sign-in page in a browser; automated tests cover login, cookies and origin rejection. Both servers are required; production is unchanged. [Ride booking](rides/CONTEXT.md)
+
+- **Local ride navigation.** Investigated a `Cannot GET /rides/` response on VS Code Live Server port 5500. That server was serving the parent workspace and does not run the ride API. Verified the StorePro directory and Shared rides link on the existing combined server at port 4173; updated local startup guidance. No site code or deployment changed. [Ride booking](rides/CONTEXT.md)
+
+- **Ride category styling.** Aligned BookMax passenger and driver pages with StorePro’s public mark, warm and navy palette, and shared light/dark preference while retaining the existing HTML/JavaScript service and accent choices. Local narrow-screen browser checks covered the passenger page, seat details, appearance toggle and driver sign-in. Production backend and mobile gesture verification remain open. [Ride booking](rides/CONTEXT.md)
+
+- **Ride booking category.** Integrated the BookMax passenger and driver application as a local StorePro category, retaining its separate API, SQLite/D1 schema, direct driver contact and operator-issued credentials. Local browser checks covered directory navigation, example seat details and driver sign-in. Automated checks passed locally; phone, installed-app and production backend/routing verification remain open. No production deployment was made. [Ride booking context](rides/CONTEXT.md)
+
+- **Automatic release cache updates.** The build now derives a cache version from published content, and the worker revalidates same-origin assets while retaining offline fallback and removing only old StorePro caches. `npm run check` passed locally (52 tests). Fresh-profile, existing-worker, offline, and production verification remain outstanding; this checkout contains unrelated unreleased changes and was not deployed. [Platform context](platform/CONTEXT.md#release-cache-updates)
+
+- **Master-sheet tenant onboarding analysis.** Requested a simpler, editable onboarding flow with library PIN management, starter configuration, optional sample data, imports and comparison tests. The master menu currently records requests; library activation remains assisted and uses a separate backend. Proposed a selected-tenant setup and readiness flow, isolated examples, safe PIN handling and regression tests; implementation and test-sheet verification remain outstanding. [Library onboarding](library/LIBRARY_ONBOARDING.md)
+
+- **WhatsApp manual sending and automatic option.** Changed both dashboard navigation icons to WhatsApp and added per-student chat links, with a session-only link-selection time. Meta Cloud API was selected for automatic sending; the control is disabled until account setup, secure backend, approved templates, consent and status webhooks are implemented. `npm run check` passed locally (50 tests); browser, provider and release verification are outstanding. [Reminders specification](library/SPEC_REMINDERS.md)
+
+- **WhatsApp bulk messaging.** Requested a dedicated review and delivery tab for fee, birthday, expiry and other messages with timestamps and status, at the lowest practical cost. Recipient preview implemented locally; delivery, consent handling, durable history and provider integration remain open pending the choice between manual and automated sending. `npm run check` passed locally (49 tests); browser and deployment verification remain outstanding. [Reminders specification](library/SPEC_REMINDERS.md)
+
+## 6 December 2026
+
+- **Dashboard production release.** Promoted the isolated revenue and welcome-message dashboard update to Vercel deployment `dpl_5bZMqEgYj8De3cmyRiNGJcG3cveM`, cache `storepro-v149`; rollback target `dpl_8R3TxR1uR8gcacmPnPZprcPJkzq2`. Production dashboard assets and routes matched on the main and Study Point domains. Preview sign-in and the welcome message with fictional data were checked in a browser; live member approval and backend verification were not performed. The owner reported deploying the Apps Script separately; its version was not independently verified. [Deployment](https://vercel.com/amit-negis-projects-f0065802/storepro/5bZMqEgYj8De3cmyRiNGJcG3cveM)
+
+- **Enrollment welcome message.** Add a polite 24-hour payment request and explain that the seat may be offered to another student. Implemented locally; the message does not automatically release seats. `npm run check` passed all 48 tests; dashboard deployment and browser verification are pending. [Membership specification](library/SPEC_MEMBERS.md)
+
+- **Completed-cycle revenue.** Preserve saved history when memberships or payments change; remove the dashboard re-snapshot control and block legacy re-snapshot actions. Implemented locally; `npm run check` passed all 48 tests. Browser and test-tenant verification and deployment remain outstanding. Historical snapshots require reconciliation before correction. [Revenue specification](library/SPEC_REVENUE_REPORTS.md)
+
 ## 2 December 2026
+
+- **Consistent mobile refresh and release preference.** Added a shared top-of-page pull gesture to site pages, replacing the library dashboard and meat-shop variants. Gestures avoid editable controls and scrollable panels, and changed inputs prompt before reload. Saved the mobile standard and the user's standing preference for production release after checks in the project skills. `npm run check` passed locally (46 tests); staged enrollment and dashboard loaded at phone size without console errors. Promoted site deployment `dpl_8R3TxR1uR8gcacmPnPZprcPJkzq2`, cache `storepro-v148`; production page and asset responses were checked on both main and Study Point domains. Rollback target: `dpl_AtziwvMYrm2791C26WKJZchvpd8Y`. Physical touch and installed-app checks remain open. Apps Script and database targets were not deployed; their deployment configuration and required rehearsal evidence are not available in this checkout. [Deployment](https://vercel.com/amit-negis-projects-f0065802/storepro/8R3TxR1uR8gcacmPnPZprcPJkzq2)
+
+- **Library app identity production release.** Promoted Vercel deployment `dpl_AtziwvMYrm2791C26WKJZchvpd8Y`; previous production rollback target is `dpl_ErHGHwGrxoQNJ7GhDe59rp7bxxd7`. The isolated baseline differed from live runtime only in the two intended pages and five new assets; its 39 tests passed. Staged browser checks showed the Study Point enrollment splash and dashboard PIN screen, and 16 production responses across the main and Study Point domains matched the release. Device installation and native splash behavior remain unverified. No Apps Script deployment was changed. [Deployment](https://vercel.com/amit-negis-projects-f0065802/storepro/AtziwvMYrm2791C26WKJZchvpd8Y)
+
+- **Library app identity.** Added distinct URL-derived tenant and page names, transparent role icons, install manifests and StorePro-branded loading screens for the standard library dashboard and enrollment pages. `npm run check` passed locally (44 tests). Device installation, existing-cache updates and production deployment remain unverified; other page types retain their current behavior. [Library context](library/CONTEXT.md)
 
 - **Reorganized site production release.** Promoted the full staged site to deployment `dpl_BvwBrpUzToKzDPmesfrYeSfb4C3K`, with service-worker cache `storepro-v147`. The earlier staged deployment was followed by the cache-version change after comparison found changed library assets. `npm run check` passed locally (38 tests); 22 public responses across the main and Study Point domains matched release files. Browser checks confirmed the Study Point enrollment view and dashboard PIN screen; no PIN or live enrollment was submitted. The public copies of the Study Point and Avian Foods template PIN fields are blank. User reported the PIN had already been changed; public tenant Config sheet exposure remains a separate issue. Apps Script deployments were not changed. Pre-release rollback target: `dpl_69H1KLUfw2yvyFdgKAXJY6au8BLg`. The repository changes remain local and should be reviewed before commit. [Vercel deployment](https://vercel.com/amit-negis-projects-f0065802/storepro/BvwBrpUzToKzDPmesfrYeSfb4C3K)
 
@@ -215,3 +275,49 @@ This log summarizes the project discussions available in this chat. Related refi
 - **Admin library revenue and registry review.** The user supplied the master and Study Point workbook exports and requested correct library revenue in the admin dashboard. The retail refresh used an Orders tab, whereas LibraryV2 uses Members and saved Revenue_History snapshots. Added an authenticated aggregate-only library summary, separate current-cycle and saved-history figures, clear unavailable states, and an editor warning for mismatched library links. The matching Study Point row contained a retail template and retail URLs; a separate legacy row also exists. Workbooks remain unchanged. Local source reconciliation, automated tests, and fictional-data desktop and phone checks passed. The site and registry action require deployment and an authenticated real-sheet verification. [Platform context](platform/CONTEXT.md#library-revenue-in-admin)
 - **Members redesign.** Reworked the screenshot's three-column layout into a member directory with summary filters, a consolidated toolbar, and one activity panel that collapses on smaller screens. Local Chrome checks with fictional records covered 320–1920px layouts, dark mode, filters, approvals, profiles, reminders, payment and enrollment dialogs, CSV export, and the Book Max entry point. Production deployment is pending. [Members directory](library/CONTEXT.md#members-directory)
 - **Production website release.** Promoted the public website from local release commit `5e26741` to `storepro.in` on Vercel. The release was built on GitHub's `b19a79a` and retained the legacy library route. The release snapshot passed all 14 tests and 15 production URLs matched the staged files. Study Point's canonical Apps Script endpoint reported v11. The previous Vercel deployment is `dpl_5qbD5tEFQnJRYEjovFys4qF5UPd2`. The snapshot is on local branch `release/storepro-20261129`. GitHub write access, Cloudflare sign-in, and registry Apps Script project access are needed for the remaining releases. [Deployment guide](../README.md#deployment)
+
+## 2026-12-02 — Dashboard branding cache
+
+Requested faster repeat display of library details on the PIN screen. Implemented locally: cache display fields by library slug, show them on return, and refresh from the registry and Config sheet. Browser and deployed-tenant verification remain open. See [dashboard access](library/SPEC_DASHBOARD_ACCESS.md) and [REG-04](library/tests/REGISTRY_INTEGRATIONS.md).
+
+## 2026-12-02 — Public profile registry slug
+
+Changed locally: directory profile links use the registry slug rather than a configured presentation key, and profile actions preserve the requested slug. Existing configured keys and aliases remain available for profile selection. Browser and deployed verification remain open. See [website context](website/CONTEXT.md).
+
+Follow-up: the local root-to-home redirect also preserves the incoming slug rather than replacing it with the presentation key. Desktop/mobile browser and deployed checks remain open.
+
+## 2026-12-02 — Food homepage theme
+
+Applied a Swiggy-inspired orange palette, bold sans-serif headlines and rounded food showcase controls to the configured food homepage locally. Existing content, links and ordering flow remain in place. Desktop/mobile and deployed checks remain open. See [website context](website/CONTEXT.md).
+
+## 2026-12-02 — StorePro project standards skill
+
+Created the project-local [StorePro standards skill](../.agents/skills/storepro-standards/SKILL.md) and referenced it from AGENTS.md for future project chats. It covers shared visual design, specification and test discipline, appropriate configuration, and tasteful branding in customer-facing exports. Existing dev-flow remains the authoritative development lifecycle. Implemented locally; future-chat discovery depends on opening the StorePro project and its repository instructions.
+
+## 2026-12-02 — Directory homepage redesign
+
+Redesigned the local root directory hero with existing neighbourhood, food, and study imagery, a blue StorePro palette, responsive layout, and reduced-motion-aware entrance effects. Existing search, categories, and tenant routing are retained. See [website context](website/CONTEXT.md). Deployed verification remains open.
+
+## 2026-12-02 — Directory category and section design
+
+Locally refreshed the directory category controls, filters, business cards, owner links, and setup steps to complement the redesigned hero. Existing filter behavior and destinations are retained. Local in-app browser checks covered desktop and 390px layout and the Study libraries filter; npm run check passed 38 tests. Deployment verification remains open. See [website context](website/CONTEXT.md).
+
+## 2026-12-02 — Documentation requirement
+
+Updated the [StorePro standards skill](../.agents/skills/storepro-standards/SKILL.md) to require a concise record of every project change, its verification and open work, plus updates to affected authoritative guides and test cases where applicable. Applied locally; no deployment is involved.
+
+## 2026-12-02 — Local services opportunity
+
+Proposed exploring a small city-based service-provider directory before managed bookings. Test provider supply, customer demand and contact quality in one city and a few categories; list only honestly verified attributes. Urban Company is a managed service marketplace with professional onboarding and quality operations, while StorePro currently supports shop discovery and tenant storefronts. Provider interviews, pilot scope, consent, moderation and booking feasibility remain open; no implementation or rollout has been authorized. References: [Urban Company](https://www.urbancompany.com/), [Urban Company prospectus](https://content.urbancompany.com/pdfs/supply/partner-app-supply/1745898316041-eb8db0.pdf), and [platform roadmap](platform/BUSINESS_FEEDBACK_AND_ROADMAP.md).
+
+## 2026-12-02 — Featured community people
+
+Implemented locally: a directory section for public service providers and community figures explicitly marked as featured with publication consent, using public profile and contact fields. No real people were added. Registry fixture tests cover eligibility and privacy; consent records, browser fixture verification, and deployment remain open. See [website context](website/CONTEXT.md#featured-people-in-the-community).
+
+## 2026-12-02 — Community profile admin editor
+
+Implemented a local admin editor and authenticated registry action for service and person profiles, including public contact, image URL/upload, visibility and featured consent. Test fixtures cover creation, editing, duplicate and stale rows, permission checks, and field clearing. A test Apps Script deployment, real-sheet and responsive browser checks remain open; no production deployment or records were changed. See [platform context](platform/CONTEXT.md#registry-admin-design) and [REG-05](library/tests/REGISTRY_INTEGRATIONS.md).
+
+## 2026-12-02 — Local services discovery implementation
+
+Implemented a local directory pilot for explicit Service / Service Provider registry types: a Services category, searchable service area, and a details page with explicitly public contact fields. Existing visibility rules apply; no booking, provider verification, or customer submissions were added. Automated registry fixtures cover isolation of public contact fields. Local browser checks covered Services selection and its empty state on desktop and at 390px; npm run check passed 39 tests. End-to-end provider profile testing, onboarding, consent, moderation, and deployment remain open. See [website context](website/CONTEXT.md#local-services-pilot).

@@ -10,9 +10,10 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="assets/admin/theme.js"></script>
 <link rel="stylesheet" href="assets/brand/tokens.css">
-<link rel="stylesheet" href="assets/admin/admin.css">
+<link rel="stylesheet" href="assets/admin/admin.css?v=2">
 <link rel="stylesheet" href="assets/brand/interface.css">
 <link rel="stylesheet" href="assets/brand/workspace.css">
+<script defer src="/assets/brand/pull-to-refresh.js"></script>
 </head>
 <body class="registry-workspace">
 
@@ -155,6 +156,7 @@
             <h1>Stores</h1>
             <p>Manage storefronts, study libraries, and their plans.</p>
           </div>
+          <button class="btn btn-primary" type="button" onclick="openAddCommunity_()">+ Add service or person</button>
         </div>
         <div class="kpi-grid" role="group" aria-label="Store metrics">
           <button type="button" class="kpi" onclick="setFilter('all')"><span class="admin-kpi-icon" aria-hidden="true">▦</span><span class="kpi-label">Total stores</span><span class="kpi-val" id="sTotal">—</span><span class="kpi-sub" id="sActive">—</span></button>
@@ -240,6 +242,8 @@
         <div class="ff"><label class="fl" for="mType">Business type</label>
           <select class="fs" id="mType">
             <option value="LibraryV2">Study library</option>
+            <option value="Service">Service provider</option>
+            <option value="Person">Community person</option>
             <option value="Grocery">Grocery</option>
             <option value="Pharmacy">Pharmacy</option>
             <option value="Restaurant">Restaurant</option>
@@ -257,7 +261,19 @@
         </div>
         <div class="ff"><label class="fl" for="mCity">City</label><input class="fi" id="mCity" placeholder="e.g. Dehradun"></div>
         <div class="ff full"><label class="fl" for="mSlug">Store slug <span class="required-mark">*</span></label><input class="fi" id="mSlug" placeholder="sharma-grocery" maxlength="40" spellcheck="false" aria-describedby="storeSlugHelp" required><p class="fhelp" id="storeSlugHelp">Used in the store and dashboard links.</p></div>
-        <div class="ff full"><label class="fl" for="mSheet">Google Sheet <span class="required-mark" id="storeSheetRequired">*</span></label><input class="fi" id="mSheet" placeholder="Paste a Sheets link or ID" aria-describedby="storeSheetHelp" spellcheck="false"><p class="fhelp" id="storeSheetHelp">Use the existing sheet for this business.</p></div>
+        <div class="ff full store-only"><label class="fl" for="mSheet">Google Sheet <span class="required-mark" id="storeSheetRequired">*</span></label><input class="fi" id="mSheet" placeholder="Paste a Sheets link or ID" aria-describedby="storeSheetHelp" spellcheck="false"><p class="fhelp" id="storeSheetHelp">Use the existing sheet for this business.</p></div>
+        <section class="community-fields ff full" id="communityFields" hidden aria-labelledby="communityHeading">
+          <div class="community-intro"><span>COMMUNITY PROFILE</span><h2 id="communityHeading">Tell their story</h2><p>Add public details customers can use to discover and contact them.</p></div>
+          <div class="fg">
+            <div class="ff full"><label class="fl" for="cDescription">About or services</label><textarea class="fta" id="cDescription" placeholder="What do they do? What makes their work special?"></textarea></div>
+            <div class="ff"><label class="fl" for="cArea">Service area</label><input class="fi" id="cArea" placeholder="Neighbourhoods or city"></div>
+            <div class="ff"><label class="fl" for="cAddress">Public address</label><input class="fi" id="cAddress" placeholder="Optional"></div>
+            <div class="ff"><label class="fl" for="cPhone">Public phone</label><input class="fi" id="cPhone" type="tel" placeholder="Phone shown to customers"></div>
+            <div class="ff"><label class="fl" for="cWhatsapp">Public WhatsApp</label><input class="fi" id="cWhatsapp" type="tel" placeholder="Country code + number"></div>
+            <div class="ff full"><label class="fl" for="cPhoto">Public photo URL</label><div class="community-photo"><div id="cPhotoPreview" class="community-photo-preview" aria-hidden="true">✦</div><div class="community-photo-input"><input class="fi" id="cPhoto" type="url" placeholder="https://..." oninput="updateCommunityPreview_()"><input id="cPhotoFile" type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" hidden><button type="button" class="btn" id="cPhotoUpload" onclick="pickCommunityPhoto_()">Upload image</button></div></div><p class="fhelp">Use a public image URL or upload a photo with permission. Maximum 10 MB.</p></div>
+            <div class="ff full community-switches"><label class="ftog"><input type="checkbox" id="cPublic"> <span>Show this profile in the public directory</span></label><label class="ftog"><input type="checkbox" id="cConsent"> <span>Permission to publish these details and photo has been recorded</span></label><label class="ftog"><input type="checkbox" id="cFeatured"> <span>Feature in People in your community</span></label><p class="fhelp">Featuring requires a public profile and recorded permission.</p></div>
+          </div>
+        </section>
         <div class="ff full admin-link-warning" id="libraryLinkWarning" role="status" hidden>
           <strong>Check this library’s links</strong>
           <span>The saved template or URLs appear to point to a different business. Review them before saving.</span>
@@ -746,6 +762,7 @@ function loadStores(){
         verified:(o.verified||'').toLowerCase()==='yes'||(o.verified||'').toLowerCase()==='true',
         featured:(o.featured||'').toLowerCase()==='yes'||(o.featured||'').toLowerCase()==='true',
         address:o.address||'',businessHours:o.businesshours||'',
+        publicProfile:/^(yes|true|1)$/i.test(o.public||''),publicConsent:/^(yes|true|1)$/i.test(o.publicconsent||''),communityFeatured:/^(yes|true|1)$/i.test(o.communityfeatured||''),serviceArea:o.servicearea||'',publicPhone:o.publicphone||'',publicWhatsapp:o.publicwhatsapp||'',publicPhoto:o.publicphoto||'',
         acceptingOrders:(o.acceptingorders||'yes').toLowerCase()!=='no',
         whatsapp:o.whatsapp||'',email:o.email||'',language:o.language||'en',
         trialEndsAt:o.trialendsat||'',status:(o.status||'').toLowerCase(),
@@ -1012,7 +1029,7 @@ function switchTab(el){
   $('panel-'+panel).classList.add('active');
 }
 function resetTabs(){var first=document.querySelector('.so-tab');if(first)switchTab(first)}
-var storeEditorTrigger=null,storeSaving=false,storeSlugEdited=false;
+var storeEditorTrigger=null,storeSaving=false,storeSlugEdited=false,communityUploading=false;
 function openSlideout(){
   var editor=$('slideout');
   storeEditorTrigger=document.activeElement;
@@ -1024,7 +1041,7 @@ function openSlideout(){
   $('mShop').focus({preventScroll:true});
 }
 function closeSlideout(){
-  if(storeSaving)return;
+  if(storeSaving||communityUploading)return;
   var editor=$('slideout');
   editor.classList.remove('open');
   $('soBg').classList.remove('open');
@@ -1044,6 +1061,8 @@ function prepareStoreEditor(isEdit){
   resetTabs();
 }
 function clearModalFields(){
+  ['cDescription','cArea','cAddress','cPhone','cWhatsapp','cPhoto'].forEach(function(id){$(id).value=''});
+  ['cPublic','cConsent','cFeatured'].forEach(function(id){$(id).checked=false});updateCommunityPreview_();
   $('mShop').value='';$('mSlug').value='';$('mSheet').value='';$('mOwner').value='';$('mPhone').value='';
   $('mType').value='Grocery';$('mCity').value='';$('mScript').value='';$('mUrl').value='';$('mDashUrl').value='';
   $('mLogo').value='';$('mLogoPrev').style.backgroundImage='';
@@ -1060,6 +1079,7 @@ function clearModalFields(){
   $('libraryLinkWarning').hidden=true;
 }
 function openAddStore(){
+  $('slideout').classList.remove('community-mode');$('communityFields').hidden=true;
   editingRow=null;
   storeSlugEdited=false;
   $('soTitle').textContent='Add store';$('soSub').textContent='Connect a business with an existing Google Sheet';
@@ -1067,6 +1087,25 @@ function openAddStore(){
   $('soActions').style.display='none';
   clearModalFields();prepareStoreEditor(false);openSlideout();
 }
+function isCommunityType_(type){return /^(service|services|serviceprovider|serviceproviders|person|communityperson|communityfigure)$/.test(String(type||'').toLowerCase().replace(/[\s_-]+/g,''));}
+function openAddCommunity_(){
+  openAddStore();$('mType').value='Service';$('soTitle').textContent='Add community profile';$('soSub').textContent='Create a service or person profile';$('modalSaveBtn').textContent='Add profile';
+  ['cDescription','cArea','cAddress','cPhone','cWhatsapp','cPhoto'].forEach(function(id){$(id).value=''});
+  ['cPublic','cConsent','cFeatured'].forEach(function(id){$(id).checked=false});
+  updateCommunityMode_();updateCommunityPreview_();
+}
+function updateCommunityMode_(){
+  var on=isCommunityType_($('mType').value);$('slideout').classList.toggle('community-mode',on);$('communityFields').hidden=!on;
+  $('mSheet').required=!on&&!editingRow;
+}
+function updateCommunityPreview_(){
+  var value=$('cPhoto').value.trim(),preview=$('cPhotoPreview');
+  try{var url=new URL(value);preview.style.backgroundImage=/^https?:$/.test(url.protocol)?'url('+JSON.stringify(url.href)+')':'';}catch(e){preview.style.backgroundImage='';}
+}
+function pickCommunityPhoto_(){
+  var input=$('cPhotoFile'),btn=$('cPhotoUpload');input.value='';input.onchange=function(){var file=input.files&&input.files[0];if(!file)return;communityUploading=true;btn.disabled=true;$('modalSaveBtn').disabled=true;btn.textContent='Uploading…';uploadImageToCloud(file,function(p){btn.textContent=p+'%';}).then(function(url){$('cPhoto').value=url;updateCommunityPreview_();showToast('Image uploaded — save the profile to use it');}).catch(function(e){showStoreEditorError('Image upload failed: '+e.message);}).finally(function(){communityUploading=false;btn.disabled=false;$('modalSaveBtn').disabled=false;btn.textContent='Upload image';});};input.click();
+}
+$('mType').addEventListener('change',updateCommunityMode_);
 function onPlanChange(){
   var p=$('mPlan').value;
   if(p==='Starter')$('mMonthlyFee').value='499';
@@ -1084,7 +1123,9 @@ function openEditStore(row){
   prepareStoreEditor(true);
   $('mShop').value=s.shop;$('mSlug').value=s.slug;$('mSheet').value=s.sheetId;$('mOwner').value=s.owner;$('mPhone').value=s.phone;
   var type=Array.from($('mType').options).find(function(option){return option.value.toLowerCase()===s.type});
-  $('mType').value=type?type.value:'';$('mCity').value=s.city;
+  $('mType').value=type?type.value:(isCommunityType_(s.type)?(/person|figure/.test(s.type)?'Person':'Service'):'');$('mCity').value=s.city;
+  $('cDescription').value=s.tagline||'';$('cArea').value=s.serviceArea||'';$('cAddress').value=s.address||'';$('cPhone').value=s.publicPhone||'';$('cWhatsapp').value=s.publicWhatsapp||'';$('cPhoto').value=s.publicPhoto||'';
+  $('cPublic').checked=s.publicProfile;$('cConsent').checked=s.publicConsent;$('cFeatured').checked=s.communityFeatured;updateCommunityMode_();updateCommunityPreview_();
   $('mScript').value=s.scriptUrl;
   $('mUrl').value=s.url||SITE_URL+'/?store='+s.slug;
   $('mDashUrl').value=s.dashUrl||defaultDashboardUrl(s.slug);
@@ -1201,14 +1242,29 @@ function setStoreSaving(saving){
   $('modalSaveBtn').textContent=saving?'Saving…':editingRow?'Save changes':'Add store';
   $('slideout').setAttribute('aria-busy',String(saving));
 }
+async function saveCommunity_(name,slug,original){
+  if(!name)return showStoreEditorError('Enter a profile name.',$('mShop'));
+  if(!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)||slug.length>40)return showStoreEditorError('Use up to 40 lowercase letters, numbers, or single hyphens for the slug.',$('mSlug'));
+  if(allStores.some(function(s){return s._row!==editingRow&&s.slug.toLowerCase()===slug}))return showStoreEditorError('This slug is already in use. Choose another.',$('mSlug'));
+  if($('cFeatured').checked&&(!$('cPublic').checked||!$('cConsent').checked))return showStoreEditorError('To feature this profile, enable public visibility and record permission.',$('cFeatured'));
+  var photo=$('cPhoto').value.trim();if(photo&&(!/^https?:\/\//i.test(photo)||$('cPhoto').validity.typeMismatch))return showStoreEditorError('Enter a full image URL starting with https:// or http://.',$('cPhoto'));
+  if(!REGISTRY_SCRIPT||!ADMIN_TOKEN)return showStoreEditorError('The registry is unavailable. Sign in again before saving.');
+  var payload={action:'saveCommunityProfile',token:ADMIN_TOKEN,row:editingRow||0,originalSlug:original?original.slug:'',Slug:slug,ShopName:name,ShopType:$('mType').value,City:$('mCity').value.trim(),Tagline:$('cDescription').value.trim(),ServiceArea:$('cArea').value.trim(),Address:$('cAddress').value.trim(),PublicPhone:$('cPhone').value.trim(),PublicWhatsApp:$('cWhatsapp').value.trim(),PublicPhoto:photo,Public:$('cPublic').checked?'Yes':'No',PublicConsent:$('cConsent').checked?'Yes':'No',CommunityFeatured:$('cFeatured').checked?'Yes':'No',Active:original&&!original.active?'No':'Yes'};
+  setStoreSaving(true);var controller=new AbortController(),timeout=setTimeout(function(){controller.abort()},20000),result;
+  try{var response=await fetch(REGISTRY_SCRIPT,{method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify(payload),signal:controller.signal});result=await response.json();if(!response.ok||!result.ok)throw new Error(result.error||'save_failed');}
+  catch(e){var msg=({duplicate_slug:'This slug is already in use.',stale_profile:'This profile changed. Refresh before editing again.',consent_required:'Public visibility and permission are required for featuring.',forbidden:'Your session expired. Sign in again.',registry_busy:'The registry is busy. Try again.'})[e.message]||'The registry could not confirm the save. Refresh before trying again.';showStoreEditorError(msg);return;}
+  finally{clearTimeout(timeout);setStoreSaving(false);}
+  closeSlideout();showToast('Profile saved');loadStores();
+}
 async function saveStore(event){
   event.preventDefault();
-  if(storeSaving||!$('slideout').classList.contains('open'))return;
+  if(storeSaving||communityUploading||!$('slideout').classList.contains('open'))return;
   showStoreEditorError('');
   var original=currentEditing();
   var shop=$('mShop').value.trim(),enteredSlug=$('mSlug').value.trim(),sheet=$('mSheet').value.trim();
   var slugUnchanged=original&&enteredSlug===original.slug;
   var slug=slugUnchanged?enteredSlug:enteredSlug.toLowerCase();
+  if(isCommunityType_($('mType').value)){await saveCommunity_(shop,slug,original);return;}
   var sheetLink=sheet.match(/^https:\/\/docs\.google\.com\/spreadsheets\/d\/([A-Za-z0-9_-]+)(?:[/?#]|$)/i);
   if(sheetLink)sheet=sheetLink[1];
   if(!shop)return showStoreEditorError('Enter a store name.',$('mShop'));

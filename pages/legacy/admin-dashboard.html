@@ -1720,6 +1720,7 @@
 </style>
 <link rel="stylesheet" href="assets/brand/interface.css">
 <link rel="stylesheet" href="assets/brand/workspace.css">
+<script defer src="/assets/brand/pull-to-refresh.js"></script>
 </head>
 <body class="library-workspace-legacy">
 
@@ -7049,22 +7050,6 @@ function onScroll(){
   });ticking=true}
 }
 window.addEventListener('scroll',onScroll,{passive:true});
-
-// ─── Pull-to-refresh ───
-var ptrStartY=0,ptrActive=false;
-document.addEventListener('touchstart',function(e){
-  if(window.scrollY===0&&!$('sheet').classList.contains('show')){ptrStartY=e.touches[0].clientY;ptrActive=true}else{ptrActive=false}
-},{passive:true});
-document.addEventListener('touchmove',function(e){
-  if(!ptrActive)return;
-  var dy=e.touches[0].clientY-ptrStartY;
-  if(dy>60)$('ptr').classList.add('show');
-  else $('ptr').classList.remove('show');
-},{passive:true});
-document.addEventListener('touchend',function(){
-  if($('ptr').classList.contains('show')){reloadAll()}
-  $('ptr').classList.remove('show');ptrActive=false;
-},{passive:true});
 
 // ─── PIN input filled class ───
 document.querySelectorAll('.pinDigits input').forEach(function(inp){

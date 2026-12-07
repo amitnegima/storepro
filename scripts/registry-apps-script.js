@@ -361,7 +361,8 @@ var STORES_SCHEMA = [
   'WhatsApp', 'Email', 'Language',
   'TrialEndsAt', 'MonthlyFee', 'Status',
   'Template', 'MinOrderAmount',
-  'CreatedAt', 'LastOrderAt', 'TotalOrders', 'TotalRevenue', 'Rating', 'ReviewCount'
+  'CreatedAt', 'LastOrderAt', 'TotalOrders', 'TotalRevenue', 'Rating', 'ReviewCount',
+  'PublicConsent', 'CommunityFeatured', 'ServiceArea', 'PublicPhone', 'PublicWhatsApp', 'PublicPhoto'
 ];
 
 // ═══════════════════════════════════════════════════════════════════
@@ -585,6 +586,7 @@ function doGet(e) {
   // ─── Admin-only actions (require token) ───
   if (!requireAdminToken_(p)) return forbidden_();
   if (action === 'addStoreRow') { return jsonOut_(addStoreRow(p)); }
+  if (action === 'saveCommunityProfile') { return jsonOut_(saveCommunityProfile_(p)); }
   if (action === 'updateStoreRow' && p.row) { updateStoreRow(p); return ok('Store updated'); }
   if (action === 'updateRegistry' && p.row && p.column) { updateRegistryCell(parseInt(p.row), p.column, p.value || ''); return ok('Cell updated'); }
   if (action === 'migrateSchema') { return jsonOut_(migrateSchema()); }
@@ -618,6 +620,7 @@ function doPost(e) {
     // Admin-only
     if (!requireAdminToken_(data)) return forbidden_();
     if (data.action === 'addStoreRow')    { return jsonOut_(addStoreRow(data)); }
+    if (data.action === 'saveCommunityProfile') { return jsonOut_(saveCommunityProfile_(data)); }
     if (data.action === 'updateStoreRow') { updateStoreRow(data); return ok('Store updated'); }
     if (data.action === 'updateRegistry') { updateRegistryCell(parseInt(data.row), data.column, data.value || ''); return ok('Cell updated'); }
     if (data.action === 'migrateSchema')  { return jsonOut_(migrateSchema()); }
@@ -705,6 +708,37 @@ function constantTimeEquals_(a, b) {
 }
 
 // ═══ ADMIN: ADD STORE ROW ═══
+function saveCommunityProfile_(p) {
+  var slug = String(p.Slug || '').trim().toLowerCase();
+  var name = String(p.ShopName || '').trim();
+  var type = String(p.ShopType || '');
+  var rowNum = Number(p.row || 0);
+  var originalSlug = String(p.originalSlug || '').trim().toLowerCase();
+  var photo = String(p.PublicPhoto || '').trim();
+  if (!name || slug.length > 40 || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) || !/^(Service|Person)$/.test(type) || (rowNum && (!Number.isInteger(rowNum) || rowNum < 2))) return {ok:false,error:'invalid_profile'};
+  if (photo && !/^https?:\/\//i.test(photo)) return {ok:false,error:'invalid_profile'};
+  if (p.CommunityFeatured === 'Yes' && (p.Public !== 'Yes' || p.PublicConsent !== 'Yes')) return {ok:false,error:'consent_required'};
+  var lock = LockService.getScriptLock();
+  if (!lock.tryLock(5000)) return {ok:false,error:'registry_busy'};
+  try {
+    var sheet = getOrCreateStoresTab(SpreadsheetApp.getActiveSpreadsheet());
+    var headers = getHeaders(sheet), keys = headers.map(function(h){return h.toLowerCase().replace(/\s+/g,'');});
+    var required = ['Slug','ShopName','ShopType','City','Address','Tagline','Active','Public','PublicConsent','CommunityFeatured','ServiceArea','PublicPhone','PublicWhatsApp','PublicPhoto'];
+    required.forEach(function(h){if(keys.indexOf(h.toLowerCase())<0){headers.push(h);keys.push(h.toLowerCase());}});
+    if (headers.length > sheet.getLastColumn()) sheet.getRange(1,1,1,headers.length).setValues([headers]);
+    var slugCol = keys.indexOf('slug'), typeCol = keys.indexOf('shoptype');
+    var last = sheet.getLastRow();
+    var rows = last > 1 ? sheet.getRange(2,1,last-1,headers.length).getValues() : [];
+    if (rowNum && (rowNum > last || String(rows[rowNum-2][slugCol]).trim().toLowerCase() !== originalSlug || !/^(service|services|serviceprovider|serviceproviders|person|communityperson|communityfigure)$/.test(String(rows[rowNum-2][typeCol]).toLowerCase().replace(/[\s_-]+/g,'')))) return {ok:false,error:'stale_profile'};
+    if (rows.some(function(row,i){return i+2 !== rowNum && String(row[slugCol]).trim().toLowerCase() === slug;})) return {ok:false,error:'duplicate_slug'};
+    var values = rowNum ? rows[rowNum-2] : headers.map(function(){return '';});
+    required.forEach(function(h){var v = p[h] == null ? '' : String(p[h]).trim(); if(h==='Slug')v=slug; if(h==='ShopName')v=name; if(h==='ShopType')v=type; values[keys.indexOf(h.toLowerCase())] = /^[=+\-@]/.test(v) ? "'"+v : v;});
+    if(rowNum) required.forEach(function(h){var col=keys.indexOf(h.toLowerCase());sheet.getRange(rowNum,col+1).setValue(values[col]);}); else sheet.appendRow(values);
+    SpreadsheetApp.flush();
+    return {ok:true,slug:slug};
+  } catch(e) { return {ok:false,error:'registry_write_failed'}; } finally {lock.releaseLock();}
+}
+
 function addStoreRow(p) {
   p = p || {};
   var shopName = String(findParam(p, 'shopname') || '').trim();

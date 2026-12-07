@@ -60,6 +60,14 @@ test('an empty new password disables sign-in and protected actions', () => {
   assert.equal(JSON.parse(response.text).error, 'forbidden');
 });
 
+test('community profile writes require the admin token', () => {
+  const registry = loadRegistry(key => key === 'ADMIN_PASSWORD_V2' ? nextPassword : null);
+  registry.saveCommunityProfile_ = () => ({ok:true});
+  const submit = token => JSON.parse(registry.doPost({postData:{contents:JSON.stringify({action:'saveCommunityProfile',token})}}).text);
+  assert.equal(submit('wrong').error, 'forbidden');
+  assert.equal(submit(nextPassword).ok, true);
+});
+
 test('sign-in does not return a different password if the property changes mid-request', () => {
   let password = previousPassword;
   const registry = loadRegistry(key => {

@@ -16,6 +16,7 @@
 <link rel="stylesheet" href="assets/site/signup/signup.css">
 <link rel="stylesheet" href="assets/site/public-refinements.css">
 <link rel="stylesheet" href="assets/brand/interface.css">
+<script defer src="/assets/brand/pull-to-refresh.js"></script>
 </head>
 <body class="public-signup">
 
@@ -54,6 +55,7 @@
     <h1 class="step-h">What are you setting up?</h1>
     <p class="step-p"><span class="hi">आप क्या शुरू कर रहे हैं?</span> Choose your business type to find the right setup.</p>
     <div class="type-grid" id="typeGrid">
+      <a class="type-card" href="/rides/driver/"><span class="type-icon" aria-hidden="true">🚙</span><span class="type-name">Ride booking</span><span class="type-sub">Driver sign-in and ride management</span></a>
       <button type="button" class="type-card" aria-pressed="false" data-type="LibraryV2" data-template="library-v2" onclick="selectType(this,true)" aria-controls="librarySetup">
         <span class="type-icon" aria-hidden="true"><svg><use href="assets/site/business-icons.svg#library"/></svg></span><span class="type-name">Study Library</span><span class="type-sub">Seats, shifts, and memberships</span>
       </button>

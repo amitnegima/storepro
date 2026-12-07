@@ -1,0 +1,10 @@
+{
+  "version": "7",
+  "dialect": "sqlite",
+  "entries": [
+    {"idx":0,"version":"6","when":1794960000000,"tag":"0000_bookmax","breakpoints":true},
+    {"idx":1,"version":"6","when":1796601600000,"tag":"0001_trip_stops","breakpoints":true},
+    {"idx":2,"version":"6","when":1796667000000,"tag":"0002_requests","breakpoints":true},
+    {"idx":3,"version":"6","when":1796667060000,"tag":"0003_request_tracking","breakpoints":true}
+  ]
+}

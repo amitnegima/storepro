@@ -16,4 +16,6 @@ Use a synthetic registry and at least two isolated test tenants with fictional m
 
 Run `npm run check` from the repository root for static checks and existing Node tests. Those tests use fixtures or simulated services; they do not establish live behavior. Confirm a deployment and its permissions separately. If access, a trigger, provider or version is unavailable, mark dependent cases blocked rather than passed.
 
+For app installation, open dashboard and enrollment for two fictional tenants on HTTPS, install each where supported, and verify distinct names, icons, launch routes and StorePro loading attribution. Repeat with `?store=` links, an existing service worker, and a fresh profile. Check mobile and desktop; record browser and OS limitations separately. The identity rules are also covered by [the automated test](../../tests/library/app-identity.test.cjs).
+
 Each case below states setup, action and expected result. Unless otherwise specified, setup means the synthetic tenant has a valid registry row, a configured workbook and tenant script, and a staff session where needed. The word **security expectation** identifies a requirement to verify, not a promise that the current implementation satisfies it. See the [known access and response limitations](../SPEC_TENANT_SCRIPT.md).

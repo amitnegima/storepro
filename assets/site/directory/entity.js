@@ -3,7 +3,8 @@
   const slug = window.storeProHomeSlug;
   const detailsView = window.storeProHomeView === 'details';
   const autoView = window.storeProHomeView === 'auto';
-  const config = Object.hasOwn(window.StoreProEntities, slug) ? window.StoreProEntities[slug] : null;
+  const configSlug = window.storeProEntitySlug(slug);
+  let config = Object.hasOwn(window.StoreProEntities, configSlug) ? window.StoreProEntities[configSlug] : null;
   const get = id => document.getElementById('entity-' + id);
   const directoryLinks = document.querySelectorAll('[data-directory]');
   const productionSubdomain = location.hostname.endsWith('.storepro.in') && location.hostname !== 'www.storepro.in';
@@ -28,7 +29,9 @@
     library: ['Study library', 'View membership', 'library'],
     study: ['Study space', 'View membership', 'library'],
     coaching: ['Coaching centre', 'Visit business', 'library'],
-    salon: ['Salon', 'View services', 'other']
+    salon: ['Salon', 'View services', 'other'],
+    service: ['Service provider', 'Contact provider', 'hardware'],
+    person: ['Community member', 'Contact', 'other']
   };
 
   function safeUrl(value, fromConfig = false) {
@@ -62,8 +65,8 @@
     const city = config?.city || listing?.city;
     const address = config?.address || listing?.address;
     const description = config?.description || listing?.tagline;
-    const action = safeUrl(presentation?.action?.page || listing?.actionUrl, Boolean(presentation?.action?.page));
-    const logo = safeUrl(config?.logo || listing?.logo, Boolean(config?.logo));
+    const action = (type === 'service' || type === 'person') ? null : safeUrl(presentation?.action?.page || listing?.actionUrl, Boolean(presentation?.action?.page));
+    const logo = safeUrl(config?.logo || listing?.publicPhoto || listing?.logo, Boolean(config?.logo));
     const hero = safeUrl(presentation?.hero, true);
 
     if (action && presentation?.action && action.origin === location.origin) action.searchParams.set('store', listing?.slug || slug);
@@ -107,6 +110,7 @@
     }
 
     const facts = config?.facts ? [...config.facts] : [];
+    if ((type === 'service' || type === 'person') && listing?.serviceArea) facts.push(['Service area', listing.serviceArea]);
     if (!detailsView && listing?.rating) {
       const reviews = listing.reviewCount ? ' · ' + listing.reviewCount + (listing.reviewCount === 1 ? ' review' : ' reviews') : '';
       facts.push(['Rating', listing.rating.toFixed(1) + ' / 5' + reviews]);
@@ -182,7 +186,8 @@
     try {
       const listings = await window.StoreProPublicRegistry.load();
       const listing = listings.find(entry => entry.slug === slug || entry.subdomain === slug);
-      if (autoView && listing?.type !== 'meatshop') return openTenantHome();
+      if (listing?.configSlug) config = window.StoreProEntities[listing.configSlug];
+      if (autoView && !config && listing?.type !== 'meatshop') return openTenantHome();
       if (!listing) {
         message.textContent = 'Business not found. Explore StorePro to find another business.';
         return;
