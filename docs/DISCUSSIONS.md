@@ -4,6 +4,8 @@ This log summarizes the project discussions available in this chat. Related refi
 
 ## 8 December 2026
 
+- Released StorePro and BookMax to production. Verified the site, both library dashboard routes, the absence of bulk WhatsApp assets, the Cloudflare D1-backed API, production operator sign-in and the Google Sheets sample-booking retry. The first site release was `42967b5` and the rides routing release was `e74d4e2`. [Ride production setup](rides/CONTEXT.md)
+
 - Added a local demo driver and a pending seat request list to the driver’s trip screen. The passenger review names the seats requested and the seat map uses confirmed seat IDs to display Booked. The demo uses fictional details and suppresses driver contact actions. [Tracking and driver keys](rides/SHEETS_LISTINGS.md#booking-requests-and-driver-keys)
 
 - Added a final Book action, private Sheets tracking, driver-key confirmation and booked-seat labels. Verified a fictional request from port 5500 in the live Book_Ride workbook. A signed request verified the workspace tracking connection. [Setup and driver keys](rides/SHEETS_LISTINGS.md#booking-requests-and-driver-keys)
