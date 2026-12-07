@@ -4,6 +4,8 @@ This log summarizes the project discussions available in this chat. Related refi
 
 ## 8 December 2026
 
+- Published Master Registry Apps Script version 27 on its existing URL, applying the community-profile change to the live source. The owner preview and live endpoint rejected unauthenticated profile writes. Verified the revenue-history lock in the active Study Point Apps Script version 51.
+
 - Released StorePro and BookMax to production. Verified the site, both library dashboard routes, the absence of bulk WhatsApp assets, the Cloudflare D1-backed API, production operator sign-in and the Google Sheets sample-booking retry. The first site release was `42967b5` and the rides routing release was `e74d4e2`. [Ride production setup](rides/CONTEXT.md)
 
 - Added a local demo driver and a pending seat request list to the driver’s trip screen. The passenger review names the seats requested and the seat map uses confirmed seat IDs to display Booked. The demo uses fictional details and suppresses driver contact actions. [Tracking and driver keys](rides/SHEETS_LISTINGS.md#booking-requests-and-driver-keys)

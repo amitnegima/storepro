@@ -34,6 +34,6 @@ Workspace ride requests also persist in the ride database. The local server mirr
 
 ## Remaining work
 
-The master stores the feed URL. Production StorePro still requires the hosted ride API, database and private tracking configuration. Operator accounts, vehicle management and private files use the ride service.
+The master stores the feed URL. Production StorePro routes to the Cloudflare ride API with D1 and private Sheets tracking. Operator accounts, vehicle management and private files use the ride service.
 
 [Feed source](../../rides/sheets/ride-listings.gs) · [Tests](../../rides/tests/sheet-listings.test.mjs) · [Ride context](CONTEXT.md)
