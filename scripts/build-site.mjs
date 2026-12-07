@@ -4,7 +4,6 @@ import { basename, extname, join, relative, resolve } from 'node:path';
 
 const root = resolve(import.meta.dirname, '..');
 const output = join(root, 'dist');
-const publishRides = process.env.VERCEL_ENV !== 'production' || Boolean(process.env.STOREPRO_RIDES_ENABLED === '1');
 const marker = join(output, '.storepro-generated');
 if (existsSync(output)) {
   // Vercel can restore its own unmarked output directory from the build cache.
@@ -60,17 +59,12 @@ for (const domain of readdirSync(join(root, 'pages'), { withFileTypes: true })) 
     const source = join(root, 'pages', domain.name, entry.name);
     if (seen.has(entry.name) || publicNames.has(entry.name)) throw new Error(`Duplicate public page ${entry.name}: ${seen.get(entry.name) || 'another public file'} and ${relative(root, source)}`);
     seen.set(entry.name, relative(root, source));
-    if (!publishRides && ['index.html','signup.html'].includes(entry.name)) {
-      const html = readFileSync(source, 'utf8')
-        .replace(/<section class="home-rides"[^>]*>[\s\S]*?<\/section>/, '')
-        .replace(/^.*(?:href="\/rides\/(?:driver\/)?|src="\/rides\/js\/home-rides\.js").*\r?\n/gm, '');
-      writeFileSync(join(output, entry.name), html);
-    } else cpSync(source, join(output, entry.name));
+    cpSync(source, join(output, entry.name));
   }
 }
 if (!seen.has('index.html')) throw new Error('Missing index.html source');
 // Ride booking has scoped app assets and a separate API service.
-if (publishRides) cpSync(join(root, 'rides', 'public'), join(output, 'rides'), { recursive: true });
+cpSync(join(root, 'rides', 'public'), join(output, 'rides'), { recursive: true });
 // Version the worker from all published content so changed releases invalidate caches.
 const hash = createHash('sha256');
 function hashDirectory(dir) {

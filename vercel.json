@@ -3,6 +3,9 @@
   "outputDirectory": "dist",
   "framework": null,
   "rewrites": [
+    { "source": "/rides/api/:path*", "destination": "https://bookmax-production.storepro.workers.dev/rides/api/:path*" },
+    { "source": "/rides/driver", "destination": "/rides/driver/index.html" },
+    { "source": "/rides", "destination": "/rides/index.html" },
     { "source": "/", "destination": "/index.html" },
     { "source": "/admin", "destination": "/admin.html" }
   ],
